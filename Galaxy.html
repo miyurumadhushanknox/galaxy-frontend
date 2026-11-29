@@ -4639,7 +4639,7 @@ function eoCalcOrder(){
 
   // Payment service charge
   const payId = document.getElementById('eo-payment')?.value;
-  const payMethod = (generalSettings.paymentMethods||[]).find(m=>String(m.id||m.name)===String(payId));
+  const payMethod = (generalSettings.paymentMethods||[]).find(m=>String(m.id)===String(payId)||m.name===payId);
   const svcPct = payMethod?.serviceCharge||0;
   const svcAmt = payMethod&&svcPct>0&&payMethod.payByCustomer===true?Math.round(productTotal*(svcPct/100)*100)/100:0;
 
