@@ -194,6 +194,7 @@ tbody tr:hover .row-actions{display:flex}
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 @keyframes mIn{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:scale(1) translateY(0)}}
 .modal-bg.open{display:flex}
+#m-statushistory{pointer-events:none;opacity:0;transition:opacity .2s}
 #m-statushistory.open{pointer-events:auto;opacity:1}
 .modal{background:#fff;border-radius:16px;width:520px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.18)}
 .modal-header{padding:20px 24px;border-bottom:1px solid #f0f0f6;display:flex;align-items:center;justify-content:space-between}
@@ -2155,7 +2156,7 @@ tbody tr:hover .row-actions{display:flex}
     </div>
 
 <!-- VIEW Status History MODAL -->
-<div id="m-statushistory" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .2s">
+<div id="m-statushistory" style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center">
   <div style="position:absolute;inset:0;background:rgba(24,24,43,.45)" onclick="document.getElementById('m-statushistory').classList.remove('open')"></div>
   <div id="m-statushistory-content" style="position:relative;background:#fff;border-radius:16px;width:360px;max-height:80vh;overflow-y:auto;box-shadow:0 8px 40px rgba(24,24,43,.18)"></div>
 </div>
