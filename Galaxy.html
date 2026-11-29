@@ -3907,7 +3907,7 @@ function ordFirstCode(o){ return o.items[0]?.code||'—'; }
 // ── RENDER PAGE ───────────────────────────────────────────────────────────────
 function renderOrdersPage(){
   const root = document.getElementById('mo-root'); if(!root) return;
-  const _sc=root.querySelector('.table-scroll');const _sl=_sc?_sc.scrollLeft:0;
+  const _sl=(root.querySelector('.table-scroll')?.scrollLeft)||0;
   let filtered = getFilteredOrders();
   if(oSort){filtered=[...filtered].sort((a,b)=>{
   const af=(o)=>({code:o._raw?.order_code||o.code||"",status:o.status||"",qty:o.items.reduce((s,i)=>s+i.qty,0),sp:o.items.reduce((s,i)=>s+i.sp*i.qty,0),pp:o.items.reduce((s,i)=>s+i.pp*i.qty,0),discount:o._raw?.discount_amount||0,profit:o.items.reduce((s,i)=>s+i.sp*i.qty,0)-o.items.reduce((s,i)=>s+i.pp*i.qty,0)-(o._raw?.discount_amount||0),fees:(o._raw?.delivery_price||0)+(o._raw?.processing_fee||0)+(o._raw?.tax_amount||0)+(o._raw?.payment_service_charge||0),total:o.items.reduce((s,i)=>s+i.sp*i.qty,0)-(o._raw?.discount_amount||0)+(o._raw?.delivery_price||0)+(o._raw?.processing_fee||0)+(o._raw?.tax_amount||0)+(o._raw?.payment_service_charge||0),date:o._raw?.created_at||o.date||""});
@@ -4046,7 +4046,7 @@ function renderOrdersPage(){
     </div>
   `;
   ["code","status","qty","sp","pp","discount","profit","fees","total","date"].forEach(c=>{const el=document.getElementById("si-o-"+c);if(!el)return;el.textContent=c===oSort?(oDir===1?"\u2191":"\u2193"):"\u21c5";el.style.opacity=c===oSort?"1":"0.4";el.closest("th")?.classList.toggle("sort-active",c===oSort);});
-  if(_sc)_sc.scrollLeft=_sl;
+  const _sc2=root.querySelector('.table-scroll');if(_sc2)_sc2.scrollLeft=_sl;
 }
 
 function getFilteredOrders(){
