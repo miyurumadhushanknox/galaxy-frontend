@@ -2093,7 +2093,6 @@ tbody tr:hover .row-actions{display:flex}
     <div style="display:flex">
       <!-- Left presets -->
       <div style="width:200px;flex-shrink:0;border-right:1px solid #f0f0f6;padding:20px 0">
-        <div style="font-size:12px;font-weight:900;color:#18182b;padding:0 18px 10px;letter-spacing:.02em">Recently used</div>
         <div id="dr-presets"></div>
       </div>
       <!-- Right calendars -->
@@ -3938,7 +3937,7 @@ function renderOrdersPage(){
     <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-bottom:12px">
       <button onclick="openDateRange()" style="display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border:1.5px solid ${moDateFilter?'#e8220e':'#e4e4f0'};border-radius:10px;background:${moDateFilter?'#fff8f6':'#fff'};color:${moDateFilter?'#e8220e':'#18182b'};font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap">
         <svg viewBox="0 0 16 16" fill="none" style="width:13px;height:13px"><rect x="1.5" y="2.5" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 6h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-        ${moDateFilter ? (drLabel||'Date range')+(drFormatDate(moDateFilter.from)===drFormatDate(moDateFilter.to)?': '+drFormatDate(moDateFilter.from):': '+drFormatDate(moDateFilter.from)+' - '+drFormatDate(moDateFilter.to)) : 'Date range'}
+        ${moDateFilter ? (drLabel&&drLabel!=='Custom'?(drLabel+(drFormatDate(moDateFilter.from)===drFormatDate(moDateFilter.to)?': '+drFormatDate(moDateFilter.from):': '+drFormatDate(moDateFilter.from)+' - '+drFormatDate(moDateFilter.to))):(drFormatDate(moDateFilter.from)===drFormatDate(moDateFilter.to)?drFormatDate(moDateFilter.from):drFormatDate(moDateFilter.from)+' - '+drFormatDate(moDateFilter.to))) : 'Date range'}
       </button>
     </div>
 
@@ -4827,7 +4826,7 @@ function drClickDay(ts){
   } else {
     if(clicked<drSelFrom){drSelTo=new Date(drSelFrom);drSelTo.setHours(23,59,59,999);drSelFrom=new Date(clicked);drSelFrom.setHours(0,0,0,0);}
     else{drSelTo=new Date(clicked);drSelTo.setHours(23,59,59,999);}
-    drSelecting=false;
+    drSelecting=false;drLabel='Custom';
   }
   drRender();
 }
