@@ -4765,7 +4765,7 @@ function openDateRange(){
   if(yr2){let opts='';for(let y=2020;y<=2030;y++)opts+=`<option value="${y}" ${y===drViewYear+(drViewMonth===11?1:0)?'selected':''}>${y}</option>`;yr2.innerHTML=opts;}
   // Build presets
   const pre=document.getElementById('dr-presets');
-  if(pre) pre.innerHTML=DR_PRESETS.map(p=>`<div onclick="drLabel='${p.label}';(${p.fn.toString()})()" style="display:flex;align-items:center;gap:9px;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:600;color:${p.label===drLabel?'#e8220e':'#18182b'};background:${p.label===drLabel?'#fff0ec':'transparent'};border-radius:8px;transition:background .12s" onmouseenter="this.style.background='#f5f5fa'" onmouseleave="this.style.background='${p.label===drLabel?'#fff0ec':'transparent'}'}">${p.label}</div>`).join('');
+  if(pre) pre.innerHTML=DR_PRESETS.map(p=>{const act=p.label===drLabel;return`<div onclick="drLabel='${p.label}';(${p.fn.toString()})()" style="display:flex;align-items:center;gap:9px;padding:9px 18px;cursor:pointer;font-size:13px;font-weight:600;color:${p.label===drLabel?'#e8220e':'#18182b'};background:${p.label===drLabel?'#fff0ec':'transparent'};border-radius:8px;transition:background .12s" onmouseenter="this.style.background='#f5f5fa'" onmouseleave="this.style.background='${p.label===drLabel?'#fff0ec':'transparent'}'>${p.label}</div>`;}).join('');
   drRender();
   document.getElementById('m-daterange').classList.add('open');
 }
