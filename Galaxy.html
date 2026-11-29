@@ -6519,7 +6519,7 @@ let currentReportTab = 'orders';
 let financeExpenditures=[];
 let financeIdCtr = 20;
 let activeFinanceMonth = '2026-06';
-let reportDateFilter={from:new Date(new Date().setHours(0,0,0,0)),to:new Date(new Date().setHours(23,59,59,999))};
+let reportDateFilter={from:new Date(new Date(new Date().getFullYear(),new Date().getMonth(),1).setHours(0,0,0,0)),to:new Date(new Date().setHours(23,59,59,999))};
 let rptChartInst = null;
 
 function setReportTab(t){
@@ -8517,7 +8517,7 @@ function drawSalesChart(){
       y:{stacked:false,grid:{color:'#f5f5fa'},ticks:{font:{size:10},color:'#9090b8'}}
     }
   };
-  
+
   } else {
     // ── Line chart — Revenue / Cost / Profit ──
     const revMap={},costMap={},profMap={};
