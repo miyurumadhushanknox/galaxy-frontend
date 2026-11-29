@@ -3890,7 +3890,8 @@ const ORDER_STATUSES = [
 
 let orders=[];
 let orderIdCtr = 6;
-let moDateFilter = null; // {from, to} as Date objects
+const _moToday=new Date();const _moFrom=new Date(_moToday);_moFrom.setHours(0,0,0,0);const _moTo=new Date(_moToday);_moTo.setHours(23,59,59,999);
+let moDateFilter = {from:_moFrom,to:_moTo}; // {from, to} as Date objects — default: Today
 let moStatusFilter = 'all';
 let moSearch = '';
 
@@ -4706,7 +4707,7 @@ async function submitEditOrder(){
 }
 
 // ══════════════ DATE RANGE PICKER ══════════════
-let drViewYear, drViewMonth, drSelFrom=null, drSelTo=null, drSelecting=false, drLabel=null;
+let drViewYear, drViewMonth, drSelFrom=null, drSelTo=null, drSelecting=false, drLabel='Today';
 
 const DR_PRESETS = [
   {label:'Today',              fn:()=>drToday()},
