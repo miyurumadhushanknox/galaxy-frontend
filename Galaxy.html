@@ -6821,7 +6821,7 @@ function renderReportsPage(){
     <!-- Quantity mode: 9 status cards -->
     <div style="display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-bottom:14px">
       ${(()=>{
-        const scColors=['#ff5a30','#1a56db','#ff9a7a','#16a34a','#d97706','#9090b8','#c0c0d8'];
+        const scColors=ORDER_STATUSES.map(s=>s.color);
         const statusMap={};
         ORDER_STATUSES.forEach(s=>{statusMap[s.key]=0;});
         scOrders.forEach(o=>{if(statusMap[o.status]!==undefined)statusMap[o.status]++;});
