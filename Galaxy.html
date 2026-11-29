@@ -6762,6 +6762,11 @@ ${(currentReportTab!=='stock'&&currentReportTab!=='orders')?`
     const scColors=['#ff5a30','#1a56db','#ff9a7a','#16a34a','#d97706','#9090b8','#e4e4f0'];
 
     content=`
+    <!-- Orders date range -->
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+     <button onclick="rptOpenDate()" style="display:inline-flex;align-items:center;gap:5px;padding:6px 14px;border:1.5px solid ${reportDateFilter?'#e8220e':'#e4e4f0'};border-radius:10px;background:${reportDateFilter?'#fff5f5':'#fff'};color:${reportDateFilter?'#e8220e':'#18182b'};font-size:11px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif"><svg viewBox="0 0 14 14" fill="none" style="width:11px;height:11px"><rect x="1" y="2" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M1 5.5h12M4.5 1v3M9.5 1v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>${reportDateFilter?drFormatDate(reportDateFilter.from)+' — '+drFormatDate(reportDateFilter.to):'Date range'}</button>
+     ${reportDateFilter?`<button onclick="rptClearDate()" style="padding:6px 9px;border:1.5px solid #e4e4f0;border-radius:10px;background:#fff;color:#e8220e;font-size:11px;font-weight:700;cursor:pointer;margin-left:4px">×</button>`:''}
+    </div>
     <!-- ══ SALES CHART ══ -->
     <div class="card" style="margin-bottom:14px;padding:14px">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px">
@@ -8634,8 +8639,6 @@ function scClearSearch(){
   drawSalesChart();
 }
 
-
-
 function otOpenDate(){
   window._otPickMode=true;
   openDateRange();
@@ -8645,9 +8648,26 @@ function crOpenDate(){
   openDateRange();
 }
 
+function rptOpenDate(){
+  window._rptPickMode=true;
+  openDateRange();
+}
+function rptClearDate(){
+  reportDateFilter=null;
+  renderReportsPage();
+}
+
 // Extend drApply to handle ot and cr modes
 const _origDrApply4=drApply;
 drApply=function(){
+  if(window._rptPickMode){
+  window._rptPickMode=false;
+  if(drSelFrom&&drSelTo) reportDateFilter={from:new Date(Math.min(drSelFrom,drSelTo)),to:new Date(Math.max(drSelFrom,drSelTo))};
+  document.getElementById('m-daterange')?.classList.remove('open');
+  renderReportsPage();
+  return;
+}
+
   if(window._otPickMode){
     window._otPickMode=false;
     if(drSelFrom&&drSelTo) window._otDateFilter={from:new Date(Math.min(drSelFrom,drSelTo)),to:new Date(Math.max(drSelFrom,drSelTo))};
