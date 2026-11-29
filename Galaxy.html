@@ -6796,8 +6796,6 @@ function renderReportsPage(){
       </div>
       <div style="position:relative;width:100%;height:260px">
         <canvas id="sc-main" role="img" aria-label="Sales chart">Sales chart</canvas>
-      </div>
-    </div>
     <!-- ══ STAT CARDS from sales chart data ══ -->
     ${window._scYAxis==='rev'?`
     <!-- Revenue mode: 3 price cards -->
@@ -6839,7 +6837,9 @@ function renderReportsPage(){
         }).join('');
       })()}
     </div>
-    `}
+`}
+</div>
+</div>
 
     <!-- CR trend + CR table -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
