@@ -4735,7 +4735,7 @@ function drCustom(){
 function drToday(){const d=new Date();drSet(d,d);}
 function drYesterday(){const d=new Date();d.setDate(d.getDate()-1);drSet(d,d);}
 function drTodayYesterday(){const d=new Date(),y=new Date();y.setDate(y.getDate()-1);drSet(y,d);}
-function drLastN(n){const e=new Date(),s=new Date();s.setDate(s.getDate()-(n-1));drSet(s,e);}
+function drLastN(n){const e=new Date();e.setDate(e.getDate()-1);const s=new Date();s.setDate(s.getDate()-n);drSet(s,e);}
 function drThisWeek(){const d=new Date(),day=d.getDay(),s=new Date(d);s.setDate(d.getDate()-day);drSet(s,d);}
 function drLastWeek(){const d=new Date(),day=d.getDay(),e=new Date(d);e.setDate(d.getDate()-day-1);const s=new Date(e);s.setDate(e.getDate()-6);drSet(s,e);}
 function drThisMonth(){const d=new Date();drSet(new Date(d.getFullYear(),d.getMonth(),1),d);}
