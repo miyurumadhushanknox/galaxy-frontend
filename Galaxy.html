@@ -8486,7 +8486,7 @@ function drawSalesChart(){
   let chartOptions={};
 
   if(yAxis==='qty'){
-  const scColors=['#ff5a30','#1a56db','#ff9a7a','#16a34a','#d97706','#9090b8','#c0c0d8','#e8220e','#6366f1'];
+  const scColors=ORDER_STATUSES.map(s=>s.color);
   const qtyLabels=ORDER_STATUSES.map(s=>s.label);
   const qtyData=ORDER_STATUSES.map(s=>scOrders.filter(o=>o.status===s.key).length);
   datasets=[{
