@@ -4818,8 +4818,8 @@ function drBuildCal(yr,mo){
   for(let d=1;d<=total;d++){
     const cur=new Date(yr,mo,d);cur.setHours(0,0,0,0);
     const isToday=cur.getTime()===today.getTime();
-    const isFrom=drSelFrom&&cur.getTime()===drSelFrom.getTime();
-    const isTo=drSelTo&&cur.getTime()===drSelTo.getTime();
+    const isFrom=drSelFrom&&cur.getTime()===new Date(drSelFrom.getFullYear(),drSelFrom.getMonth(),drSelFrom.getDate()).getTime();
+    const isTo=drSelTo&&cur.getTime()===new Date(drSelTo.getFullYear(),drSelTo.getMonth(),drSelTo.getDate()).getTime();
     const inRange=drSelFrom&&drSelTo&&cur>drSelFrom&&cur<drSelTo;
     let style='width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;font-size:13px;font-weight:600;margin:1px auto;display:flex;align-items:center;justify-content:center;font-family:Plus Jakarta Sans,sans-serif;transition:all .12s;';
     if(isFrom||isTo) style+='background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-weight:800;';
