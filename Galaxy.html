@@ -4626,23 +4626,15 @@ function eoCalcOrder(){
 
   // Delivery cost
   const delId = document.getElementById('eo-delivery')?.value;
-  const delMethod = (generalSettings.deliveryMethods||[]).find(d=>String(d.id)===String(delId));
-  let deliveryCost = delMethod?.price||0;
+  const delMethod = (generalSettings.deliveryMethods||[]).find(d=>String(d.id)===String(delId)||d.name===delId);
+  let deliveryCost = 0;
 
-  // City/province zone override
-  const city = document.getElementById('eo-city')?.value;
-  if(city && delMethod){
-  if(delMethod.pricingMode==='province'){
-    const provMap = delMethod.provincePrices||{};
-    const province = (generalSettings.deliveryZones||[]).find(z=>z.city===city)?.province;
-    // fallback: find province from place order logic
-    const provPrice = Object.entries(provMap).find(([p])=>city.toLowerCase().includes(p.toLowerCase()));
-    if(provPrice) deliveryCost=provPrice[1];
-  } else if(delMethod.pricingMode==='district'){
-    const distMap = delMethod.districtPrices||{};
-    const distPrice = Object.entries(distMap).find(([d])=>city.toLowerCase().includes(d.toLowerCase()));
-    if(distPrice) deliveryCost=distPrice[1];
-  }
+  // Delivery cost by city
+  const eoCity = document.getElementById('eo-city')?.value;
+  if(delMethod && eoCity){
+  deliveryCost = slGetDeliveryPrice(delMethod, eoCity);
+  } else if(delMethod){
+  deliveryCost = delMethod.price||0;
   }
 
   // Payment service charge
