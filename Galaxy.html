@@ -4209,9 +4209,9 @@ function openViewOrder(id){
   document.getElementById('m-vieworder-status').innerHTML=`<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;background:${st.bg};color:${st.color}"><span style="width:7px;height:7px;border-radius:50%;background:${st.color};display:inline-block"></span>${st.label}</span>`;
   document.getElementById('m-vieworder-body').innerHTML=`
     <!-- Two columns -->
-    <div style="display:flex;gap:0;margin-bottom:16px;min-height:400px">
+    <div style="display:flex;gap:0;margin-bottom:16px">
       <!-- Left: Customer + Order Info -->
-      <div style="flex:1.1;padding-right:16px;border-right:1px solid #f0f0f6">
+      <div style="flex:1;padding-right:16px;border-right:1px solid #f0f0f6">
         <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">Customer Details</div>
         <div style="border:1px solid #f0f0f6;border-radius:10px;overflow:hidden;margin-bottom:16px">
           ${row('Name', o.customer||'—')}
@@ -4234,7 +4234,7 @@ function openViewOrder(id){
         </div>
       </div>
       <!-- Right: Products + Billing -->
-      <div style="flex:1.3;padding-left:16px;padding-right:16px;border-right:1px solid #f0f0f6">
+      <div style="flex:1;padding-left:16px">
         <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px">Billing Details</div>
         <!-- Box 1: Products -->
         <div style="border:1px solid #f0f0f6;border-radius:10px;overflow:hidden;margin-bottom:10px">
@@ -4288,11 +4288,6 @@ function openViewOrder(id){
           </div>`:''}
         </div>
       </div>
-      <!-- Status History -->
-      <div style="flex:0 0 200px;padding-left:16px">
-        <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px">Status History</div>
-        ${(()=>{const hist=o._raw?.status_history||[];if(!hist.length)return'<div style="font-size:12px;color:#9090b8;text-align:center;margin-top:20px">No history yet</div>';const statusMeta={processing:{label:'Processing',color:'#f59e0b'},ready:{label:'Ready to Ship',color:'#3b82f6'},delivering:{label:'Delivering',color:'#8b5cf6'},onhold:{label:'On Hold',color:'#6b7280'},rescheduled:{label:'Rescheduled',color:'#f97316'},delivered:{label:'Delivered',color:'#16a34a'},cancelled:{label:'Cancelled',color:'#e8220e'},returned:{label:'Returned',color:'#dc2626'},refunded:{label:'Refunded',color:'#9333ea'}};return hist.map((h,i)=>{const m=statusMeta[h.status]||{label:h.status,color:'#9090b8'};const d=new Date(h.at);const dateStr=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});const timeStr=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});const isLast=i===hist.length-1;return`<div style="display:flex;gap:10px"><div style="display:flex;flex-direction:column;align-items:center"><div style="width:10px;height:10px;border-radius:50%;background:${m.color};flex-shrink:0;margin-top:3px"></div>${!isLast?'<div style="width:2px;flex:1;background:#f0f0f6;margin:3px 0;min-height:28px"></div>':''}</div><div style="padding-bottom:${isLast?'0':'16px'}"><div style="font-size:11px;font-weight:700;color:${m.color};margin-bottom:2px">${m.label}</div><div style="font-size:10px;color:#9090b8;font-weight:600">${dateStr}</div><div style="font-size:10px;color:#9090b8">${timeStr}</div></div></div>`;}).join('');})()}
-      </div>
     </div>
     <!-- Buttons -->
     <div style="display:flex;gap:12px;padding-top:4px">
@@ -4300,11 +4295,21 @@ function openViewOrder(id){
         <svg viewBox="0 0 14 14" fill="none" style="width:13px;height:13px"><path d="M7 1v8M4 6l3 3 3-3M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Download Receipt
       </button>
+      <button onclick="document.getElementById('status-history-panel').style.display=document.getElementById('status-history-panel').style.display==='block'?'none':'block'" style="flex:1;padding:12px;border:1.5px solid #e0e0ef;border-radius:10px;background:#fff;color:#18182b;font-size:14px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px">
+      <svg viewBox="0 0 24 24" fill="none" style="width:13px;height:13px"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Status History
+      </button>
       ${o.status==='processing' && currentUser.role!=='accountant' && currentUser.role!=='sales' ?
       `<button onclick="openEditOrder('${o.id}');document.getElementById('m-vieworder').classList.remove('open')" style="flex:1;padding:12px;border:none;border-radius:10px;background:#e8220e;color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px">
         <svg viewBox="0 0 24 24" fill="none" style="width:11px;height:11px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Edit Order
       </button>` : `<button disabled style="flex:1;padding:12px;border:none;border-radius:10px;background:#f5f5fa;color:#b0b0c8;font-size:14px;font-weight:800;cursor:not-allowed;font-family:'Plus Jakarta Sans',sans-serif">Edit Order</button>`}
+    </div>
+    
+    <!-- Button > Status History Panel -->
+    <div id="status-history-panel" style="display:none;margin-top:12px;border:1px solid #f0f0f6;border-radius:12px;padding:16px">
+      <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px">Status History</div>
+      ${(()=>{const hist=o._raw?.status_history||[];if(!hist.length)return'<div style="font-size:12px;color:#9090b8;text-align:center;padding:10px">No history yet</div>';const statusMeta={processing:{label:'Processing',color:'#f59e0b'},ready:{label:'Ready to Ship',color:'#3b82f6'},delivering:{label:'Delivering',color:'#8b5cf6'},onhold:{label:'On Hold',color:'#6b7280'},rescheduled:{label:'Rescheduled',color:'#f97316'},delivered:{label:'Delivered',color:'#16a34a'},cancelled:{label:'Cancelled',color:'#e8220e'},returned:{label:'Returned',color:'#dc2626'},refunded:{label:'Refunded',color:'#9333ea'}};return hist.map((h,i)=>{const m=statusMeta[h.status]||{label:h.status,color:'#9090b8'};const d=new Date(h.at);const dateStr=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});const timeStr=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});const isLast=i===hist.length-1;return`<div style="display:flex;gap:10px"><div style="display:flex;flex-direction:column;align-items:center"><div style="width:10px;height:10px;border-radius:50%;background:${m.color};flex-shrink:0;margin-top:3px"></div>${!isLast?'<div style="width:2px;flex:1;background:#f0f0f6;margin:3px 0;min-height:28px"></div>':''}</div><div style="padding-bottom:${isLast?'0':'16px'}"><div style="font-size:11px;font-weight:700;color:${m.color};margin-bottom:2px">${m.label}</div><div style="font-size:10px;color:#9090b8;font-weight:600">${dateStr}</div><div style="font-size:10px;color:#9090b8">${timeStr}</div></div></div>`;}).join('');})()}
     </div>
   `;
   document.getElementById('m-vieworder').classList.add('open');
