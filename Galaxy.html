@@ -4044,6 +4044,7 @@ function renderOrdersPage(){
   `;
   ["code","status","qty","sp","pp","discount","profit","fees","total","date"].forEach(c=>{const el=document.getElementById("si-o-"+c);if(!el)return;el.textContent=c===oSort?(oDir===1?"\u2191":"\u2193"):"\u21c5";el.style.opacity=c===oSort?"1":"0.4";el.closest("th")?.classList.toggle("sort-active",c===oSort);});
   const _sc2=root.querySelector('.table-scroll');if(_sc2)_sc2.scrollLeft=_sl;
+  const _si=root.querySelector('#mo-search');if(_si&&document.activeElement?.id==='mo-search'){_si.focus();_si.setSelectionRange(_si.value.length,_si.value.length);}
 }
 
 function getFilteredOrders(){
