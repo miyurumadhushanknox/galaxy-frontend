@@ -4421,6 +4421,9 @@ function applyStatusChange(){
     o.reason=reason;
   }
   o.status=s;
+  if(!o._raw) o._raw={};
+  if(!o._raw.status_history) o._raw.status_history=[];
+  o._raw.status_history.push({status:s, at:new Date().toISOString()});
   document.getElementById('m-statuschange').classList.remove('open');
   document.getElementById('m-statusconfirm').classList.remove('open');
   toast('Order '+id+' → '+ORDER_STATUSES.find(x=>x.key===s)?.label,'ok');
