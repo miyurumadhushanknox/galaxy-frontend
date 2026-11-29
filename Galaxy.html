@@ -4056,7 +4056,7 @@ function getFilteredOrders(){
       const q=moSearch.toLowerCase();
       if(!o.customer.toLowerCase().includes(q)&&!o.code.toLowerCase().includes(q)&&
       !(o._raw?.order_code||'').toLowerCase().includes(q)&&
-      !ordFirstName(o).toLowerCase().includes(q)&&!ordFirstCode(o).toLowerCase().includes(q)) return false;
+      !(o.city||'').toLowerCase().includes(q)&&!ordFirstName(o).toLowerCase().includes(q)&&!ordFirstCode(o).toLowerCase().includes(q)) return false;
     }
     if(moDateFilter){
       const parts=o.date.split('.');
