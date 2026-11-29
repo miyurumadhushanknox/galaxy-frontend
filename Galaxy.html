@@ -8486,13 +8486,12 @@ function drawSalesChart(){
   let chartOptions={};
 
   if(yAxis==='qty'){
-  // — Bar chart — 9 status bars —
   const scColors=['#ff5a30','#1a56db','#ff9a7a','#16a34a','#d97706','#9090b8','#c0c0d8','#e8220e','#6366f1'];
-  const labels=ORDER_STATUSES.map(s=>s.label);
-  const data=ORDER_STATUSES.map(s=>scOrders.filter(o=>o.status===s.key).reduce((a,o)=>a+o.items.reduce((b,i)=>b+i.qty,0),0));
+  const qtyLabels=ORDER_STATUSES.map(s=>s.label);
+  const qtyData=ORDER_STATUSES.map(s=>scOrders.filter(o=>o.status===s.key).length);
   datasets=[{
-    label:'Qty',
-    data:data,
+    label:'Orders',
+    data:qtyData,
     backgroundColor:scColors,
     borderColor:scColors,
     borderWidth:0,
@@ -8502,16 +8501,19 @@ function drawSalesChart(){
   chartType='bar';
   chartOptions={
     responsive:true,maintainAspectRatio:false,
+    labels:qtyLabels,
     interaction:{mode:'index',intersect:false},
     plugins:{
       legend:{display:false},
-      tooltip:{callbacks:{label:ctx=>ctx.label+': '+ctx.parsed.y+' units'}}
+      tooltip:{callbacks:{label:ctx=>ctx.label+': '+ctx.parsed.y+' orders'}}
     },
     scales:{
       x:{grid:{display:false},ticks:{font:{size:9},color:'#9090b8'}},
-      y:{grid:{color:'#f5f5fa'},ticks:{font:{size:10},color:'#9090b8'}}
+      y:{grid:{color:'#f5f5fa'},ticks:{font:{size:10},color:'#9090b8'},beginAtZero:true}
     }
   };
+  window._scChartInst=new Chart(canvas,{type:chartType,data:{labels:qtyLabels,datasets},options:chartOptions});
+  return;
 
   } else {
     // ── Line chart — Revenue / Cost / Profit ──
