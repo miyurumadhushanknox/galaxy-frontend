@@ -2146,6 +2146,7 @@ tbody tr:hover .row-actions{display:flex}
           </div>
           <div style="display:flex;align-items:center;gap:10px">
             <span id="m-vieworder-status" onclick="event.stopPropagation();document.getElementById('m-vieworder').classList.remove('open');openStatusChange(window._viewingOrderId)" style="cursor:pointer"></span>
+            <button onclick="document.getElementById('m-statushistory').classList.add('open')" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;background:#f0f0f6;color:#9090b8;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">🕐 Status History</button>
             <button onclick="document.getElementById('m-vieworder').classList.remove('open')" style="width:28px;height:28px;border-radius:50%;border:none;background:#f5f5fa;cursor:pointer;font-size:16px;color:#9090b8;display:flex;align-items:center;justify-content:center">×</button>
           </div>
         </div>
@@ -4301,10 +4302,6 @@ function openViewOrder(id){
       <button onclick="downloadReceipt('${o.id}')" style="flex:1;padding:12px;border:1.5px solid #e0e0ef;border-radius:10px;background:#fff;color:#18182b;font-size:14px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px">
         <svg viewBox="0 0 14 14" fill="none" style="width:13px;height:13px"><path d="M7 1v8M4 6l3 3 3-3M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         Download Receipt
-      </button>
-      <button onclick="document.getElementById('m-statushistory').classList.add('open')" style="flex:1;padding:12px;border:1.5px solid #e0e0ef;border-radius:10px;background:#fff;color:#18182b;font-size:14px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px">
-      <svg viewBox="0 0 24 24" fill="none" style="width:13px;height:13px"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      Status History
       </button>
       ${o.status==='processing' && currentUser.role!=='accountant' && currentUser.role!=='sales' ?
       `<button onclick="openEditOrder('${o.id}');document.getElementById('m-vieworder').classList.remove('open')" style="flex:1;padding:12px;border:none;border-radius:10px;background:#e8220e;color:#fff;font-size:14px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px">
