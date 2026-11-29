@@ -2144,7 +2144,7 @@ tbody tr:hover .row-actions{display:flex}
               <div id="m-vieworder-code" style="font-size:12px;font-weight:700;color:#e8220e"></div>
             </div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px" onclick="event.stopPropagation()">
+          <div style="display:flex;align-items:center;gap:10px;position:relative;z-index:10" onclick="event.stopPropagation()">
             <span id="m-vieworder-status" onclick="event.stopPropagation();document.getElementById('m-vieworder').classList.remove('open');openStatusChange(window._viewingOrderId)" style="cursor:pointer"></span>
             <button onclick="event.stopImmediatePropagation();event.stopPropagation();event.preventDefault();document.getElementById('m-statushistory').classList.add('open')" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;background:#eff6ff;color:#3b82f6;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif"><svg viewBox="0 0 24 24" fill="none" style="width:13px;height:13px"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Status History</button>
             <button onclick="document.getElementById('m-vieworder').classList.remove('open')" style="width:28px;height:28px;border-radius:50%;border:none;background:#f5f5fa;cursor:pointer;font-size:16px;color:#9090b8;display:flex;align-items:center;justify-content:center">×</button>
