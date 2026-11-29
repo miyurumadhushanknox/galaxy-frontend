@@ -6589,12 +6589,12 @@ function renderReportsPage(){
   const toolbar=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
     <div style="display:flex;gap:8px">${tabBar}</div>
     <div style="display:flex;gap:8px;align-items:center">
-${(currentReportTab!=='stock'&&currentReportTab!=='orders')?`
-      <button onclick="openDateRange()" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1.5px solid ${reportDateFilter?'#e8220e':'#e4e4f0'};border-radius:9px;background:${reportDateFilter?'#fff8f6':'#fff'};color:${reportDateFilter?'#e8220e':'#18182b'};font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">
+    ${(currentReportTab!=='stock')?`
+      <button onclick="rptOpenDate()" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1.5px solid ${reportDateFilter?'#e8220e':'#e4e4f0'};border-radius:9px;background:${reportDateFilter?'#fff8f6':'#fff'};color:${reportDateFilter?'#e8220e':'#18182b'};font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">
         <svg viewBox="0 0 16 16" fill="none" style="width:13px;height:13px"><rect x="1.5" y="2.5" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 6h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
         ${reportDateFilter?drFormatDate(reportDateFilter.from)+' — '+drFormatDate(reportDateFilter.to):'All time'}
       </button>
-      ${reportDateFilter?'<button onclick="reportDateFilter=null;renderReportsPage()" style="padding:7px 11px;border:1.5px solid #e4e4f0;border-radius:9px;background:#fff;color:#e8220e;font-size:12px;font-weight:700;cursor:pointer">✕ Clear</button>':''}
+      ${reportDateFilter?'<button onclick="rptClearDate()" style="padding:7px 11px;border:1.5px solid #e4e4f0;border-radius:9px;background:#fff;color:#e8220e;font-size:12px;font-weight:700;cursor:pointer">✕ Clear</button>':''}
     `:''}
     </div>
   </div>`;
