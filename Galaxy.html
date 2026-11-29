@@ -4199,7 +4199,52 @@ function cancelOrder(id){
 }
 
 // — VIEW ORDER Status MODAL
-function openStatusHistory(e){e.stopImmediatePropagation();e.stopPropagation();e.preventDefault();document.getElementById('m-statushistory').classList.add('open');}
+function openStatusHistory(e) {
+  e.stopImmediatePropagation();
+  e.stopPropagation();
+  e.preventDefault();
+  const o = orders.find(x => x.id === window._viewingOrderId);
+  if (o) {
+    const statusMeta = {
+      processing:  { label: 'Processing',     color: '#f59e0b' },
+      ready:       { label: 'Ready to Ship',  color: '#3b82f6' },
+      delivering:  { label: 'Delivering',     color: '#8b5cf6' },
+      onhold:      { label: 'On Hold',        color: '#6b7280' },
+      rescheduled: { label: 'Rescheduled',    color: '#f97316' },
+      delivered:   { label: 'Delivered',      color: '#16a34a' },
+      cancelled:   { label: 'Cancelled',      color: '#e8220e' },
+      returned:    { label: 'Returned',       color: '#dc2626' },
+      refunded:    { label: 'Refunded',       color: '#9333ea' }
+    };
+    const hist = o._raw?.status_history || [];
+    const rows = hist.length ? hist.map((h, i) => {
+      const m = statusMeta[h.status] || { label: h.status, color: '#9090b8' };
+      const d = new Date(h.at);
+      const dateStr = d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const isLast = i === hist.length - 1;
+      return `<div style="display:flex;gap:12px">
+        <div style="display:flex;flex-direction:column;align-items:center">
+          <div style="width:12px;height:12px;border-radius:50%;background:${m.color};flex-shrink:0;margin-top:3px"></div>
+          ${!isLast ? '<div style="width:2px;flex:1;background:#f0f0f6;margin:4px 0;min-height:30px"></div>' : ''}
+        </div>
+        <div style="padding-bottom:${isLast ? '0' : '18px'}">
+          <div style="font-size:13px;font-weight:700;color:${m.color};margin-bottom:3px">${m.label}</div>
+          <div style="font-size:11px;color:#9090b8;font-weight:600">${dateStr} · ${timeStr}</div>
+        </div>
+      </div>`;
+    }).join('') : '<div style="font-size:13px;color:#9090b8;text-align:center;padding:20px">No history yet</div>';
+    document.getElementById('m-statushistory-content').innerHTML = `
+      <div style="padding:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <span style="font-size:15px;font-weight:800;color:#18182b">Status History</span>
+          <button onclick="document.getElementById('m-statushistory').classList.remove('open')" style="border:none;background:none;cursor:pointer;font-size:20px;color:#9090b8;line-height:1">×</button>
+        </div>
+        ${rows}
+      </div>`;
+  }
+  document.getElementById('m-statushistory').classList.add('open');
+}
 
 // ── VIEW ORDER MODAL ──────────────────────────────────────────────────────────
 function openViewOrder(id){
