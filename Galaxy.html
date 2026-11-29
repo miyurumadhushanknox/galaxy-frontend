@@ -8509,7 +8509,7 @@ function drawSalesChart(){
     },
     scales:{
       x:{grid:{display:false},ticks:{font:{size:9},color:'#9090b8'}},
-      y:{grid:{color:'#f5f5fa'},ticks:{font:{size:10},color:'#9090b8'},beginAtZero:true}
+      y:{grid:{color:'#f5f5fa'},ticks:{font:{size:10},color:'#9090b8',stepSize:1,precision:0},beginAtZero:true}
     }
   };
   window._scChartInst=new Chart(canvas,{type:chartType,data:{labels:qtyLabels,datasets},options:chartOptions});
