@@ -4746,6 +4746,8 @@ function drSet(from,to){
   drSelFrom=new Date(from); drSelFrom.setHours(0,0,0,0);
   drSelTo=new Date(to);     drSelTo.setHours(23,59,59,999);
   drViewYear=drSelFrom.getFullYear(); drViewMonth=drSelFrom.getMonth();
+  const _m1=document.getElementById('dr-m1');const _y1=document.getElementById('dr-y1');
+  if(_m1)_m1.value=drViewMonth;if(_y1)_y1.value=drViewYear;
   drRender();
 }
 
