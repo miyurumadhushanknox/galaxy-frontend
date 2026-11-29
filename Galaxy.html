@@ -6697,7 +6697,7 @@ function renderReportsPage(){
     if(!window._ocDateFilter) window._ocDateFilter=null;  // Sales chart - already has _scDateFilter
     if(!window._otDateFilter) window._otDateFilter=null;  // Order trend
     if(!window._crDateFilter) window._crDateFilter=null;  // CR trend
-    if(!window._scYAxis)    window._scYAxis='qty';
+    if(!window._scYAxis)    window._scYAxis='rev';
     if(!window._scSearch)   window._scSearch='';
     if(!window._scDateFilter) window._scDateFilter=null;
 
@@ -6771,8 +6771,8 @@ function renderReportsPage(){
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
             <!-- Y axis selector -->
             <div style="display:flex;border:1.5px solid #e4e4f0;border-radius:8px;overflow:hidden">
-              <button onclick="scSetY('qty')" style="padding:5px 12px;border:none;background:${window._scYAxis!=='rev'?'linear-gradient(135deg,#ff5a30,#e8220e)':'#fff'};color:${window._scYAxis!=='rev'?'#fff':'#9090b8'};font-size:11px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">By Qty</button>
-              <button onclick="scSetY('rev')" style="padding:5px 12px;border:none;border-left:1.5px solid #e4e4f0;background:${window._scYAxis==='rev'?'linear-gradient(135deg,#ff5a30,#e8220e)':'#fff'};color:${window._scYAxis==='rev'?'#fff':'#9090b8'};font-size:11px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">By Revenue</button>
+              <button onclick="scSetY('rev')" style="padding:5px 12px;border:none;background:${window._scYAxis==='rev'?'linear-gradient(135deg,#ff5a30,#e8220e)':'#fff'};color:${window._scYAxis==='rev'?'#fff':'#9090b8'};font-size:11px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">By Revenue</button>
+              <button onclick="scSetY('qty')" style="padding:5px 12px;border:none;border-left:1.5px solid #e4e4f0;background:${window._scYAxis!=='rev'?'linear-gradient(135deg,#ff5a30,#e8220e)':'#fff'};color:${window._scYAxis!=='rev'?'#fff':'#9090b8'};font-size:11px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">By Qty</button>
             </div>
             <!-- Product search with dropdown -->
             <div style="position:relative">
