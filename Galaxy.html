@@ -4810,7 +4810,6 @@ function drBuildCal(yr,mo){
     let style='width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;font-size:13px;font-weight:600;margin:1px auto;display:flex;align-items:center;justify-content:center;font-family:Plus Jakarta Sans,sans-serif;transition:all .12s;';
     if(isFrom||isTo) style+='background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-weight:800;';
     else if(inRange) style+='background:#fff0ec;color:#e8220e;';
-    else if(isToday) style+='border:2px solid #e8220e;color:#e8220e;background:#fff;';
     else style+='background:transparent;color:#18182b;';
     const ts=cur.getTime();
     html+=`<div style="display:flex;justify-content:center"><button style="${style}" onclick="drClickDay(${ts})">${d}</button></div>`;
