@@ -4013,8 +4013,9 @@ function renderOrdersPage(){
               <td style="width:40px;padding:10px 8px;text-align:center"><input type="checkbox" class="order-row-chk" onchange="toggleOrderRow(this)" style="width:16px;height:16px;cursor:pointer;accent-color:#e8220e"></td>
                 <td class="sc3-first">
                     <div class="row-name-cell">
-                      <span class="row-name-text">${ordFirstName(o)}</span>
-                      <div style="font-size:11px;color:#aaa;font-weight:500">${o.customer} · ${o.city}</div>
+                      <span class="row-name-text">${o.customer}</span>
+                      <div style="font-size:11px;color:#aaa;font-weight:500">${o.city}</div>
+                      <div style="font-size:11px;color:#9090b8;font-weight:500;margin-top:2px">${o.items.map(i=>`${i.name||i.code}×${i.qty}`).join(', ')}</div>
                       <div class="row-actions">
                         <button class="ra-btn" onclick="openViewOrder('${o.id}')"><svg viewBox="0 0 12 12" fill="none"><ellipse cx="6" cy="6" rx="5" ry="3.5" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/></svg>View order</button>
                       </div>
