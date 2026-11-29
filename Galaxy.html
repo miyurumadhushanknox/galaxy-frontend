@@ -8486,45 +8486,38 @@ function drawSalesChart(){
   let chartOptions={};
 
   if(yAxis==='qty'){
-    // ── Stacked column — 7 status ──
-    const scColors=['#ff5a30','#1a56db','#ff9a7a','#16a34a','#d97706','#9090b8','#c0c0d8'];
-    const dataMap={};
-    ORDER_STATUSES.forEach(s=>{dataMap[s.key]={};});
-    scOrders.forEach(o=>{
-      const qty=o.items.reduce((a,i)=>a+i.qty,0);
-      if(dataMap[o.status]!==undefined) dataMap[o.status][o.date]=(dataMap[o.status][o.date]||0)+qty;
-    });
-    datasets=ORDER_STATUSES.map((s,i)=>{
-      const chk=document.getElementById('sc-tick-'+s.key);
-      return{
-        label:s.label,
-        data:labels.map(d=>dataMap[s.key][d]||0),
-        backgroundColor:scColors[i],
-        borderColor:scColors[i],
-        borderWidth:0,
-        borderRadius:2,
-        borderSkipped:false,
-        stack:'stack1',
-        hidden:chk?!chk.checked:false
-      };
-    });
-    chartType='bar';
-    chartOptions={
-      responsive:true,maintainAspectRatio:false,
-      interaction:{mode:'index',intersect:false},
-      plugins:{
-        legend:{display:false},
-        tooltip:{callbacks:{
-          label:ctx=>' '+ctx.dataset.label+': '+ctx.parsed.y+' units',
-          footer:items=>'Total: '+items.reduce((a,i)=>a+(i.parsed.y||0),0)+' units'
-        }}
-      },
-      scales:{
-        x:{stacked:true,grid:{display:false},ticks:{font:{size:9},color:'#9090b8',maxRotation:45,autoSkip:true,
-          maxTicksLimit:labels.length<=7?labels.length:labels.length<=28?labels.length:20}},
-        y:{stacked:true,grid:{color:'#f5f5fa'},ticks:{font:{size:10},color:'#9090b8'}}
-      }
+  // — Bar chart — 9 status bars —
+  const scColors=['#ff5a30','#1a56db','#ff9a7a','#16a34a','#d97706','#9090b8','#c0c0d8','#e8220e','#6366f1'];
+  datasets=ORDER_STATUSES.map((s,i)=>{
+    const chk=document.getElementById('sc-tick-'+s.key);
+    const qty=scOrders.filter(o=>o.status===s.key).reduce((a,o)=>a+o.items.reduce((b,i)=>b+i.qty,0),0);
+    return{
+      label:s.label,
+      data:ORDER_STATUSES.map((_,j)=>j===i?qty:0),
+      backgroundColor:scColors[i],
+      borderColor:scColors[i],
+      borderWidth:0,
+      borderRadius:4,
+      borderSkipped:false,
+      hidden:chk?!chk.checked:false
     };
+  });
+  chartType='bar';
+  chartOptions={
+    responsive:true,maintainAspectRatio:false,
+    interaction:{mode:'index',intersect:false},
+    plugins:{
+      legend:{display:false},
+      tooltip:{callbacks:{
+        label:ctx=>ctx.dataset.label+': '+ctx.parsed.y+' units'
+      }}
+    },
+    scales:{
+      x:{stacked:false,grid:{display:false},ticks:{font:{size:9},color:'#9090b8'}},
+      y:{stacked:false,grid:{color:'#f5f5fa'},ticks:{font:{size:10},color:'#9090b8'}}
+    }
+  };
+  
   } else {
     // ── Line chart — Revenue / Cost / Profit ──
     const revMap={},costMap={},profMap={};
