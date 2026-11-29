@@ -4774,6 +4774,8 @@ function drNavMonth(d){
   drViewMonth+=d;
   if(drViewMonth<0){drViewMonth=11;drViewYear--;}
   if(drViewMonth>11){drViewMonth=0;drViewYear++;}
+  const _m1=document.getElementById('dr-m1');const _y1=document.getElementById('dr-y1');
+  if(_m1)_m1.value=drViewMonth;if(_y1)_y1.value=drViewYear;
   drRender();
 }
 
