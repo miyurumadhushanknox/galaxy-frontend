@@ -967,21 +967,22 @@ async function saveClient() {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span>Saving…';
 
-  // Logo upload
-  let logoUrl = null;
-  const logoFile = document.getElementById('c-logo').files[0];
-  if(logoFile){
-    if(logoFile.size > 5*1024*1024){ toast('Logo must be under 5MB','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
-    const ext = logoFile.name.split('.').pop();
-    const fileName = `logo_${Date.now()}.${ext}`;
-    const { data: upData, error: upErr } = await sb.storage.from('business-logos').upload(fileName, logoFile, {
-      cacheControl:'3600', upsert:true,
-      contentType: logoFile.type
-    });
-    if(upErr){ toast('Logo upload failed','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
-    const { data: urlData } = sb.storage.from('business-logos').getPublicUrl(fileName);
-    logoUrl = urlData.publicUrl;
-  }
+// Logo upload
+let logoUrl = null;
+const logoFile = document.getElementById('c-logo').files[0];
+if(logoFile){
+  if(logoFile.size > 5*1024*1024){ toast('Logo must be under 5MB','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
+  const logoForm = new FormData();
+  logoForm.append('logo', logoFile);
+  const uploadRes = await fetch(`${API_BASE}/settings/logo`, {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${GalaxyAPI.Auth.getToken()}` },
+    body: logoForm
+  });
+  const uploadData = await uploadRes.json();
+  if(!uploadRes.ok){ toast('Logo upload failed','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
+  logoUrl = uploadData.url;
+}
 
   const payload = {
     businessName: name,
