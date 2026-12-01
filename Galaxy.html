@@ -5527,13 +5527,13 @@ function renderBillingPage(){
 
       <!-- Outstanding -->
       <div class="card" style="margin-bottom:0;padding:16px;${total>0?'cursor:pointer;border:1.5px solid #e8220e22;':''}" onclick="if(${total}>0)openOutstandingModal()">
-      <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
-      <svg viewBox="0 0 16 16" fill="none" style="width:15px;height:15px;color:#9090b8"><path d="M13 4H3a1 1 0 00-1 1v7a1 1 0 001 1h10a1 1 0 001-1V5a1 1 0 00-1-1zM2 8h12" stroke="currentColor" stroke-width="1.3"/></svg>
-      <div style="font-size:11px;font-weight:700;color:#9090b8">Outstanding</div>
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:10px">
+        <svg viewBox="0 0 16 16" fill="none" style="width:15px;height:15px;color:#9090b8"><path d="M13 4H3a1 1 0 00-1 1v7a1 1 0 001 1h10a1 1 0 001-1V5a1 1 0 00-1-1zM2 8h12" stroke="currentColor" stroke-width="1.3"/></svg>
+        <div style="font-size:11px;font-weight:700;color:#9090b8">Outstanding</div>
       </div>
       <div style="font-size:17px;font-weight:900;color:${total>0?'#e8220e':'#16a34a'};margin-bottom:4px">${total>0?'LKR '+total.toLocaleString():'LKR 0'}</div>
       <div style="font-size:11px;color:${total>0?'#e8220e':'#16a34a'};font-weight:600">
-      ${total>0?'Payment due — tap to view':'All cleared ✓'}
+        ${total>0?'Payment due — tap to view':'All cleared ✓'}
       </div>
       </div>
       </div>
@@ -5597,49 +5597,55 @@ function openOutstandingModal() {
   document.getElementById('outstanding-modal-bg').style.display = 'flex';
   body.innerHTML = '<div style="text-align:center;padding:20px;color:#9090b8">Loading...</div>';
 
-  const token = localStorage.getItem('galaxy_token');
-  if(!token){ body.innerHTML = '<div style="color:red;padding:20px">Not logged in</div>'; return; }
+      const token = localStorage.getItem('galaxy_token');
+    if(!token){ body.innerHTML = '<div style="color:red;padding:20px">Not logged in</div>'; return; }
 
-  fetch('https://api.galaxylive.lk/api/auth/me',{headers:{'Authorization':'Bearer '+token}})
-  .then(r=>r.json()).then(d=>{
-    const biz = d.business || d;
-    const setupPaid = biz.knox_setup_paid||[false,false,false,false];
-    const allSetupPaid = setupPaid.every(p=>p===true);
-    const setupOutstanding = allSetupPaid ? 0 : 20000;
-    const totalOutstanding = biz.knox_outstanding||0;
-    const subOutstanding = totalOutstanding - setupOutstanding;
-    const subPayments = biz.knox_sub_payments||{};
-    const subAmounts = biz.knox_sub_amounts||{};
-    const startDate = biz.knox_start_date;
+    fetch('https://api.galaxylive.lk/api/auth/me',{headers:{'Authorization':'Bearer '+token}})
+    .then(r=>r.json()).then(async d=>{
+      const biz = d.business || d;
+      const totalOutstanding = biz.knox_outstanding||0;
+      const subPayments = biz.knox_sub_payments||{};
+      const subAmounts = biz.knox_sub_amounts||{};
+      const startDate = biz.knox_start_date;
 
-    const dot = (paid) => `<div style="width:28px;height:28px;border-radius:50%;background:${paid?'#dcfce7':'#fff7ed'};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:${paid?'#16a34a':'#e8220e'};flex-shrink:0">${paid?'✓':'!'}</div>`;
-    const row = (dotHtml, title, subtitle, amtHtml) => `
-      <div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1px solid #f0f0f6;border-radius:12px;margin-bottom:10px">
-        ${dotHtml}
-        <div style="flex:1">
-          <div style="font-size:13px;font-weight:700;color:#18182b">${title}</div>
-          <div style="font-size:11px;color:#9090b8;margin-top:2px">${subtitle}</div>
-        </div>
-        <div style="font-size:14px;font-weight:800;color:#e8220e">${amtHtml}</div>
-      </div>`;
+      // Fetch setup fee from supabase via backend
+      let setupFee = null;
+      try {
+        const sfRes = await fetch('https://api.galaxylive.lk/api/auth/setup-fee',{headers:{'Authorization':'Bearer '+token}});
+        if(sfRes.ok) setupFee = await sfRes.json();
+      } catch(e){}
 
-    let html = '';
+      const dot = (paid) => `<div style="width:28px;height:28px;border-radius:50%;background:${paid?'#dcfce7':'#fff7ed'};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:${paid?'#16a34a':'#f97316'}">${paid?'✓':'!'}</div>`;
+      const row = (dotHtml, title, subtitle, amtHtml) =>
+        `<div style="display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:1px solid #f0f0f6;border-radius:12px;margin-bottom:10px">
+          ${dotHtml}
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:700;color:#18182b">${title}</div>
+            <div style="font-size:11px;color:#9090b8;margin-top:2px">${subtitle}</div>
+          </div>
+          <div style="font-size:14px;font-weight:800;color:#e8220e">${amtHtml}</div>
+        </div>`;
 
-    // Setup fee
-if(setupOutstanding > 0){
-  html += `<div style="color:#e8220e;font-size:10px;font-weight:700;letter-spacing:1px;margin:0 0 8px">SETUP FEE</div>`;
-  const isFullPayment = biz.plan==='unlimited'||biz.plan==='perorder'||biz.plan==='yearly2k'||biz.plan==='yearly5k';
-  if(isFullPayment){
-    html += row(dot(false), 'Full Setup Payment', 'One-time setup charge', 'LKR '+setupOutstanding.toLocaleString());
-  } else {
-    const installAmt = 20000/4;
-    [0,1,2,3].forEach(i=>{
-      const paid = setupPaid[i]===true;
-      if(!paid){
-        html += row(dot(false), 'Installment '+(i+1)+' of 4', 'Setup fee payment', 'LKR '+installAmt.toLocaleString());
-      }
-    });
-  }
+      let html = '';
+
+      // Setup fee section
+      if(setupFee && setupFee.setup_fee_method === 'installment') {
+        html += `<div style="color:#e8220e;font-size:10px;font-weight:700;letter-spacing:1px;margin:0 0 8px">SETUP FEE — 4-MONTH INSTALLMENT</div>`;
+        const payments = setupFee.payment_log || [];
+        const labels = ['first_payment','second_payment','third_payment','fourth_payment'];
+        const priceCols = ['first_payment_price','second_payment_price','third_payment_price','fourth_payment_price'];
+        [0,1,2,3].forEach(i => {
+          const paid = setupFee[labels[i]] === true;
+          const amt = setupFee[priceCols[i]] || 5000;
+          const logEntry = payments[i];
+          const paidAt = logEntry && logEntry.at ? new Date(logEntry.at).toLocaleString() : null;
+          const subtitle = paid && paidAt ? `LKR ${amt.toLocaleString()} · Paid: ${paidAt}` : `LKR ${amt.toLocaleString()}`;
+          html += row(dot(paid), `Payment ${i+1} of 4`, subtitle, paid ? '<span style="color:#16a34a">Paid</span>' : `LKR ${amt.toLocaleString()}`);
+        });
+      } else if(setupFee && setupFee.setup_fee_method === 'full') {
+        html += `<div style="color:#e8220e;font-size:10px;font-weight:700;letter-spacing:1px;margin:0 0 8px">SETUP FEE</div>`;
+        const paid = setupFee.first_payment === true;
+        html += row(dot(paid), 'Full Setup Payment', 'One-time setup charge', paid ? '<span style="color:#16a34a">Paid</span>' : `LKR ${(setupFee.first_payment_price||20000).toLocaleString()}`);
 }
 
     // Subscription months
