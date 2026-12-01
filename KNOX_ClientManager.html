@@ -1252,18 +1252,15 @@ async function saveClientBilling(clientId) {
     await api('/clients/'+clientId, {
       method:'PUT',
       body: JSON.stringify({
-        setupPaid: c.setupPaid,
         subPayments: c.subPayments,
         subAmounts: c.subAmounts,
         isBlocked: c.blocked,
         outstanding: (()=>{
           let total=0;
-          const setupFee=20000;
-          (c.setupPaid||[]).forEach(p=>{if(!p)total+=setupFee;});
           Object.keys(c.subPayments||{}).forEach(k=>{if(!c.subPayments[k])total+=(c.subAmounts&&c.subAmounts[k])||0;});
           return total;
         })()
-      })
+      }),
     });
   } catch(e) { toast('Sync error: '+e.message, 'err'); }
 }
@@ -1271,19 +1268,23 @@ async function saveClientBilling(clientId) {
 async function markSetupPaid(idx) {
   const c = clients.find(x=>x.id===activeDetailId);
   if(!c) return;
-  const plan = PLANS[c.plan];
-  if(plan && (plan.type==='yearly' || plan.type==='perorder')){
-  const newVal = !c.setupPaid[0];
-  c.setupPaid = [newVal, newVal, newVal, newVal];
-  } else {
-  c.setupPaid[idx] = !c.setupPaid[idx];
-  }
-  toast(c.setupPaid[0]?'Marked as paid':'Marked as unpaid','ok');
-  await saveClientBilling(activeDetailId);
-  openClientDetail(activeDetailId);
-  renderClientTable();
-  renderChart();
+  const setupFee = c.client_setup_fees?.[0];
+  if(!setupFee) return;
+  const log = [...(setupFee.payment_log || [])];
+  if(!log[idx]) log[idx] = {payment: idx+1, amount: 5000, paid: false, at: null};
+  log[idx].paid = !log[idx].paid;
+  log[idx].at = log[idx].paid ? new Date().toISOString() : null;
+  try {
+    await api('/setup-fee/'+setupFee.id, {
+      method: 'PATCH',
+      body: JSON.stringify({payment_log: log})
+    });
+    setupFee.payment_log = log;
+    toast(log[idx].paid ? 'Marked as paid' : 'Marked as unpaid', 'ok');
+    openClientDetail(activeDetailId);
+  } catch(e) { toast('Error: '+e.message, 'err'); }
 }
+
 async function saveSubAmount(key, value) {
   const c = clients.find(x=>x.id===activeDetailId);
   if(!c) return;
