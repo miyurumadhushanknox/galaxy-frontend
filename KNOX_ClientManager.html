@@ -963,16 +963,16 @@ let logoUrl = null;
 const logoFile = document.getElementById('c-logo').files[0];
 if(logoFile){
   if(logoFile.size > 5*1024*1024){ toast('Logo must be under 5MB','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
-  const logoForm = new FormData();
-  logoForm.append('logo', logoFile);
-  const uploadRes = await fetch(`https://api.galaxylive.lk/api/settings/logo`, {
-  method: 'POST',
-  headers: { 'x-knox-admin-key': KNOX_KEY },
-  body: logoForm
-});
-const uploadData = await uploadRes.json();
-if(!uploadRes.ok){ toast('Logo upload failed','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
-logoUrl = uploadData.url;
+  const ext = logoFile.name.split('.').pop();
+  const fname = Date.now()+'_'+Math.random().toString(36).slice(2)+'.'+ext;
+  const _SURL='https://aiqckirrpuokgbvfndte.supabase.co';
+  const _SKEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpcWNraXJycHVva2didmZuZHRlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA1MTQ1MTQsImV4cCI6MjEwNjA5MDUxNH0.zwMSqYmKZ6bpld7wsHr9zFH8febD0aPVgkO8mDXD-PA';
+  try{
+    const up = await fetch(`${_SURL}/storage/v1/object/business-logos/${fname}`,
+      {method:'POST', headers:{'Authorization':`Bearer ${_SKEY}`,'Content-Type':logoFile.type}, body:logoFile});
+    if(!up.ok){ toast('Logo upload failed','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
+    logoUrl = `${_SURL}/storage/v1/object/public/business-logos/${fname}`;
+  }catch(e){ toast('Logo upload failed','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
 }
 
   const payload = {
