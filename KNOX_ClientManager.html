@@ -965,7 +965,7 @@ if(logoFile){
   if(logoFile.size > 5*1024*1024){ toast('Logo must be under 5MB','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
   const logoForm = new FormData();
   logoForm.append('logo', logoFile);
-  const uploadRes = await fetch(`${API_BASE}/settings/logo`, {
+  const uploadRes = await fetch(`https://api.galaxylive.lk/api/settings/logo`, {
   method: 'POST',
   headers: { 'x-knox-admin-key': KNOX_KEY },
   body: logoForm
