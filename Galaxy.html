@@ -5645,7 +5645,10 @@ function openOutstandingModal() {
       } else if(setupFee && setupFee.setup_fee_method === 'full') {
         html += `<div style="color:#e8220e;font-size:10px;font-weight:700;letter-spacing:1px;margin:0 0 8px">SETUP FEE</div>`;
         const paid = setupFee.first_payment === true;
-        html += row(dot(paid), 'Full Setup Payment', 'One-time setup charge', paid ? '<span style="color:#16a34a">Paid</span>' : `LKR ${(setupFee.first_payment_price||20000).toLocaleString()}`);
+        const logEntry = (setupFee.payment_log || [])[0];
+        const paidAt = paid && logEntry && logEntry.at ? new Date(logEntry.at).toLocaleString() : null;
+        const fullSubtitle = paidAt ? `LKR ${(setupFee.first_payment_price||20000).toLocaleString()} · Paid: ${paidAt}` : 'One-time setup charge';
+        html += row(dot(paid), 'Full Setup Payment', fullSubtitle, paid ? '<span style="color:#16a34a">Paid</span>' : `LKR ${(setupFee.first_payment_price||20000).toLocaleString()}`);
       }
 
     if(!html) html = '<div style="color:#16a34a;text-align:center;padding:20px;font-weight:700">All cleared \u2713</div>';
