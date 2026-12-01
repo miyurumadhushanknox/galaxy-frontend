@@ -285,7 +285,7 @@ tr:hover td{background:#fafafc}
 
 <!-- ============ ADD / EDIT CLIENT MODAL ============ -->
 <div class="modal-overlay" id="m-client">
-  <div class="modal wide">
+  <div class="modal" style="max-width:860px;width:95vw">
     <div class="modal-head">
       <div>
         <h3 id="client-modal-title">Add Client</h3>
@@ -294,80 +294,102 @@ tr:hover td{background:#fafafc}
       <button class="modal-close" onclick="closeModal('m-client')">✕</button>
     </div>
     <input type="hidden" id="c-id">
-            <div class="field-row">
-          <div class="field"><label>Business name</label><input id="c-name" placeholder="e.g. Expo Ceylon"></div>
-          <div class="field"><label>Category</label><select id="c-category"><option value="">Select category</option><option value="Retail">Retail</option><option value="Restaurant">Restaurant</option><option value="Clothing">Clothing</option><option value="Food & Beverage">Food & Beverage</option><option value="Electronics">Electronics</option><option value="Beauty & Salon">Beauty & Salon</option><option value="Healthcare">Healthcare</option><option value="Education">Education</option><option value="Services">Services</option><option value="Other">Other</option></select></div>
-        </div>
-        <div class="field-row">
-          <div class="field"><label>Address</label><input id="c-address" placeholder="e.g. 123 Main St, Colombo"></div>
-          <div class="field"><label>Phone</label><input id="c-phone" placeholder="07X XXX XXXX"></div>
-        </div>
-    <div class="field" id="plan-field">
-      <label>Plan</label>
-      <select id="c-plan" onchange="onPlanChange()">
-        <option value="monthly2k">Monthly — Rs. 2,000/month</option>
-        <option value="monthly5k">Monthly — Rs. 5,000/month</option>
-        <option value="yearly2k">Yearly — Rs. 20,000/year (2K package)</option>
-        <option value="yearly5k">Yearly — Rs. 50,000/year (5K package)</option>
-        <option value="unlimited">Unlimited — Rs. 7/order (500+ orders/month)</option>
-        <option value="trial">7-day free trial (Full access)</option>
-      </select>
-    </div>
-    <div class="note-box" id="plan-note"></div>
-    <div class="field-row">
-      <div class="field"><label>Start date</label><input id="c-start" type="date"></div>
-      <div class="field">
-        <label>Setup fee payment</label>
-        <select id="c-setup-method">
-          <option value="full">Full pay (one-time)</option>
-          <option value="installment">4-month installment</option>
-        </select>
-      </div>
-    </div>
 
-    <!-- Galaxy login credentials — only shown when adding new client -->
-    <div id="galaxy-creds-section">
-      <div style="height:1px;background:#f0f0f6;margin:16px 0"></div>
-      <div class="card-title" style="margin-bottom:12px">Galaxy Login Credentials</div>
-              <div id="new-client-fields">
-          <div class="field-row">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:1px solid #f0f0f6;margin-top:8px">
+
+      <!-- LEFT PANEL: Business Details -->
+      <div style="padding:20px 20px 20px 0;border-right:1px solid #f0f0f6">
+        <div class="card-title" style="margin-bottom:14px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#52527a;font-weight:800">Business Details</div>
+        <div class="field"><label>Business name</label><input id="c-name" placeholder="e.g. Expo Ceylon"></div>
+        <div class="field"><label>Category</label>
+          <select id="c-category">
+            <option value="">Select category</option>
+            <option value="Retail">Retail</option>
+            <option value="Restaurant">Restaurant</option>
+            <option value="Clothing">Clothing</option>
+            <option value="Food & Beverage">Food & Beverage</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Beauty & Salon">Beauty & Salon</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Education">Education</option>
+            <option value="Services">Services</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field"><label>Address</label><input id="c-address" placeholder="e.g. 123 Main St, Colombo"></div>
+        <div class="field"><label>Phone</label><input id="c-phone" placeholder="07X XXX XXXX"></div>
+        <div class="field">
+          <label>Business logo</label>
+          <input id="c-logo" type="file" accept="image/*" style="font-size:12px;color:#52527a">
+        </div>
+      </div>
+
+      <!-- CENTER PANEL: Login Credentials -->
+      <div style="padding:20px;border-right:1px solid #f0f0f6">
+        <div class="card-title" style="margin-bottom:14px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#52527a;font-weight:800">Login Credentials</div>
+        <div id="galaxy-creds-section">
+          <div id="new-client-fields">
             <div class="field"><label>First name</label><input id="c-firstname" placeholder="e.g. Kamal"></div>
             <div class="field"><label>Last name</label><input id="c-lastname" placeholder="e.g. Perera"></div>
-          </div>
-          <div class="field-row">
             <div class="field"><label>Username</label><input id="c-username" placeholder="e.g. admin" autocomplete="off"></div>
             <div class="field"><label>Password</label><input id="c-password" type="text" placeholder="e.g. pass123" autocomplete="off"></div>
           </div>
+          <div class="field"><label>Email</label><input id="c-email" placeholder="client@example.com"></div>
+          <div id="edit-username-field" style="display:none">
+            <div class="field"><label>Username</label><input id="c-username-edit" placeholder="e.g. admin" autocomplete="off"></div>
+          </div>
+          <div class="note-box" style="margin-top:8px">The Business ID will be auto-generated. Give these credentials to the client to log in to Galaxy.</div>
         </div>
-        <div class="field"><label>Email</label><input id="c-email" placeholder="client@example.com"></div>
-        <div id="edit-username-field" style="display:none">
-          <div class="field"><label>Username</label><input id="c-username-edit" placeholder="e.g. admin" autocomplete="off"></div>
+      </div>
+
+      <!-- RIGHT PANEL: Billing -->
+      <div style="padding:20px 0 20px 20px">
+        <div class="card-title" style="margin-bottom:14px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#52527a;font-weight:800">Billing</div>
+        <div class="field" id="plan-field">
+          <label>Plan</label>
+          <select id="c-plan" onchange="onPlanChange()">
+            <option value="monthly2k">Monthly — Rs. 2,000/month</option>
+            <option value="monthly5k">Monthly — Rs. 5,000/month</option>
+            <option value="yearly2k">Yearly — Rs. 20,000/year (2K package)</option>
+            <option value="yearly5k">Yearly — Rs. 50,000/year (5K package)</option>
+            <option value="unlimited">Unlimited — Rs. 7/order (500+ orders/month)</option>
+            <option value="trial">7-day free trial (Full access)</option>
+          </select>
         </div>
-      <div class="note-box" style="margin-top:4px">The Business ID will be auto-generated. Give these credentials to the client to log in to Galaxy.</div>
+        <div class="note-box" id="plan-note"></div>
+        <div class="field">
+          <label>Setup fee payment</label>
+          <select id="c-setup-method">
+            <option value="full">Full pay (one-time)</option>
+            <option value="installment">4-month installment</option>
+          </select>
+        </div>
+        <div class="field"><label>Start date</label><input id="c-start" type="date"></div>
 
-    <!-- Trial tracker — shown only for active trial clients in edit mode -->
-<div id="trial-tracker-section" style="display:none">
-  <div style="height:1px;background:#f0f0f6;margin:16px 0"></div>
-  <div class="card-title" style="margin-bottom:12px">Trial Status</div>
-  <div id="trial-days-row" style="display:flex;gap:8px;margin-bottom:16px"></div>
-  <div class="field" style="margin-bottom:8px">
-  <label>Action</label>
-  <select id="trial-cancel-action">
-  <option value="">— Select action —</option>
-  <option value="monthly2k">Activate — Monthly Rs. 2,000/mo</option>
-  <option value="monthly5k">Activate — Monthly Rs. 5,000/mo</option>
-  <option value="yearly2k">Activate — Yearly Rs. 20,000/year</option>
-  <option value="yearly5k">Activate — Yearly Rs. 50,000/year</option>
-  <option value="block">Block client</option>
-</select>
-</div>
-</div>
+        <!-- Trial tracker — shown only for active trial clients in edit mode -->
+        <div id="trial-tracker-section" style="display:none">
+          <div style="height:1px;background:#f0f0f6;margin:16px 0"></div>
+          <div class="card-title" style="margin-bottom:12px">Trial Status</div>
+          <div id="trial-days-row" style="display:flex;gap:8px;margin-bottom:16px"></div>
+          <div class="field" style="margin-bottom:8px">
+            <label>Action</label>
+            <select id="trial-cancel-action">
+              <option value="">— Select action —</option>
+              <option value="monthly2k">Activate — Monthly Rs. 2,000/mo</option>
+              <option value="monthly5k">Activate — Monthly Rs. 5,000/mo</option>
+              <option value="yearly2k">Activate — Yearly Rs. 20,000/year</option>
+              <option value="yearly5k">Activate — Yearly Rs. 50,000/year</option>
+              <option value="block">Block client</option>
+            </select>
+          </div>
+        </div>
+      </div>
 
-<div class="modal-actions">
+    </div><!-- end grid -->
+
+    <div class="modal-actions">
       <button class="btn" onclick="closeModal('m-client')">Cancel</button>
       <button class="btn btn-primary" id="save-client-btn" onclick="saveClient()">✓ Save client</button>
-    </div>
-  </div>
     </div>
   </div>
 </div>
