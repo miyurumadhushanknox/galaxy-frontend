@@ -966,13 +966,13 @@ if(logoFile){
   const logoForm = new FormData();
   logoForm.append('logo', logoFile);
   const uploadRes = await fetch(`${API_BASE}/settings/logo`, {
-    method: 'POST',
-    headers: { 'Authorization': `Bearer ${GalaxyAPI.Auth.getToken()}` },
-    body: logoForm
-  });
-  const uploadData = await uploadRes.json();
-  if(!uploadRes.ok){ toast('Logo upload failed','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
-  logoUrl = uploadData.url;
+  method: 'POST',
+  headers: { 'Authorization': `Bearer ${localStorage.getItem('galaxy_token') || sessionStorage.getItem('galaxy_token')}` },
+  body: logoForm
+});
+const uploadData = await uploadRes.json();
+if(!uploadRes.ok){ toast('Logo upload failed','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
+logoUrl = uploadData.url;
 }
 
   const payload = {
