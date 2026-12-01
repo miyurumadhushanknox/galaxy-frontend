@@ -967,7 +967,7 @@ if(logoFile){
   logoForm.append('logo', logoFile);
   const uploadRes = await fetch(`${API_BASE}/settings/logo`, {
   method: 'POST',
-  headers: { 'Authorization': `Bearer ${localStorage.getItem('galaxy_token') || sessionStorage.getItem('galaxy_token')}` },
+  headers: { 'x-knox-admin-key': KNOX_KEY },
   body: logoForm
 });
 const uploadData = await uploadRes.json();
