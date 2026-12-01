@@ -375,7 +375,6 @@ tr:hover td{background:#fafafc}
           <div id="edit-username-field" style="display:none">
             <div class="field"><label>Username</label><input id="c-username-edit" placeholder="e.g. admin" autocomplete="off"></div>
           </div>
-          <div class="note-box" style="margin-top:8px">The Business ID will be auto-generated. Give these credentials to the client to log in to Galaxy.</div>
         </div>
       </div>
 
@@ -968,21 +967,38 @@ async function saveClient() {
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span>Saving…';
 
+  // Logo upload
+  let logoUrl = null;
+  const logoFile = document.getElementById('c-logo').files[0];
+  if(logoFile){
+    if(logoFile.size > 5*1024*1024){ toast('Logo must be under 5MB','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
+    const ext = logoFile.name.split('.').pop();
+    const fileName = `logo_${Date.now()}.${ext}`;
+    const { data: upData, error: upErr } = await sb.storage.from('business-logos').upload(fileName, logoFile, {
+      cacheControl:'3600', upsert:true,
+      contentType: logoFile.type
+    });
+    if(upErr){ toast('Logo upload failed','err'); btn.disabled=false; btn.innerHTML='✓ Save client'; return; }
+    const { data: urlData } = sb.storage.from('business-logos').getPublicUrl(fileName);
+    logoUrl = urlData.publicUrl;
+  }
+
   const payload = {
     businessName: name,
     category: document.getElementById('c-category').value.trim(),
     address: document.getElementById('c-address').value.trim(),
     phone: document.getElementById('c-phone').value.trim(),
+    ...(logoUrl ? { logoUrl } : {}),
     plan: document.getElementById('c-plan').value === 'trial' ? 'monthly2k' : document.getElementById('c-plan').value,
     start: document.getElementById('c-start').value,
     setupMethod: document.getElementById('c-setup-method').value,
     trial: document.getElementById('c-plan').value === 'trial',
     ...(isNew ? {
-    ownerFirstName: document.getElementById('c-firstname').value.trim(),
-    ownerLastName: document.getElementById('c-lastname').value.trim(),
-    ownerEmail: document.getElementById('c-email').value.trim(),
-    ownerUsername: document.getElementById('c-username').value.trim(),
-    ownerPassword: document.getElementById('c-password').value.trim()
+      ownerFirstName: document.getElementById('c-firstname').value.trim(),
+      ownerLastName: document.getElementById('c-lastname').value.trim(),
+      ownerEmail: document.getElementById('c-email').value.trim(),
+      ownerUsername: document.getElementById('c-username').value.trim(),
+      ownerPassword: document.getElementById('c-password').value.trim()
     } : {})
   };
 
