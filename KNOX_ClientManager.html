@@ -1272,7 +1272,7 @@ async function markSetupPaid(idx) {
   if(!setupFee) return;
   const log = [...(setupFee.payment_log || [])];
   if(!log[idx]) log[idx] = {payment: idx+1, amount: 5000, paid: false, at: null};
-  log[idx].paid = !log[idx].paid;
+  log[idx].paid = true;
   log[idx].at = log[idx].paid ? new Date().toISOString() : null;
   try {
     await api('/setup-fee/'+setupFee.id, {
@@ -1280,7 +1280,7 @@ async function markSetupPaid(idx) {
       body: JSON.stringify({payment_log: log})
     });
     setupFee.payment_log = log;
-    toast(log[idx].paid ? 'Marked as paid' : 'Marked as unpaid', 'ok');
+    toast('Marked as paid', 'ok');
     openClientDetail(activeDetailId);
   } catch(e) { toast('Error: '+e.message, 'err'); }
 }
