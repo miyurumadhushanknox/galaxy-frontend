@@ -5648,29 +5648,6 @@ function openOutstandingModal() {
         html += row(dot(paid), 'Full Setup Payment', 'One-time setup charge', paid ? '<span style="color:#16a34a">Paid</span>' : `LKR ${(setupFee.first_payment_price||20000).toLocaleString()}`);
       }
 
-    // Subscription months
-    if(subOutstanding > 0 && startDate){
-      html += `<div style="color:#e8220e;font-size:10px;font-weight:700;letter-spacing:1px;margin:16px 0 8px">SUBSCRIPTION PAYMENTS</div>`;
-      const start = new Date(startDate+'T00:00:00');
-      const now = new Date();
-      let cur = new Date(start.getFullYear(), start.getMonth(), 1);
-      const nowMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-      while(cur <= nowMonth){
-        const key = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}`;
-        const paid = !!subPayments[key];
-        const amount = subAmounts[key]||0;
-        if(!paid && amount > 0){
-          const label = cur.toLocaleString('default',{month:'long'})+' '+cur.getFullYear();
-          // date range
-          const pEnd = new Date(cur.getFullYear(), cur.getMonth()+1, start.getDate());
-          const fmt = dt => dt.getDate()+' '+dt.toLocaleString('default',{month:'short'})+' '+dt.getFullYear();
-          const rangeStart = new Date(cur.getFullYear(), cur.getMonth(), start.getDate());
-          html += row(dot(false), label, fmt(rangeStart)+' – '+fmt(pEnd), 'LKR '+amount.toLocaleString());
-        }
-        cur.setMonth(cur.getMonth()+1);
-      }
-    }
-
     if(!html) html = '<div style="color:#16a34a;text-align:center;padding:20px;font-weight:700">All cleared \u2713</div>';
     body.innerHTML = html;
   }).catch(()=>{
