@@ -1122,13 +1122,13 @@ async function openClientDetail(id) {
   let installHtml = '';
   if(setupMethod === 'full') {
     const entry = paymentLog[0] || {};
-    const paid = entry.paid || false;
+    const paid = setupFee?.first_payment || entry.paid || false;
     const paidAt = entry.at ? new Date(entry.at).toLocaleString() : null;
     installHtml = `<div class="install-row">
       <div class="install-dot ${paid?'paid':'due'}">${paid?'✓':'!'}</div>
       <div class="i-info">
         <div class="i-month">Full setup payment</div>
-        <div class="i-amt">Rs. ${(setupFee?.first_payment_price||5000).toLocaleString()}${paidAt ? ' <small style="color:#888">Paid: '+paidAt+'</small>' : ''}</div>
+        <div class="i-amt">Rs. 20,000 ${paidAt ? ' <small style="color:#888">Paid: '+paidAt+'</small>' : ''}</div>
       </div>
       <div style="display:flex;gap:6px">
         ${paid ? '' : `<button class="btn btn-sm btn-primary" onclick="markSetupPaid(0)">Mark paid</button>`}
