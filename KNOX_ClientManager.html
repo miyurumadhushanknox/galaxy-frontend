@@ -1112,24 +1112,45 @@ async function openClientDetail(id) {
     trialNote.textContent = `On 7-day free trial — ${trialDaysLeft(c)} day(s) remaining.`;
   } else { trialNote.style.display='none'; }
 
-  document.getElementById('d-setup-total').textContent = (20000).toLocaleString();
+  // Setup fee section
+  const setupFee = c.client_setup_fees?.[0];
+  const setupMethod = setupFee?.setup_fee_method || 'full';
+  const paymentLog = setupFee?.payment_log || [];
+  
+  document.getElementById('d-setup-total').textContent = setupMethod === 'full' ? 'Full pay' : '4-month installment';
 
-  const installAmt = 20000/4;
-let installHtml = '';
-if(c.setupMethod==='full' || plan.type==='yearly' || plan.type==='perorder'){
-  const paid = c.setupPaid[0];
-  installHtml = `<div class="install-row">
-    <div class="install-dot ${paid?'paid':'due'}">${paid?'✓':'!'}</div>
-    <div class="i-info"><div class="i-month">Full setup payment</div><div class="i-amt">Rs. ${(20000).toLocaleString()}</div></div>
-    ${paid ? '' : `<button class="btn btn-sm btn-primary" onclick="markSetupPaid(0)">Mark paid</button>`}
-  </div>`;
-} else {
-    installHtml = [0,1,2,3].map(i=>{
-      const paid = c.setupPaid[i];
+  let installHtml = '';
+  if(setupMethod === 'full') {
+    const entry = paymentLog[0] || {};
+    const paid = entry.paid || false;
+    const paidAt = entry.at ? new Date(entry.at).toLocaleString() : null;
+    installHtml = `<div class="install-row">
+      <div class="install-dot ${paid?'paid':'due'}">${paid?'✓':'!'}</div>
+      <div class="i-info">
+        <div class="i-month">Full setup payment</div>
+        <div class="i-amt">Rs. ${(setupFee?.first_payment_price||5000).toLocaleString()}${paidAt ? ' <small style="color:#888">Paid: '+paidAt+'</small>' : ''}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        ${paid ? '' : `<button class="btn btn-sm btn-primary" onclick="markSetupPaid(0)">Mark paid</button>`}
+        <button class="btn btn-sm" style="background:#f0f0f6;color:#52527a" onclick="toast('Coming soon','info')">⬇ Download</button>
+      </div>
+    </div>`;
+  } else {
+    installHtml = [0,1,2,3].map(i => {
+      const entry = paymentLog[i] || {};
+      const paid = entry.paid || false;
+      const paidAt = entry.at ? new Date(entry.at).toLocaleString() : null;
+      const price = [setupFee?.first_payment_price, setupFee?.second_payment_price, setupFee?.third_payment_price, setupFee?.fourth_payment_price][i] || 5000;
       return `<div class="install-row">
         <div class="install-dot ${paid?'paid':'due'}">${paid?'✓':(i+1)}</div>
-        <div class="i-info"><div class="i-month">Month ${i+1} of 4</div><div class="i-amt">Rs. ${installAmt.toLocaleString()}</div></div>
-        ${paid ? '' : `<button class="btn btn-sm btn-primary" onclick="markSetupPaid(${i})">Mark paid</button>`}
+        <div class="i-info">
+          <div class="i-month">Payment ${i+1} of 4</div>
+          <div class="i-amt">Rs. ${price.toLocaleString()}${paidAt ? ' <small style="color:#888">Paid: '+paidAt+'</small>' : ''}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          ${paid ? '' : `<button class="btn btn-sm btn-primary" onclick="markSetupPaid(${i})">Mark paid</button>`}
+          <button class="btn btn-sm" style="background:#f0f0f6;color:#52527a" onclick="toast('Coming soon','info')">⬇ Download</button>
+        </div>
       </div>`;
     }).join('');
   }
