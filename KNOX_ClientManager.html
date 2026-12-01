@@ -1277,7 +1277,7 @@ async function markSetupPaid(idx) {
   try {
     await api('/setup-fee/'+setupFee.id, {
       method: 'PATCH',
-      body: JSON.stringify({payment_log: log})
+      body: JSON.stringify({payment_log: log, payment_index: idx})
     });
     setupFee.payment_log = log;
     toast('Marked as paid', 'ok');
