@@ -1114,6 +1114,7 @@ async function openClientDetail(id) {
 
   // Setup fee section
   const setupFee = c.client_setup_fees?.[0];
+  console.log('setupFee:', setupFee);
   const setupMethod = setupFee?.setup_fee_method || 'full';
   const paymentLog = setupFee?.payment_log || [];
   
