@@ -295,7 +295,7 @@ tr:hover td{background:#fafafc}
     </div>
     <input type="hidden" id="c-id">
 
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:1px solid #f0f0f6;margin-top:8px">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0;border-top:1px solid #f0f0f6;margin-top:8px">
 
       <!-- LEFT PANEL: Business Details -->
       <div style="padding:20px 20px 20px 0;border-right:1px solid #f0f0f6">
@@ -324,7 +324,44 @@ tr:hover td{background:#fafafc}
         </div>
       </div>
 
-      <!-- CENTER PANEL: Login Credentials -->
+      <!-- CENTER-LEFT PANEL: System Details -->
+      <div style="padding:20px;border-right:1px solid #f0f0f6">
+        <div class="card-title" style="margin-bottom:14px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#52527a;font-weight:800">System Details</div>
+        <div class="field">
+          <label>Time zone</label>
+          <select id="c-timezone">
+            <option value="Asia/Colombo">Asia/Colombo (GMT+5:30)</option>
+            <option value="Asia/Kolkata">Asia/Kolkata (GMT+5:30)</option>
+            <option value="Asia/Dubai">Asia/Dubai (GMT+4:00)</option>
+            <option value="Asia/Singapore">Asia/Singapore (GMT+8:00)</option>
+            <option value="Europe/London">Europe/London (GMT+0:00)</option>
+            <option value="America/New_York">America/New_York (GMT-5:00)</option>
+            <option value="Australia/Sydney">Australia/Sydney (GMT+10:00)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Time format</label>
+          <select id="c-datefmt">
+            <option value="DD.MM.YYYY">DD.MM.YYYY — 13.06.2026</option>
+            <option value="MM/DD/YYYY">MM/DD/YYYY — 06/13/2026</option>
+            <option value="YYYY-MM-DD">YYYY-MM-DD — 2026-06-13</option>
+            <option value="DD MMM YYYY">DD MMM YYYY — 13 Jun 2026</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Currency</label>
+          <select id="c-currency">
+            <option value="LKR">LKR — Sri Lankan Rupee</option>
+            <option value="USD">USD — US Dollar</option>
+            <option value="EUR">EUR — Euro</option>
+            <option value="GBP">GBP — British Pound</option>
+            <option value="AUD">AUD — Australian Dollar</option>
+            <option value="AED">AED — UAE Dirham</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- CENTER Right PANEL: Login Credentials -->
       <div style="padding:20px;border-right:1px solid #f0f0f6">
         <div class="card-title" style="margin-bottom:14px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#52527a;font-weight:800">Login Credentials</div>
         <div id="galaxy-creds-section">
