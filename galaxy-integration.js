@@ -1696,7 +1696,7 @@ setInterval(hideTransferBtn, 500);
     fetch('https://api.galaxylive.lk/api/auth/me?t=' + Date.now(), {
       headers: { 'Authorization': 'Bearer ' + token }
     }).then(function(res){ return res.json(); }).then(function(data) {
-      var start = data.business && (data.business.knox_start_date || data.business.knoxStartDate || data.business.trial_starts_at || data.business.trialStartsAt);
+      var start = data.business && (data.business.knox_start_date || data.business.knoxStartDate || data.business.trialStartsAt);
       if (!start) return;
       if (data.nextDueDate) {
         window.PLAN_RENEWAL = data.nextDueDate;
@@ -1736,7 +1736,6 @@ setInterval(hideTransferBtn, 500);
         uu.business.knoxStartDate = start;
         uu.business.knox_start_date = start;
         uu.business.trialStartsAt = start;
-        uu.business.trial_starts_at = start;
         uu.knoxStartDate = start;
         localStorage.setItem('galaxy_user', JSON.stringify(uu));
       } catch(e){}
