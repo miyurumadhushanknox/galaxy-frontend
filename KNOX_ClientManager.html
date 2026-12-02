@@ -593,6 +593,7 @@ function doLogin() {
     document.getElementById('app').style.display = 'block';
     initApp();
     fetch(API_BASE + '/run-billing', { method: 'POST', headers: { 'x-knox-admin-key': KNOX_KEY } }).catch(()=>{});
+    fetch(API_BASE + '/update-due-history', { method: 'POST', headers: { 'x-knox-admin-key': KNOX_KEY } }).catch(()=>{});
   } else {
     err.textContent = 'Incorrect username or password.';
     err.style.display = 'block';
