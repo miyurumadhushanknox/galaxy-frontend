@@ -390,6 +390,7 @@ tr:hover td{background:#fafafc}
           </select>
         </div>
         <div class="note-box" id="plan-note"></div>
+        <div id="new-client-billing-fields">
         <div class="field">
           <label>Setup fee payment</label>
           <select id="c-setup-method">
@@ -403,6 +404,7 @@ tr:hover td{background:#fafafc}
           <div id="trial-toggle" onclick="toggleTrial()" data-active="false" style="width:40px;height:22px;border-radius:11px;background:#e4e4f0;cursor:pointer;position:relative;transition:background .2s">
             <div id="trial-toggle-knob" style="width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)"></div>
           </div>
+        </div>
         </div>
 
         <!-- Trial tracker — shown only for active trial clients in edit mode -->
@@ -862,6 +864,7 @@ function openAddClient() {
   document.getElementById('c-password').value = '';
   document.getElementById('galaxy-creds-section').style.display = 'block';
   document.getElementById('new-client-fields').style.display = '';
+  document.getElementById('new-client-billing-fields').style.display = '';
   document.getElementById('c-start').disabled = false;
   document.getElementById('c-setup-method').disabled = false;
   document.getElementById('edit-username-field').style.display = 'none';
