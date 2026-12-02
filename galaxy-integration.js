@@ -1700,7 +1700,7 @@ setInterval(hideTransferBtn, 500);
       if (!start) return;
       if (data.nextDueDate) {
         window.PLAN_RENEWAL = data.nextDueDate;
-        var diffDays = Math.ceil((new Date(data.business.next_due_date) - new Date()) / (1000 * 60 * 60 * 24));
+        var diffDays = Math.ceil((new Date(data.nextDueDate) - new Date()) / (1000 * 60 * 60 * 24));
         window.PLAN_RENEWAL_DAYS = diffDays;
         var _patchInterval = setInterval(function() {
   var found = false;
