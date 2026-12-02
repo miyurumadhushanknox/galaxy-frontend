@@ -1687,9 +1687,7 @@ setInterval(hideTransferBtn, 500);
     var pm = {monthly2k:'basic', monthly5k:'nova', stellar:'stellar', basic:'basic', nova:'nova', unlimited:'stellar'};
     var plan = pm[u.plan] || 'basic';
     window.CLIENT_PLAN = plan;
-    if (!startDate) {
-      if (_renewalFetched) return;
-    }
+    if (_renewalFetched) return;
     _renewalFetched = true;
     var token = localStorage.getItem('galaxy_token') || sessionStorage.getItem('galaxy_token');
     if (!token) return;
@@ -1697,7 +1695,6 @@ setInterval(hideTransferBtn, 500);
       headers: { 'Authorization': 'Bearer ' + token }
     }).then(function(res){ return res.json(); }).then(function(data) {
       var start = data.business && (data.business.knox_start_date || data.business.knoxStartDate || data.business.trialStartsAt);
-      if (!start) return;
       if (data.nextDueDate) {
         window.PLAN_RENEWAL = data.nextDueDate;
         var diffDays = Math.ceil((new Date(data.nextDueDate) - new Date()) / (1000 * 60 * 60 * 24));
