@@ -1170,7 +1170,7 @@ async function openClientDetail(id) {
   document.getElementById('d-installments').innerHTML = installHtml;
 
     // Load invoices from client_invoices table
-  const invoices = await api('/knox-admin/clients/'+c.id+'/invoices') || [];
+  const invoices = await api('/clients/'+c.id+'/invoices') || [];
   let subHtml = '';
   if(invoices.length === 0){
     subHtml = '<p style="color:#9090b8;font-size:13px;padding:8px 0">No invoices yet.</p>';
@@ -1215,7 +1215,7 @@ async function openClientDetail(id) {
 
 async function markInvoicePaid(invoiceId){
   if(!confirm('Mark this invoice as paid?')) return;
-  await api('/knox-admin/invoices/'+invoiceId+'/pay', 'PUT', { payment_method: 'manual' });
+  await api('/invoices/'+invoiceId+'/pay', 'PUT', { payment_method: 'manual' });
   openClientDetail(activeDetailId);
 }
 
