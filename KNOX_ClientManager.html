@@ -592,7 +592,7 @@ function doLogin() {
     document.getElementById('login-page').style.display = 'none';
     document.getElementById('app').style.display = 'block';
     initApp();
-    fetch('/api/knox-admin/run-billing', { method: 'POST', headers: { 'x-knox-admin-key': KNOX_KEY } }).catch(()=>{});
+    fetch(API_BASE + '/knox-admin/run-billing', { method: 'POST', headers: { 'x-knox-admin-key': KNOX_KEY } }).catch(()=>{});
   } else {
     err.textContent = 'Incorrect username or password.';
     err.style.display = 'block';
