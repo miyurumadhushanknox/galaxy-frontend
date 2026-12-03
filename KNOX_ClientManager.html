@@ -644,8 +644,8 @@ function mapClient(b) {
     contact: b.knox_contact || '',
     phone: b.phone || '',
     email: b.owner_email || '',
-    plan: b.client_packages?.[0]?.packages?.key || b.plan || 'monthly2k',
-    start: b.knox_start_date || b.created_at?.slice(0,10) || new Date().toISOString().slice(0,10),
+    plan: b.client_packages?.[0]?.package_id || b.plan || null,
+    start: b.client_packages?.[0]?.start_date || b.created_at?.slice(0,10) || new Date().toISOString().slice(0,10),
     setupMethod: b.client_setup_fees?.[0]?.setup_fee_method || 'full',
     trial: !!(b.trial_ends_at && new Date(b.trial_ends_at) > new Date()),
     trialEndsAt: b.trial_ends_at || null,
@@ -1029,6 +1029,14 @@ if(logoFile){
       let data;
       try { data = await api('/clients/'+id, { method:'PUT', body: JSON.stringify({...payload, ownerEmail, ownerUsername}) }); }
       catch(apiErr) { toast(apiErr.message || 'Failed to update client', 'err'); btn.disabled = false; btn.innerHTML = '✓ Save client'; return; }
+
+      // If plan changed, activate the new plan
+      const originalPlan = clients.find(x=>x.id===id)?.plan;
+      if (payload.plan && payload.plan !== originalPlan) {
+      try { await api('/clients/'+id+'/activate-plan', { method:'POST', body: JSON.stringify({ plan: payload.plan }) }); }
+      catch(e) { toast('Plan update failed: '+e.message, 'err'); }
+      }
+
       const idx = clients.findIndex(x=>x.id===id);
       if(idx !== -1) clients[idx] = mapClient(data.client);
       toast('Client updated!','ok');
