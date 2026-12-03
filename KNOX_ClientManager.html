@@ -937,6 +937,7 @@ function onPlanChange() {
   return;
   }
   const plan = PLANS[document.getElementById('c-plan').value];
+  if (!plan) return;
   const note = document.getElementById('plan-note');
   let subLine;
   if(plan.type==='perorder') {
