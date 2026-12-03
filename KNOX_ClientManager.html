@@ -644,7 +644,7 @@ function mapClient(b) {
     contact: b.knox_contact || '',
     phone: b.phone || '',
     email: b.owner_email || '',
-    plan: b.client_packages?.[0]?.packages?.key || b.plan || 'monthly2k',
+    plan: b.client_packages?.[0]?.packages?.key || b.plan || null,
     start: b.client_packages?.[0]?.start_date || b.created_at?.slice(0,10) || new Date().toISOString().slice(0,10),
     setupMethod: b.client_setup_fees?.[0]?.setup_fee_method || 'full',
     trial: !!(b.trial_ends_at && new Date(b.trial_ends_at) > new Date()),
