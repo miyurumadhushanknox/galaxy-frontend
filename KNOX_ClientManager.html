@@ -531,6 +531,7 @@ tr:hover td{background:#fafafc}
 <div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 "use strict";
 
@@ -1171,7 +1172,7 @@ async function openClientDetail(id) {
       </div>
       <div style="display:flex;gap:6px">
         ${paid ? '' : `<button class="btn btn-sm btn-primary" onclick="markSetupPaid(0)">Mark paid</button>`}
-        <button class="btn btn-sm" style="background:#f0f0f6;color:#52527a" onclick="toast('Coming soon','info')">⬇ Download</button>
+        ${paid ? '<button class="btn btn-sm" style="background:#f0f0f6;color:#52527a" onclick="downloadSetupInvoice(clients.find(x=>x.id===activeDetailId), 0)">⬇ Download</button>' : ''}
       </div>
     </div>`;
   } else {
@@ -1192,7 +1193,7 @@ async function openClientDetail(id) {
         </div>
         <div style="display:flex;gap:6px">
           ${paid ? '' : `<button class="btn btn-sm btn-primary" onclick="markSetupPaid(${i})">Mark paid</button>`}
-          <button class="btn btn-sm" style="background:#f0f0f6;color:#52527a" onclick="toast('Coming soon','info')">⬇ Download</button>
+          ${paid ? '<button class="btn btn-sm" style="background:#f0f0f6;color:#52527a" onclick="downloadSetupInvoice(clients.find(x=>x.id===activeDetailId), ${i})">⬇ Download</button>' : ''}
         </div>
       </div>`;
     }).join('');
@@ -1303,6 +1304,139 @@ async function saveClientBilling(clientId) {
       }),
     });
   } catch(e) { toast('Sync error: '+e.message, 'err'); }
+}
+
+function downloadSetupInvoice(c, paymentIndex) {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const setupFee = c.client_setup_fees?.[0];
+  const paymentLog = setupFee?.payment_log || [];
+  const isInstallment = setupFee?.setup_fee_method === 'installment';
+  const prices = [setupFee?.first_payment_price, setupFee?.second_payment_price, setupFee?.third_payment_price, setupFee?.fourth_payment_price];
+  const amount = isInstallment ? (prices[paymentIndex] || 5000) : 20000;
+  const entry = isInstallment ? (paymentLog[paymentIndex] || {}) : (paymentLog[0] || {});
+  const paidAt = entry.at ? new Date(entry.at).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}) : new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'});
+  const invoiceNum = 'SF-' + c.id.slice(0,6).toUpperCase() + '-' + (isInstallment ? (paymentIndex+1) : '0');
+  const desc = isInstallment ? `Galaxy System — Setup Fee Installment ${paymentIndex+1} of 4` : 'Galaxy System — Setup Fee (Full Payment)';
+  const W = 595, margin = 50;
+
+  // Header
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(22);
+  doc.setTextColor(30, 30, 30);
+  doc.text('KNOX Galaxy.', margin, 55);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.setTextColor(130, 130, 130);
+  doc.text('Stock Management System by KNOX', margin, 68);
+
+  // INVOICE title
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(28);
+  doc.setTextColor(30, 30, 30);
+  doc.text('INVOICE', W - margin, 50, { align: 'right' });
+  doc.setFontSize(10);
+  doc.setTextColor(130, 130, 130);
+  doc.text(invoiceNum, W - margin, 65, { align: 'right' });
+
+  // PAID stamp
+  doc.setDrawColor(22, 163, 74);
+  doc.setLineWidth(2);
+  doc.roundedRect(W - margin - 70, 72, 70, 24, 3, 3);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(22, 163, 74);
+  doc.text('PAID', W - margin - 35, 88, { align: 'center' });
+
+  // Divider
+  doc.setDrawColor(220, 220, 220);
+  doc.setLineWidth(1);
+  doc.line(margin, 105, W - margin, 105);
+
+  // Billed to
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(130, 130, 130);
+  doc.text('BILLED TO', margin, 125);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(30, 30, 30);
+  doc.text(c.name, margin, 142);
+
+  // Invoice date
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(130, 130, 130);
+  doc.text('INVOICE DATE', W - margin, 125, { align: 'right' });
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(30, 30, 30);
+  doc.text(paidAt, W - margin, 140, { align: 'right' });
+
+  // Section title
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(220, 50, 50);
+  doc.text('SETUP FEE DETAILS', margin, 185);
+  doc.setDrawColor(220, 50, 50);
+  doc.setLineWidth(0.5);
+  doc.line(margin, 190, W - margin, 190);
+
+  // Table header
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(130, 130, 130);
+  doc.text('DESCRIPTION', margin, 208);
+  doc.text('AMOUNT', W - margin, 208, { align: 'right' });
+  doc.setDrawColor(220, 220, 220);
+  doc.line(margin, 213, W - margin, 213);
+
+  // Table row
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(30, 30, 30);
+  doc.text(desc, margin, 230);
+  doc.setFont('helvetica', 'bold');
+  doc.text('LKR ' + amount.toLocaleString(), W - margin, 230, { align: 'right' });
+  doc.setDrawColor(220, 220, 220);
+  doc.line(margin, 240, W - margin, 240);
+
+  // Total
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(12);
+  doc.setTextColor(30, 30, 30);
+  doc.text('Total', margin, 260);
+  doc.setTextColor(220, 50, 50);
+  doc.text('LKR ' + amount.toLocaleString(), W - margin, 260, { align: 'right' });
+
+  // Payment status
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(130, 130, 130);
+  doc.text('PAYMENT STATUS', W - margin, 310, { align: 'right' });
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(22, 163, 74);
+  doc.text('✓ Paid', W - margin, 325, { align: 'right' });
+
+  // Footer divider
+  doc.setDrawColor(220, 220, 220);
+  doc.setLineWidth(0.5);
+  doc.line(margin, 740, W - margin, 740);
+
+  // Footer
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(130, 130, 130);
+  doc.text('KNOX', margin, 758);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.text('Biyagama, Western Province', margin, 770);
+  doc.text('Sri Lanka', margin, 782);
+  doc.text('hello@knoxlive.com', margin, 794);
+  doc.text(invoiceNum + ' · Generated by Galaxy System · Thank you for your business!', W - margin, 770, { align: 'right' });
+
+  doc.save('Setup-Invoice-' + invoiceNum + '.pdf');
 }
 
 async function markSetupPaid(idx) {
