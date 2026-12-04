@@ -1320,15 +1320,25 @@ function downloadSetupInvoice(c, paymentIndex) {
   const desc = isInstallment ? `Galaxy System — Setup Fee Installment ${paymentIndex+1} of 4` : 'Galaxy System — Setup Fee (Full Payment)';
   const W = 595, margin = 50;
 
-  // Header
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(22);
-  doc.setTextColor(30, 30, 30);
-  doc.text('KNOX Galaxy.', margin, 55);
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
-  doc.setTextColor(130, 130, 130);
-  doc.text('Stock Management System by KNOX', margin, 68);
+  // Header logos from sidebar
+const galaxyImg = document.getElementById('galaxy-logo-img');
+const knoxImg = document.getElementById('knox-logo-img');
+if (galaxyImg) doc.addImage(galaxyImg, 'PNG', margin, 32, 22, 22);
+doc.setFont('helvetica', 'bold');
+doc.setFontSize(15);
+doc.setTextColor(30, 30, 30);
+doc.text('Galaxy', margin + 28, 45);
+doc.setFont('helvetica', 'normal');
+doc.setFontSize(8);
+doc.setTextColor(100, 100, 100);
+doc.text('Retail Management', margin + 28, 55);
+doc.setFontSize(7);
+doc.setTextColor(150, 150, 150);
+doc.text('POWERED BY', margin + 28, 65);
+doc.setFont('helvetica', 'bold');
+doc.setTextColor(30, 30, 30);
+doc.text('KNOX', margin + 28 + 30, 65);
+if (knoxImg) doc.addImage(knoxImg, 'PNG', margin + 60, 60, 30, 8);
 
   // INVOICE title
   doc.setFont('helvetica', 'bold');
@@ -1417,7 +1427,7 @@ function downloadSetupInvoice(c, paymentIndex) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(22, 163, 74);
-  doc.text('✓ Paid', W - margin, 325, { align: 'right' });
+  doc.text('Paid', W - margin, 325, { align: 'right' });
 
   // Footer divider
   doc.setDrawColor(220, 220, 220);
