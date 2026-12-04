@@ -1320,6 +1320,7 @@ async function markSetupPaid(idx) {
         if(idx===2) { setupFee.third_payment=true; }
         if(idx===3) { setupFee.fourth_payment=true; }
         c.setupPaid = [setupFee.first_payment||false, setupFee.second_payment||false, setupFee.third_payment||false, setupFee.fourth_payment||false];
+        console.log('setupPaid after mark:', c.setupPaid, 'idx:', idx);
     toast('Marked as paid', 'ok');
     openClientDetail(activeDetailId);
     renderClientTable();
