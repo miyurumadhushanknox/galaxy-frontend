@@ -1324,7 +1324,7 @@ async function downloadSetupInvoice(c, paymentIndex) {
 const toDataUrl = url => fetch(url).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)}));
 const logoData = await toDataUrl('https://aiqckirrpuokgbvfndte.supabase.co/storage/v1/object/public/system-assets/Logo%20package.png');
 // Header
-doc.addImage(logoData, 'PNG', margin, 28, 150, 40);
+doc.addImage(logoData, 'PNG', margin, 20, 200, 60);
 
   // INVOICE title
   doc.setFont('helvetica', 'bold');
