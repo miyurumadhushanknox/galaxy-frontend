@@ -1314,7 +1314,12 @@ async function markSetupPaid(idx) {
       method: 'PATCH',
       body: JSON.stringify({payment_log: log, payment_index: idx})
     });
-    setupFee.payment_log = log;
+  setupFee.payment_log = log;
+  c.setupPaid = [setupFee.first_payment||false, setupFee.second_payment||false, setupFee.third_payment||false, setupFee.fourth_payment||false];
+    if(idx===0) { c.setupPaid[0]=true; setupFee.first_payment=true; }
+    if(idx===1) { c.setupPaid[1]=true; setupFee.second_payment=true; }
+    if(idx===2) { c.setupPaid[2]=true; setupFee.third_payment=true; }
+    if(idx===3) { c.setupPaid[3]=true; setupFee.fourth_payment=true; }
     toast('Marked as paid', 'ok');
     openClientDetail(activeDetailId);
   } catch(e) { toast('Error: '+e.message, 'err'); }
