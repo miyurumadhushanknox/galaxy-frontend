@@ -390,7 +390,7 @@ tr:hover td{background:#fafafc}
           </select>
         </div>
         <div class="note-box" id="plan-note"></div>
-        <div id="new-client-billing-fields">
+        <div id="new-client-billing-fields" style="">
         <div class="field">
           <label>Setup fee payment</label>
           <select id="c-setup-method">
@@ -896,6 +896,7 @@ function openEditClient(id) {
   document.getElementById('c-start').disabled = true;
   document.getElementById('c-setup-method').disabled = true;
   document.getElementById('new-client-fields').style.display = 'none';
+  document.getElementById('new-client-billing-fields').style.display = 'none';
   document.getElementById('edit-username-field').style.display = '';
   document.getElementById('c-email').value = c.email || '';
   document.getElementById('c-username-edit').value = c.username || '';
