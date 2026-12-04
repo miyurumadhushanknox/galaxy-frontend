@@ -1176,6 +1176,10 @@ async function openClientDetail(id) {
   } else {
     installHtml = [0,1,2,3].map(i => {
       const entry = paymentLog[i] || {};
+      const dueDate = new Date(c.start);
+      dueDate.setMonth(dueDate.getMonth() + i);
+      const isOverdue = !paid && new Date() > dueDate;
+      const dueDateStr = dueDate.toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'});
       const paid = entry.paid || false;
       const paidAt = entry.at ? new Date(entry.at).toLocaleString() : null;
       const price = [setupFee?.first_payment_price, setupFee?.second_payment_price, setupFee?.third_payment_price, setupFee?.fourth_payment_price][i] || 5000;
@@ -1183,7 +1187,7 @@ async function openClientDetail(id) {
         <div class="install-dot ${paid?'paid':'due'}">${paid?'✓':(i+1)}</div>
         <div class="i-info">
           <div class="i-month">Payment ${i+1} of 4</div>
-          <div class="i-amt">Rs. ${price.toLocaleString()}${paidAt ? ' <small style="color:#888">Paid: '+paidAt+'</small>' : ''}</div>
+          <div class="i-amt">Rs. ${price.toLocaleString()}${paidAt ? ' <small style="color:#888">Paid: '+paidAt+'</small>' : isOverdue ? ' <small style="color:#dc2626;font-weight:600">Overdue — due '+dueDateStr+'</small>' : ' <small style="color:#888">Due: '+dueDateStr+'</small>'}</div>
         </div>
         <div style="display:flex;gap:6px">
           ${paid ? '' : `<button class="btn btn-sm btn-primary" onclick="markSetupPaid(${i})">Mark paid</button>`}
