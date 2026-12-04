@@ -129,6 +129,7 @@ tr:hover td{background:#fafafc}
 .install-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0}
 .install-dot.paid{background:#e6f9ed;color:#16a34a}
 .install-dot.due{background:#fef3e2;color:#d97706}
+.install-dot.overdue{background:#fee2e2;color:#dc2626}
 .install-row .i-info{flex:1}
 .install-row .i-month{font-size:12.5px;font-weight:700;color:#18182b}
 .install-row .i-amt{font-size:11px;color:#9090b8;font-weight:600}
@@ -1183,7 +1184,7 @@ async function openClientDetail(id) {
       const paidAt = entry.at ? new Date(entry.at).toLocaleString() : null;
       const price = [setupFee?.first_payment_price, setupFee?.second_payment_price, setupFee?.third_payment_price, setupFee?.fourth_payment_price][i] || 5000;
       return `<div class="install-row">
-        <div class="install-dot ${paid?'paid':'due'}">${paid?'✓':(i+1)}</div>
+        <div class="install-dot ${paid?'paid':isOverdue?'overdue':'due'}">${paid?'✓':(i+1)}</div>
         <div class="i-info">
           <div class="i-month">Payment ${i+1} of 4</div>
           <div class="i-amt">Rs. ${price.toLocaleString()}${paidAt ? ' <small style="color:#888">Paid: '+paidAt+'</small>' : isOverdue ? ' <small style="color:#dc2626;font-weight:600">Overdue — due '+dueDateStr+'</small>' : ' <small style="color:#888">Due: '+dueDateStr+'</small>'}</div>
