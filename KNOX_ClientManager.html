@@ -794,7 +794,8 @@ function setupFeeProgress(c) {
         return paid>=1?'<span style="color:#16a34a;font-weight:700">✓ Paid</span>':'<span style="color:#d97706;font-weight:700">Pending</span>';
   }
   if(paid===4) return '<span style="color:#16a34a;font-weight:700">✓ Paid</span>';
-  return `<span style="font-weight:700">${paid}/4</span> <span style="color:#9090b8;font-size:10.5px">months</span>`;
+  const isOverdue = c.setupMethod==='installment' && (c.setupPaid||[]).some((p,i)=>!p && new Date() > new Date(new Date(c.start).setMonth(new Date(c.start).getMonth()+i)));
+  return `<span style="font-weight:700">${paid}/4</span> <span style="color:#9090b8;font-size:10.5px">months</span>${isOverdue?' <span style="color:#dc2626;font-weight:700;font-size:10.5px">· Overdue</span>':''}`;
 }
 function thisMonthStatus(c) {
   const plan = PLANS[c.plan];
