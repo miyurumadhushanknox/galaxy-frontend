@@ -295,10 +295,10 @@ tr:hover td{background:#fafafc}
     </div>
     <input type="hidden" id="c-id">
 
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0;border-top:1px solid #f0f0f6;margin-top:8px">
+    <div id="edit-modal-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:0;border-top:1px solid #f0f0f6;margin-top:8px">
 
       <!-- LEFT PANEL: Business Details -->
-      <div style="padding:20px 20px 20px 0;border-right:1px solid #f0f0f6">
+      <div id="edit-panel-business" style="padding:20px 20px 20px 0;border-right:1px solid #f0f0f6">
         <div class="card-title" style="margin-bottom:14px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#52527a;font-weight:800">Business Details</div>
         <div class="field"><label>Business name</label><input id="c-name" placeholder="e.g. Expo Ceylon"></div>
         <div class="field"><label>Category</label>
@@ -331,7 +331,7 @@ tr:hover td{background:#fafafc}
       </div>
 
       <!-- CENTER-LEFT PANEL: System Details -->
-      <div style="padding:20px;border-right:1px solid #f0f0f6">
+      <div id="edit-panel-system" style="padding:20px;border-right:1px solid #f0f0f6">
         <div class="card-title" style="margin-bottom:14px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#52527a;font-weight:800">System Details</div>
         <div class="field">
           <label>Time zone</label>
@@ -359,7 +359,7 @@ tr:hover td{background:#fafafc}
       </div>
 
       <!-- CENTER Right PANEL: Login Credentials -->
-      <div style="padding:20px;border-right:1px solid #f0f0f6">
+      <div id="edit-panel-credentials" style="padding:20px;border-right:1px solid #f0f0f6">
         <div class="card-title" style="margin-bottom:14px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#52527a;font-weight:800">Login Credentials</div>
         <div id="galaxy-creds-section">
           <div id="new-client-fields">
@@ -870,12 +870,21 @@ function openAddClient() {
   document.getElementById('edit-username-field').style.display = 'none';
   onPlanChange();
   document.getElementById('trial-tracker-section').style.display = 'none';
+  document.getElementById('edit-modal-grid').style.gridTemplateColumns = '1fr 1fr 1fr 1fr';
+  document.getElementById('edit-panel-business').style.display = '';
+  document.getElementById('edit-panel-system').style.display = '';
+  document.getElementById('edit-panel-credentials').style.display = '';
   openModal('m-client');
 }
 function openEditClient(id) {
   const c = clients.find(x=>x.id===id);
   if(!c) return;
   document.getElementById('client-modal-title').textContent = 'Edit Client';
+  // Hide all panels except billing in edit mode
+  document.getElementById('edit-modal-grid').style.gridTemplateColumns = '1fr';
+  document.getElementById('edit-panel-business').style.display = 'none';
+  document.getElementById('edit-panel-system').style.display = 'none';
+  document.getElementById('edit-panel-credentials').style.display = 'none';
   document.getElementById('c-id').value = c.id;
   document.getElementById('c-name').value = c.name;
   document.getElementById('c-category').value = c.category || '';
