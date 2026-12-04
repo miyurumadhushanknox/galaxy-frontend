@@ -1177,9 +1177,9 @@ async function openClientDetail(id) {
       const entry = paymentLog[i] || {};
       const dueDate = new Date(c.start);
       dueDate.setMonth(dueDate.getMonth() + i);
+      const paid = entry.paid || false;
       const isOverdue = !paid && new Date() > dueDate;
       const dueDateStr = dueDate.toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'});
-      const paid = entry.paid || false;
       const paidAt = entry.at ? new Date(entry.at).toLocaleString() : null;
       const price = [setupFee?.first_payment_price, setupFee?.second_payment_price, setupFee?.third_payment_price, setupFee?.fourth_payment_price][i] || 5000;
       return `<div class="install-row">
