@@ -1306,7 +1306,7 @@ async function saveClientBilling(clientId) {
   } catch(e) { toast('Sync error: '+e.message, 'err'); }
 }
 
-function downloadSetupInvoice(c, paymentIndex) {
+async function downloadSetupInvoice(c, paymentIndex) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'pt', format: 'a4' });
   const setupFee = c.client_setup_fees?.[0];
@@ -1320,10 +1320,14 @@ function downloadSetupInvoice(c, paymentIndex) {
   const desc = isInstallment ? `Galaxy System — Setup Fee Installment ${paymentIndex+1} of 4` : 'Galaxy System — Setup Fee (Full Payment)';
   const W = 595, margin = 50;
 
-  // Header logos from sidebar
-const galaxyImg = document.getElementById('galaxy-logo-img');
-const knoxImg = document.getElementById('knox-logo-img');
-if (galaxyImg) doc.addImage(galaxyImg, 'PNG', margin, 32, 22, 22);
+  // Load logos
+const toDataUrl = url => fetch(url).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)}));
+const [galaxyData, knoxData] = await Promise.all([
+  toDataUrl('https://aiqckirrpuokgbvfndte.supabase.co/storage/v1/object/public/system-assets/Galaxy.png'),
+  toDataUrl('https://aiqckirrpuokgbvfndte.supabase.co/storage/v1/object/public/system-assets/KNOX.png')
+]);
+// Header
+doc.addImage(galaxyData, 'PNG', margin, 32, 22, 22);
 doc.setFont('helvetica', 'bold');
 doc.setFontSize(15);
 doc.setTextColor(30, 30, 30);
@@ -1334,11 +1338,8 @@ doc.setTextColor(100, 100, 100);
 doc.text('Retail Management', margin + 28, 55);
 doc.setFontSize(7);
 doc.setTextColor(150, 150, 150);
-doc.text('POWERED BY', margin + 28, 65);
-doc.setFont('helvetica', 'bold');
-doc.setTextColor(30, 30, 30);
-doc.text('KNOX', margin + 28 + 30, 65);
-if (knoxImg) doc.addImage(knoxImg, 'PNG', margin + 60, 60, 30, 8);
+doc.text('POWERED BY', margin + 28, 64);
+doc.addImage(knoxData, 'PNG', margin + 62, 57, 22, 8);
 
   // INVOICE title
   doc.setFont('helvetica', 'bold');
