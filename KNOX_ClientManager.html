@@ -1316,7 +1316,8 @@ async function markSetupPaid(idx) {
     });
         setupFee.payment_log = log;
         toast('Marked as paid', 'ok');
-        await loadClients();
+        const data = await api('/clients');
+        clients = (data.clients || []).map(mapClient);
         openClientDetail(activeDetailId);
         renderClientTable();
       } catch(e) { toast('Error: '+e.message, 'err'); }
