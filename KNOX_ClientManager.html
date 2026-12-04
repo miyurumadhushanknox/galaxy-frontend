@@ -1320,26 +1320,11 @@ async function downloadSetupInvoice(c, paymentIndex) {
   const desc = isInstallment ? `Galaxy System — Setup Fee Installment ${paymentIndex+1} of 4` : 'Galaxy System — Setup Fee (Full Payment)';
   const W = 595, margin = 50;
 
-  // Load logos
+  // Load header logo
 const toDataUrl = url => fetch(url).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)}));
-const [galaxyData, knoxData] = await Promise.all([
-  toDataUrl('https://aiqckirrpuokgbvfndte.supabase.co/storage/v1/object/public/system-assets/Galaxy.png'),
-  toDataUrl('https://aiqckirrpuokgbvfndte.supabase.co/storage/v1/object/public/system-assets/KNOX.png')
-]);
+const logoData = await toDataUrl('https://aiqckirrpuokgbvfndte.supabase.co/storage/v1/object/public/system-assets/Logo%20package.png');
 // Header
-doc.addImage(galaxyData, 'PNG', margin, 32, 22, 22);
-doc.setFont('helvetica', 'bold');
-doc.setFontSize(15);
-doc.setTextColor(30, 30, 30);
-doc.text('Galaxy', margin + 28, 45);
-doc.setFont('helvetica', 'normal');
-doc.setFontSize(8);
-doc.setTextColor(100, 100, 100);
-doc.text('Retail Management', margin + 28, 55);
-doc.setFontSize(7);
-doc.setTextColor(150, 150, 150);
-doc.text('POWERED BY', margin + 28, 64);
-doc.addImage(knoxData, 'PNG', margin + 62, 57, 22, 8);
+doc.addImage(logoData, 'PNG', margin, 28, 120, 45);
 
   // INVOICE title
   doc.setFont('helvetica', 'bold');
