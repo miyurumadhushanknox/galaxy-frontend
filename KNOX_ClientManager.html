@@ -1193,7 +1193,7 @@ async function openClientDetail(id) {
         </div>
         <div style="display:flex;gap:6px">
           ${paid ? '' : `<button class="btn btn-sm btn-primary" onclick="markSetupPaid(${i})">Mark paid</button>`}
-          ${paid ? '<button class="btn btn-sm" style="background:#f0f0f6;color:#52527a" onclick="downloadSetupInvoice(clients.find(x=>x.id===activeDetailId), ${i})">⬇ Download</button>' : ''}
+          ${paid ? `<button class="btn btn-sm" style="background:#f0f0f6;color:#52527a" onclick="downloadSetupInvoice(clients.find(x=>x.id===activeDetailId), ${i})">⬇ Download</button>` : ''}
         </div>
       </div>`;
     }).join('');
