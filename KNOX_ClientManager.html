@@ -1322,6 +1322,7 @@ async function markSetupPaid(idx) {
     if(idx===3) { c.setupPaid[3]=true; setupFee.fourth_payment=true; }
     toast('Marked as paid', 'ok');
     openClientDetail(activeDetailId);
+    renderClientTable();
   } catch(e) { toast('Error: '+e.message, 'err'); }
 }
 
