@@ -9658,7 +9658,7 @@ async function downloadSetupInvoice(c, paymentIndex) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.setTextColor(30, 30, 30);
-  doc.text(c.name, margin, 142);
+  doc.text(clientName || '', margin, 142);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(130, 130, 130);
