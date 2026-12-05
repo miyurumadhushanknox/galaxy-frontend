@@ -5639,9 +5639,17 @@ function openOutstandingModal() {
           const amt = setupFee[priceCols[i]] || 5000;
           const logEntry = payments[i];
           const paidAt = logEntry && logEntry.at ? new Date(logEntry.at).toLocaleString() : null;
-          const subtitle = paid && paidAt ? `LKR ${amt.toLocaleString()} · Paid: ${paidAt}` : `LKR ${amt.toLocaleString()}`;
-          html += row(dot(paid), `Payment ${i+1} of 4`, subtitle, paid ? '<span style="color:#16a34a">Paid</span>' : `LKR ${amt.toLocaleString()}`);
-        });
+          const dueDate = startDate ? new Date(new Date(startDate).setMonth(new Date(startDate).getMonth() + i + 1)) : null;
+          const isOverdue = !paid && dueDate && new Date() > dueDate;
+          const dueDateStr = dueDate ? dueDate.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : null;
+          const subtitle = paid && paidAt
+          ? `LKR ${amt.toLocaleString()} · Paid: ${paidAt}`
+          : isOverdue
+          ? `LKR ${amt.toLocaleString()} <span style="color:#e8220e;font-weight:700">Overdue — due ${dueDateStr}</span>`
+          : dueDateStr ? `LKR ${amt.toLocaleString()} · Due: ${dueDateStr}` : `LKR ${amt.toLocaleString()}`;
+          const dlBtn = paid ? `<button onclick="downloadSetupInvoice({id:'${biz.id}',name:'${(biz.name||biz.business_name||'').replace(/'/g,'')}',client_setup_fees:[${JSON.stringify(setupFee)}]},${i})" style="background:#f0f0f6;color:#52527a;border:none;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;margin-left:8px">⬇ Invoice</button>` : '';
+          html += row(dot(paid), `Payment ${i+1} of 4`, subtitle, paid ? `<span style="color:#16a34a">Paid</span>${dlBtn}` : `LKR ${amt.toLocaleString()}`);
+      });
       } else if(setupFee && setupFee.setup_fee_method === 'full') {
         html += `<div style="color:#e8220e;font-size:10px;font-weight:700;letter-spacing:1px;margin:0 0 8px">SETUP FEE</div>`;
         const paid = setupFee.first_payment === true;
