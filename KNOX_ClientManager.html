@@ -1308,7 +1308,7 @@ async function saveClientBilling(clientId) {
 
 async function downloadSetupInvoice(c, paymentIndex) {
   const { jsPDF } = window.jspdf;
-  const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+  const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
   const setupFee = c.client_setup_fees?.[0];
   const paymentLog = setupFee?.payment_log || [];
   const isInstallment = setupFee?.setup_fee_method === 'installment';
