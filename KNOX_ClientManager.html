@@ -1203,10 +1203,10 @@ async function openClientDetail(id) {
     // Load invoices from client_invoices table
   const invoices = await api('/clients/'+c.id+'/invoices') || [];
   let subHtml = '';
-  if(invoices.length === 0){
+  if(invoices.filter(inv => inv.billing_cycle !== 'one-time').length === 0){
     subHtml = '<p style="color:#9090b8;font-size:13px;padding:8px 0">No invoices yet.</p>';
   } else {
-    subHtml = invoices.map(inv => {
+    subHtml = invoices.filter(inv => inv.billing_cycle !== 'one-time').map(inv => {
       const isPaid = inv.status === 'paid';
       const dateRange = (inv.period_start ? fmtDate(inv.period_start) : '') + (inv.period_end ? ' – ' + fmtDate(inv.period_end) : '');
       const paidInfo = isPaid && inv.paid_date ? 'Paid: ' + new Date(inv.paid_date).toLocaleString() : '';
