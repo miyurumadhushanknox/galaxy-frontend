@@ -5426,7 +5426,7 @@ function renderBillingPage(){
           PAYMENT_HISTORY.push({
             bizName: inv.business_name || '',
             inv: inv.invoice_number || '',
-            notes: inv.notes || '',
+            notes: isSF ? (inv.invoice_number && inv.invoice_number.endsWith('-0') ? 'Galaxy System — Setup Fee (Full Payment)' : 'Galaxy System — Setup Fee Installment') : (inv.notes || ''),
             period: isSF ? 'Setup Fee' : (inv.billing_cycle||''),
             plan: isSF ? 'Setup' : 'Subscription',
             amount: inv.amount || 0,
