@@ -5408,6 +5408,7 @@ function renderBillingPage(){
 
 (async function(){
   let total = 0; window.total = 0;
+  PAYMENT_HISTORY.length = 0;
   window._knoxOutstandingItems = [];
   try {
     const token = localStorage.getItem('galaxy_token');
