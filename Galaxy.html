@@ -9623,6 +9623,7 @@ async function confirmResetPassword() {
 async function downloadSetupInvoice(c, paymentIndex) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+  const margin = 40; const W = doc.internal.pageSize.getWidth();
   // Support both old call (c=client obj) and new call (c=invoice record)
   const isRecord = !!c.inv;
   const invoiceNum = isRecord ? c.inv : ('SF-' + c.id.slice(0,6).toUpperCase() + '-' + (c.client_setup_fees?.[0]?.setup_fee_method==='installment' ? (paymentIndex+1) : '0'));
