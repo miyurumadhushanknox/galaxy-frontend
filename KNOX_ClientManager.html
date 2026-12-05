@@ -1309,16 +1309,13 @@ async function saveClientBilling(clientId) {
 async function downloadSetupInvoice(c, paymentIndex) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
-  const setupFee = c.client_setup_fees?.[0];
-  const paymentLog = setupFee?.payment_log || [];
-  const isInstallment = setupFee?.setup_fee_method === 'installment';
-  const prices = [setupFee?.first_payment_price, setupFee?.second_payment_price, setupFee?.third_payment_price, setupFee?.fourth_payment_price];
-  const amount = isInstallment ? (prices[paymentIndex] || 5000) : 20000;
-  const entry = isInstallment ? (paymentLog[paymentIndex] || {}) : (paymentLog[0] || {});
-  const paidAt = entry.at ? new Date(entry.at).toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'}) : new Date().toLocaleDateString('en-GB', {day:'2-digit',month:'short',year:'numeric'});
-  const invoiceNum = 'SF-' + c.id.slice(0,6).toUpperCase() + '-' + (isInstallment ? (paymentIndex+1) : '0');
-  const desc = isInstallment ? `Galaxy System — Setup Fee Installment ${paymentIndex+1} of 4` : 'Galaxy System — Setup Fee (Full Payment)';
   const W = 595, margin = 50;
+  const isRecord = !!c.inv;
+  const invoiceNum = isRecord ? c.inv : ('SF-' + c.id.slice(0,6).toUpperCase() + '-' + (c.client_setup_fees?.[0]?.setup_fee_method==='installment' ? (paymentIndex+1) : '0'));
+  const amount = isRecord ? c.amount : (c.client_setup_fees?.[0]?.setup_fee_method==='installment' ? (c.client_setup_fees[0][['first_payment_price','second_payment_price','third_payment_price','fourth_payment_price'][paymentIndex]]||5000) : 20000);
+  const paidAt = isRecord ? c.date : (c.client_setup_fees?.[0]?.payment_log?.[paymentIndex]?.at ? new Date(c.client_setup_fees[0].payment_log[paymentIndex].at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}));
+  const clientName = isRecord ? c.bizName : c.name;
+  const desc = isRecord ? (c.notes || 'Galaxy System — Setup Fee') : (c.client_setup_fees?.[0]?.setup_fee_method==='installment' ? `Galaxy System — Setup Fee Installment ${paymentIndex+1} of 4` : 'Galaxy System — Setup Fee (Full Payment)');
 
   // Load header logo
 const toDataUrl = url => fetch(url).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)}));
@@ -1357,7 +1354,7 @@ doc.addImage(logoData, 'PNG', margin, 30, 200, 60);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.setTextColor(30, 30, 30);
-  doc.text(c.name, margin, 142);
+  doc.text(clientName || '', margin, 142);
 
   // Invoice date
   doc.setFont('helvetica', 'normal');
