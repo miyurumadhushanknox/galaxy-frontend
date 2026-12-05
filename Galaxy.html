@@ -5415,29 +5415,24 @@ function renderBillingPage(){
     const r = await fetch('https://api.galaxylive.lk/api/auth/me',{headers:{'Authorization':'Bearer '+token}});
     const d = await r.json();
     const biz = d.business || d;
-    // Fetch setup fee and populate payment history
-    const sfRes = await fetch('https://api.galaxylive.lk/api/auth/setup-fee', {headers:{'Authorization':'Bearer '+token}});
-    const sfData = await sfRes.json();
-    const setupFee = sfData && sfData[0] ? sfData[0] : null;
-    if(setupFee) {
-    const sfLabels = ['first_payment','second_payment','third_payment','fourth_payment'];
-    const sfPrices = ['first_payment_price','second_payment_price','third_payment_price','fourth_payment_price'];
-    const sfLog = setupFee.payment_log || [];
-    [0,1,2,3].forEach(i => {
-    if(setupFee[sfLabels[i]] === true) {
-      const log = sfLog[i] || {};
-      PAYMENT_HISTORY.push({
-        inv: 'SF-' + (biz.id||'').slice(0,6).toUpperCase() + '-' + (i+1),
-        period: 'Setup Fee',
-        plan: 'Setup',
-        amount: setupFee[sfPrices[i]] || 5000,
-        method: setupFee.setup_fee_method || 'Setup Fee',
-        date: log.at ? new Date(log.at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '',
-        status: 'paid'
-      });
-      window['dl_SF-' + (biz.id||'').slice(0,6).toUpperCase() + '-' + (i+1)] = {id: biz.id, name: biz.name||biz.business_name||'', client_setup_fees: [setupFee]};
-    }
-  });
+          // Fetch paid invoices from client_invoices table
+      const invRes = await fetch('https://api.galaxylive.lk/api/auth/invoices', {headers:{'Authorization':'Bearer '+token}});
+      const invoices = await invRes.json();
+      if(Array.isArray(invoices)) {
+        invoices.forEach(inv => {
+          const isSF = inv.billing_cycle === 'one-time';
+          const sfIndex = isSF ? parseInt((inv.invoice_number||'').slice(-1)) - 1 : -1;
+          if(isSF) window['dl_'+inv.invoice_number] = {id: inv.business_id, name: inv.business_name||'', client_setup_fees: []};
+          PAYMENT_HISTORY.push({
+            inv: inv.invoice_number || '',
+            period: isSF ? 'Setup Fee' : (inv.billing_cycle||''),
+            plan: isSF ? 'Setup' : 'Subscription',
+            amount: inv.amount || 0,
+            method: inv.payment_method || '',
+            date: inv.paid_date ? new Date(inv.paid_date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '',
+            status: 'paid'
+          });
+        });
 }
     const outstanding = biz.knox_outstanding||0;
     const setupOutstanding = biz.knox_setup_outstanding||0;
