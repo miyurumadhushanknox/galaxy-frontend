@@ -5647,7 +5647,9 @@ function openOutstandingModal() {
           : isOverdue
           ? `LKR ${amt.toLocaleString()} <span style="color:#e8220e;font-weight:700">Overdue — due ${dueDateStr}</span>`
           : dueDateStr ? `LKR ${amt.toLocaleString()} · Due: ${dueDateStr}` : `LKR ${amt.toLocaleString()}`;
-          const dlBtn = paid ? `<button onclick="downloadSetupInvoice({id:'${biz.id}',name:'${(biz.name||biz.business_name||'').replace(/'/g,'')}',client_setup_fees:[${JSON.stringify(setupFee)}]},${i})" style="background:#f0f0f6;color:#52527a;border:none;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;margin-left:8px">⬇ Invoice</button>` : '';
+          const sfKey = 'sf_' + biz.id + '_' + i;
+          window[sfKey] = {id: biz.id, name: biz.name||biz.business_name||'', client_setup_fees: [setupFee]};
+          const dlBtn = paid ? `<button onclick="downloadSetupInvoice(window['${sfKey}'],${i})" style="background:#f0f0f6;color:#52527a;border:none;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer;margin-left:8px">⬇ Invoice</button>` : '';
           html += row(dot(paid), `Payment ${i+1} of 4`, subtitle, paid ? `<span style="color:#16a34a">Paid</span>${dlBtn}` : `LKR ${amt.toLocaleString()}`);
       });
       } else if(setupFee && setupFee.setup_fee_method === 'full') {
