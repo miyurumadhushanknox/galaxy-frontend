@@ -5415,6 +5415,30 @@ function renderBillingPage(){
     const r = await fetch('https://api.galaxylive.lk/api/auth/me',{headers:{'Authorization':'Bearer '+token}});
     const d = await r.json();
     const biz = d.business || d;
+    // Fetch setup fee and populate payment history
+    const sfRes = await fetch('https://api.galaxylive.lk/api/auth/setup-fee', {headers:{'Authorization':'Bearer '+token}});
+    const sfData = await sfRes.json();
+    const setupFee = sfData && sfData[0] ? sfData[0] : null;
+    if(setupFee) {
+    const sfLabels = ['first_payment','second_payment','third_payment','fourth_payment'];
+    const sfPrices = ['first_payment_price','second_payment_price','third_payment_price','fourth_payment_price'];
+    const sfLog = setupFee.payment_log || [];
+    [0,1,2,3].forEach(i => {
+    if(setupFee[sfLabels[i]] === true) {
+      const log = sfLog[i] || {};
+      PAYMENT_HISTORY.push({
+        inv: 'SF-' + (biz.id||'').slice(0,6).toUpperCase() + '-' + (i+1),
+        period: 'Setup Fee',
+        plan: 'Setup',
+        amount: setupFee[sfPrices[i]] || 5000,
+        method: setupFee.setup_fee_method || 'Setup Fee',
+        date: log.at ? new Date(log.at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '',
+        status: 'paid'
+      });
+      window['dl_SF-' + (biz.id||'').slice(0,6).toUpperCase() + '-' + (i+1)] = {id: biz.id, name: biz.name||biz.business_name||'', client_setup_fees: [setupFee]};
+    }
+  });
+}
     const outstanding = biz.knox_outstanding||0;
     const setupOutstanding = biz.knox_setup_outstanding||0;
     total = outstanding + setupOutstanding;
@@ -5567,7 +5591,7 @@ function renderBillingPage(){
                   <span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block"></span>
                   ${p.status==='paid'?'Paid':'Pending'}
                 </span></td>
-                <td><button onclick="downloadInvoice(event, '${p.inv}', '${p.period}', '${p.plan}', ${p.amount}, '${p.method}', '${p.date}')" style="padding:4px 10px;border:1.5px solid #e4e4f0;border-radius:7px;background:#fff;font-size:11px;font-weight:700;cursor:pointer;color:#9090b8;font-family:'Plus Jakarta Sans',sans-serif">
+                <td><button onclick="${p.plan==='Setup'?`downloadSetupInvoice(window['dl_${p.inv}'],${parseInt(p.inv.slice(-1))-1})`:`downloadInvoice(event,'${p.inv}','${p.period}','${p.plan}',${p.amount},'${p.method}','${p.date}')`}" style="padding:4px 10px;border:1.5px solid #e4e4f0;border-radius:7px;background:#fff;font-size:11px;font-weight:700;cursor:pointer;color:#9090b8;font-family:'Plus Jakarta Sans',sans-serif">
                   <svg viewBox="0 0 12 12" fill="none" style="width:10px;height:10px"><path d="M6 1v7M3 6l3 3 3-3M1 10h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button></td>
               </tr>`;
