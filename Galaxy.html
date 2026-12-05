@@ -5688,7 +5688,7 @@ function openOutstandingModal() {
         if(paid && sfInv) dlBtnFull = `<button onclick="downloadSetupInvoice({inv:'${sfInv.invoice_number}',bizName:'${sfInv.business_name||''}',amount:${sfInv.amount},method:'${sfInv.payment_method}',date:'${new Date(sfInv.paid_date).toLocaleString()}',notes:'${sfInv.notes||''}'})" style="background:#f0f0f6;color:#52527a;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer">⬇ Invoice</button>`;
       }
     } catch(e){}
-    html += row(dot(paid), 'Full Setup Payment', fullSubtitle, paid ? `<span style="color:#16a34a">Paid</span>${dlBtnFull}` : `LKR ${(setupFee.first_payment_price||20000).toLocaleString()}`);
+    html += row(dot(paid), 'Full Setup Payment', fullSubtitle, paid ? `<div style="display:flex;align-items:center;gap:8px"><span style="color:#16a34a">Paid</span>${dlBtnFull}</div>` : `LKR ${(setupFee.first_payment_price||20000).toLocaleString()}`);
   }
 
     if(!html) html = '<div style="color:#16a34a;text-align:center;padding:20px;font-weight:700">All cleared \u2713</div>';
