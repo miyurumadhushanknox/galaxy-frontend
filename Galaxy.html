@@ -5685,7 +5685,7 @@ function openOutstandingModal() {
       if(invRes.ok) {
         const invList = await invRes.json();
         const sfInv = invList.find(i => i.billing_cycle === 'one-time' && i.invoice_number && i.invoice_number.endsWith('-0'));
-        if(paid && sfInv) dlBtnFull = `<button onclick="downloadSetupInvoice({inv:'${sfInv.invoice_number}',bizName:'${sfInv.business_name||''}',amount:${sfInv.amount},method:'${sfInv.payment_method}',date:'${new Date(sfInv.paid_date).toLocaleString()}',notes:'${sfInv.notes||''}'})" style="background:#f0f0f6;color:#52527a;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer">⬇ Invoice</button>`;
+        if(paid && sfInv) dlBtnFull = `<button onclick="downloadSetupInvoice({inv:'${sfInv.invoice_number}',bizName:'${sfInv.business_name||''}',amount:${sfInv.amount},method:'${sfInv.payment_method}',date:'${new Date(sfInv.paid_date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}',notes:'Galaxy System — Setup Fee (Full Payment)'})" style="background:#f0f0f6;color:#52527a;border:none;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:500;cursor:pointer">⬇ Invoice</button>`;
       }
     } catch(e){}
     html += row(dot(paid), 'Full Setup Payment', fullSubtitle, paid ? `<div style="display:flex;align-items:center;gap:8px"><span style="color:#16a34a">Paid</span>${dlBtnFull}</div>` : `LKR ${(setupFee.first_payment_price||20000).toLocaleString()}`);
