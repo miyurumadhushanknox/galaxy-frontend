@@ -5442,7 +5442,16 @@ function renderBillingPage(){
       const oRes = await fetch('https://api.galaxylive.lk/api/auth/invoices',{headers:{'Authorization':'Bearer '+token}});
       if(oRes.ok){ const oList = await oRes.json(); outstanding = oList.filter(i=>i.status!=='paid').reduce((s,i)=>s+(i.amount||0),0); }
     } catch(e){}
-      const setupOutstanding = biz.knox_setup_outstanding||0;
+      const setupFeeRes = await fetch('https://api.galaxylive.lk/api/auth/setup-fee',{headers:{'Authorization':'Bearer '+token}});
+      const sfData = setupFeeRes.ok ? await setupFeeRes.json() : null;
+      let setupOutstanding = 0;
+      if(sfData && sfData.setup_fee_method === 'installment'){
+        const cols = ['first_payment_price','second_payment_price','third_payment_price','fourth_payment_price'];
+        const paid = ['first_payment','second_payment','third_payment','fourth_payment'];
+        cols.forEach((c,i)=>{ if(!sfData[paid[i]]) setupOutstanding += sfData[c]||0; });
+      } else if(sfData && sfData.setup_fee_method === 'full' && !sfData.first_payment){
+      setupOutstanding = sfData.first_payment_price||0;
+      }
       total = outstanding + setupOutstanding;
     window.total = total;
     const items = [];
