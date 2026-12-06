@@ -5629,20 +5629,13 @@ total = outstanding + setupOutstanding;
 })();
 }
 
-async function downloadAllInvoices(){
-  if(!PAYMENT_HISTORY.length){ alert('No invoices to download.'); return; }
-  const token = localStorage.getItem('auth_token')||sessionStorage.getItem('auth_token')||'';
-  let allInvoices = [];
-  try{
-    const r = await fetch('https://api.galaxylive.lk/api/auth/invoices',{headers:{'Authorization':'Bearer '+token}});
-    if(r.ok) allInvoices = await r.json();
-  }catch(e){}
+function downloadAllInvoices(){
   const paid = PAYMENT_HISTORY.filter(p=>p.plan!=='Setup');
   if(!paid.length){ alert('No invoices to download.'); return; }
-  for(const p of paid){
-    const inv = allInvoices.find(x=>x.invoice_number===p.inv);
-    if(inv) downloadInvoice(null, inv.invoice_number, p.period, p.plan, p.amount, p.method, p.date);
-  }
+  toast('Downloading '+paid.length+' invoices...','ok');
+  paid.forEach((p,i)=>{
+    setTimeout(()=>{ downloadSubInvoice(p.inv); }, i*800);
+  });
 }
 
 function openOutstandingModal() {
