@@ -5592,7 +5592,7 @@ total = outstanding + setupOutstanding;
                   <span style="width:5px;height:5px;border-radius:50%;background:currentColor;display:inline-block"></span>
                   ${p.status==='paid'?'Paid':'Pending'}
                 </span></td>
-                <td><button onclick="${p.plan==='Setup'?`downloadSetupInvoice({inv:'${p.inv}',bizName:'${p.bizName||""}',amount:${p.amount},method:'${p.method}',date:'${p.date}',notes:'${p.notes||""}'})`:`downloadInvoice(event,'${p.inv}','${p.period}','${p.plan}',${p.amount},'${p.method}','${p.date}')`}" style="padding:4px 10px;border:1.5px solid #e4e4f0;border-radius:7px;background:#fff;font-size:11px;font-weight:700;cursor:pointer;color:#9090b8;font-family:'Plus Jakarta Sans',sans-serif">
+                <td><button onclick="${p.plan==='Setup'?`downloadSetupInvoice({inv:'${p.inv}',bizName:'${p.bizName||""}',amount:${p.amount},method:'${p.method}',date:'${p.date}',notes:'${p.notes||""}'})`:`downloadSubInvoice('${p.inv}')`}" style="padding:4px 10px;border:1.5px solid #e4e4f0;border-radius:7px;background:#fff;font-size:11px;font-weight:700;cursor:pointer;color:#9090b8;font-family:'Plus Jakarta Sans',sans-serif">
                   <svg viewBox="0 0 12 12" fill="none" style="width:10px;height:10px"><path d="M6 1v7M3 6l3 3 3-3M1 10h10" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button></td>
               </tr>`;
@@ -5879,17 +5879,78 @@ function downloadInvoice(e, inv, period, plan, amount, method, date){
   toast('Invoice '+inv+' downloaded!','ok');
 }
 
-function downloadSubInvoice(invNumber){
+async function downloadSubInvoice(invNumber){
   const token = localStorage.getItem('galaxy_token');
-  fetch('https://api.galaxylive.lk/api/auth/invoices',{headers:{'Authorization':'Bearer '+token}})
-  .then(r=>r.json()).then(list=>{
-    const inv = list.find(i=>i.invoice_number===invNumber);
-    if(!inv) return toast('Invoice not found','error');
-    const period = inv.period_start && inv.period_end
-      ? `${new Date(inv.period_start).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})} – ${new Date(inv.period_end).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}`
-      : '';
-    downloadInvoice(null, inv.invoice_number, period, inv.notes||'Subscription', inv.amount||0, 'Subscription', new Date(inv.due_date||inv.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}));
-  }).catch(()=>toast('Could not download','error'));
+  const list = await fetch('https://api.galaxylive.lk/api/auth/invoices',{headers:{'Authorization':'Bearer '+token}}).then(r=>r.json());
+  const inv = list.find(i=>i.invoice_number===invNumber);
+  if(!inv) return toast('Invoice not found','error');
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+  const W = 595, margin = 50;
+  const invoiceNum = inv.invoice_number || '';
+  const amount = inv.amount || 0;
+  const paidAt = inv.paid_date ? new Date(inv.paid_date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const clientName = inv.business_name || '';
+  const periodStart = inv.period_start ? new Date(inv.period_start) : null;
+  const periodLabel = periodStart ? (inv.billing_cycle==='yearly' ? periodStart.getFullYear() : periodStart.toLocaleString('default',{month:'long'})) : '';
+  const periodEnd = inv.period_end ? new Date(inv.period_end) : (periodStart ? new Date(periodStart.getFullYear(), periodStart.getMonth() + (inv.billing_cycle === 'yearly' ? 12 : 1), periodStart.getDate()) : null);
+  const fmtD = d => d ? new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '';
+  const dateRange = (periodStart ? fmtD(inv.period_start) : '') + (periodEnd ? ' to ' + fmtD(periodEnd.toISOString().split('T')[0]) : '');
+  const desc = `Galaxy System — ${inv.package_name||'Subscription'} (${periodLabel})`;
+  const toDataUrl = url => fetch(url).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)}));
+  const logoData = await toDataUrl('https://aiqckirrpuokgbvfndte.supabase.co/storage/v1/object/public/system-assets/Logo%20package.png');
+  doc.addImage(logoData, 'PNG', margin, 30, 200, 60);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(28); doc.setTextColor(30, 30, 30);
+  doc.text('INVOICE', W - margin, 50, { align: 'right' });
+  doc.setFontSize(10); doc.setTextColor(130, 130, 130);
+  doc.text(invoiceNum, W - margin, 65, { align: 'right' });
+  doc.setDrawColor(22, 163, 74); doc.setLineWidth(2);
+  doc.roundedRect(W - margin - 70, 72, 70, 24, 3, 3);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(22, 163, 74);
+  doc.text('PAID', W - margin - 35, 88, { align: 'center' });
+  doc.setDrawColor(220, 220, 220); doc.setLineWidth(1);
+  doc.line(margin, 105, W - margin, 105);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(130, 130, 130);
+  doc.text('BILLED TO', margin, 125);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(30, 30, 30);
+  doc.text(clientName, margin, 142);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(130, 130, 130);
+  doc.text('INVOICE DATE', W - margin, 125, { align: 'right' });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(30, 30, 30);
+  doc.text(paidAt, W - margin, 140, { align: 'right' });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(220, 50, 50);
+  doc.text('SUBSCRIPTION DETAILS', margin, 185);
+  doc.setDrawColor(220, 50, 50); doc.setLineWidth(0.5);
+  doc.line(margin, 190, W - margin, 190);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(130, 130, 130);
+  doc.text('DESCRIPTION', margin, 208); doc.text('AMOUNT', W - margin, 208, { align: 'right' });
+  doc.setDrawColor(220, 220, 220); doc.line(margin, 213, W - margin, 213);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(30, 30, 30);
+  doc.text(desc, margin, 230);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(130, 130, 130);
+  doc.text(dateRange, margin, 246);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(30, 30, 30);
+  doc.text('LKR ' + amount.toLocaleString(), W - margin, 230, { align: 'right' });
+  doc.setDrawColor(220, 220, 220); doc.line(margin, 258, W - margin, 258);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(30, 30, 30);
+  doc.text('Total', margin, 274); doc.setTextColor(220, 50, 50);
+  doc.text('LKR ' + amount.toLocaleString(), W - margin, 274, { align: 'right' });
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(130, 130, 130);
+  doc.text('PAYMENT STATUS', W - margin, 310, { align: 'right' });
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(22, 163, 74);
+  doc.text('Paid', W - margin, 325, { align: 'right' });
+  doc.setDrawColor(220, 220, 220); doc.setLineWidth(0.5);
+  doc.line(margin, 740, W - margin, 740);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(130, 130, 130);
+  doc.text('KNOX', margin, 758);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8);
+  doc.text('Biyagama, Western Province, Sri Lanka', margin, 770);
+  doc.text('hello@knoxlive.com', margin, 782);
+  doc.setTextColor(130, 130, 130);
+  doc.text(invoiceNum, W - margin, 758, { align: 'right' });
+  doc.text('Generated by Galaxy System', W - margin, 770, { align: 'right' });
+  doc.text('Thank you for your business!', W - margin, 782, { align: 'right' });
+  doc.save('Invoice-' + invoiceNum + '.pdf');
 }
 
 function downloadAllInvoices(){
