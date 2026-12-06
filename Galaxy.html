@@ -5699,7 +5699,7 @@ function openOutstandingModal() {
           const subRes = await fetch('https://api.galaxylive.lk/api/auth/invoices',{headers:{'Authorization':'Bearer '+token}});
           if(subRes.ok){
             const subList = await subRes.json();
-            const subInvs = subList.filter(i => i.billing_cycle !== 'one-time' && i.invoice_number && !i.invoice_number.startsWith('SF-'));
+            const subInvs = subList.filter(i => i.billing_cycle !== 'one-time' && i.invoice_number && !i.invoice_number.startsWith('SF-') && i.status !== 'paid');
             if(subInvs.length > 0){
               html += `<div style="color:#e8220e;font-size:10px;font-weight:700;letter-spacing:1px;margin:0 0 8px">SUBSCRIPTION PAYMENTS</div>`;
               subInvs.forEach(inv => {
@@ -5708,9 +5708,10 @@ function openOutstandingModal() {
                   ? `${new Date(inv.period_start).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})} – ${new Date(inv.period_end).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}`
                   : inv.period_start ? new Date(inv.period_start).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '';
                 const dueStr = inv.due_date ? new Date(inv.due_date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '';
-                const subtitle = paid
-                  ? `LKR ${(inv.amount||0).toLocaleString()} · Paid`
-                  : `LKR ${(inv.amount||0).toLocaleString()} · Due: ${dueStr}`;
+                const isOverdue = !paid && inv.due_date && new Date() > new Date(inv.due_date);
+                const subtitle = `LKR ${(inv.amount||0).toLocaleString()}` + (isOverdue
+                  ? ` <span style="color:#e8220e;font-weight:700">Overdue – due ${dueStr}</span>`
+                  : ` · Due: ${dueStr}`);
                 const dlBtn = paid
                   ? `<button onclick="downloadSubInvoice('${inv.invoice_number}')" style="background:#f0f0f6;color:#52527a;border:none;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer">Download</button>`
                   : '';
