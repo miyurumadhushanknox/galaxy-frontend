@@ -5443,7 +5443,7 @@ function renderBillingPage(){
       if(oRes.ok){ const oList = await oRes.json(); outstanding = oList.filter(i=>i.status!=='paid').reduce((s,i)=>s+(i.amount||0),0); }
     } catch(e){}
       const setupOutstanding = biz.knox_setup_outstanding||0;
-      total = outstanding;
+      total = outstanding + setupOutstanding;
     window.total = total;
     const items = [];
     if(setupOutstanding > 0){
