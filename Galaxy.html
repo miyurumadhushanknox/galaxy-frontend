@@ -5692,9 +5692,35 @@ function openOutstandingModal() {
       }
     } catch(e){}
     html += row(dot(paid), 'Full Setup Payment', fullSubtitle, paid ? `<div style="display:flex;align-items:center;gap:8px"><span style="color:#16a34a">Paid</span>${dlBtnFull}</div>` : `LKR ${(setupFee.first_payment_price||20000).toLocaleString()}`);
-  }
+          }
 
-    if(!html) html = '<div style="color:#16a34a;text-align:center;padding:20px;font-weight:700">All cleared \u2713</div>';
+        // Subscription payments section
+        try {
+          const subRes = await fetch('https://api.galaxylive.lk/api/auth/invoices',{headers:{'Authorization':'Bearer '+token}});
+          if(subRes.ok){
+            const subList = await subRes.json();
+            const subInvs = subList.filter(i => i.billing_cycle !== 'one-time' && i.invoice_number && !i.invoice_number.startsWith('SF-'));
+            if(subInvs.length > 0){
+              html += `<div style="color:#e8220e;font-size:10px;font-weight:700;letter-spacing:1px;margin:0 0 8px">SUBSCRIPTION PAYMENTS</div>`;
+              subInvs.forEach(inv => {
+                const paid = inv.status === 'paid';
+                const periodStr = inv.period_start && inv.period_end
+                  ? `${new Date(inv.period_start).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})} – ${new Date(inv.period_end).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}`
+                  : inv.period_start ? new Date(inv.period_start).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '';
+                const dueStr = inv.due_date ? new Date(inv.due_date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '';
+                const subtitle = paid
+                  ? `LKR ${(inv.amount||0).toLocaleString()} · Paid`
+                  : `LKR ${(inv.amount||0).toLocaleString()} · Due: ${dueStr}`;
+                const dlBtn = paid
+                  ? `<button onclick="downloadSubInvoice('${inv.invoice_number}')" style="background:#f0f0f6;color:#52527a;border:none;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer">Download</button>`
+                  : '';
+                html += row(dot(paid), inv.notes||'Subscription', subtitle, paid ? `<div style="display:flex;align-items:center;gap:8px"><span style="color:#16a34a">Paid</span>${dlBtn}</div>` : `LKR ${(inv.amount||0).toLocaleString()}`);
+              });
+            }
+          }
+        } catch(e){}
+
+        if(!html) html = '<div style="color:#16a34a;text-align:center;padding:20px;font-weight:700">All cleared ✓</div>';
     body.innerHTML = html;
   }).catch(()=>{
     body.innerHTML = '<div style="color:red;padding:20px">Could not load data</div>';
@@ -5828,6 +5854,19 @@ function downloadInvoice(e, inv, period, plan, amount, method, date){
   const win = window.open(url, '_blank');
   setTimeout(()=>{ win.focus(); }, 300);
   toast('Invoice '+inv+' downloaded!','ok');
+}
+
+function downloadSubInvoice(invNumber){
+  const token = localStorage.getItem('galaxy_token');
+  fetch('https://api.galaxylive.lk/api/auth/invoices',{headers:{'Authorization':'Bearer '+token}})
+  .then(r=>r.json()).then(list=>{
+    const inv = list.find(i=>i.invoice_number===invNumber);
+    if(!inv) return toast('Invoice not found','error');
+    const period = inv.period_start && inv.period_end
+      ? `${new Date(inv.period_start).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})} – ${new Date(inv.period_end).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}`
+      : '';
+    downloadInvoice(null, inv.invoice_number, period, inv.notes||'Subscription', inv.amount||0, 'Subscription', new Date(inv.due_date||inv.created_at).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}));
+  }).catch(()=>toast('Could not download','error'));
 }
 
 function downloadAllInvoices(){
