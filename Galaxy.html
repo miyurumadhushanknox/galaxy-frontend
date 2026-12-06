@@ -5630,11 +5630,13 @@ total = outstanding + setupOutstanding;
 }
 
 function downloadAllInvoices(){
-  const paid = PAYMENT_HISTORY.filter(p=>p.plan!=='Setup');
-  if(!paid.length){ alert('No invoices to download.'); return; }
-  toast('Downloading '+paid.length+' invoices...','ok');
-  paid.forEach((p,i)=>{
-    setTimeout(()=>{ downloadSubInvoice(p.inv); }, i*800);
+  if(!PAYMENT_HISTORY.length){ alert('No invoices to download.'); return; }
+  toast('Downloading '+PAYMENT_HISTORY.length+' invoices...','ok');
+  PAYMENT_HISTORY.forEach((p,i)=>{
+    setTimeout(()=>{
+      if(p.plan==='Setup') downloadSetupInvoice({inv:p.inv,bizName:p.bizName||'',amount:p.amount,method:p.method,date:p.date,notes:p.notes||''});
+      else downloadSubInvoice(p.inv);
+    }, i*800);
   });
 }
 
