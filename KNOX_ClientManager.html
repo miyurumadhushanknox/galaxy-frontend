@@ -1213,7 +1213,7 @@ async function openClientDetail(id) {
       return `<div class="install-row">
         <div class="install-dot ${isPaid?'paid':'due'}">${isPaid?'✓':'!'}</div>
         <div class="i-info">
-          <div class="i-month">${inv.invoice_number||'Invoice'}<br><small style="color:#888;font-weight:400">${dateRange}</small></div>
+          <div class="i-month">${inv.package_name||'Subscription'}<br><small style="color:#888;font-weight:400">${inv.invoice_number||''}</small><br><small style="color:#888;font-weight:400">${dateRange}</small></div>
           <div class="i-amt">Rs. ${Number(inv.amount).toLocaleString()}</div>
           ${isPaid ? `<small style="color:#9090b8">${paidInfo}</small>` : ''}
         </div>
