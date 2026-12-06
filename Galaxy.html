@@ -5424,7 +5424,7 @@ function renderBillingPage(){
           const isSF = inv.billing_cycle === 'one-time';
           const sfIndex = isSF ? parseInt((inv.invoice_number||'').slice(-1)) - 1 : -1;
           if(isSF) window['dl_'+inv.invoice_number] = {id: inv.business_id, name: inv.business_name||'', client_setup_fees: []};
-          if(!PAYMENT_HISTORY.find(x=>x.inv===inv.invoice_number)) PAYMENT_HISTORY.push({
+          if(inv.status==='paid' && !PAYMENT_HISTORY.find(x=>x.inv===inv.invoice_number)) PAYMENT_HISTORY.push({
             bizName: inv.business_name || '',
             inv: inv.invoice_number || '',
             notes: isSF ? (inv.invoice_number && inv.invoice_number.endsWith('-0') ? 'Galaxy System — Setup Fee (Full Payment)' : 'Galaxy System — Setup Fee Installment') : (inv.notes || ''),
