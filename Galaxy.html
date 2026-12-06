@@ -5437,9 +5437,13 @@ function renderBillingPage(){
           });
         });
 }
-    const outstanding = biz.knox_outstanding||0;
-    const setupOutstanding = biz.knox_setup_outstanding||0;
-    total = outstanding + setupOutstanding;
+    let outstanding = 0;
+    try {
+      const oRes = await fetch('https://api.galaxylive.lk/api/auth/invoices',{headers:{'Authorization':'Bearer '+token}});
+      if(oRes.ok){ const oList = await oRes.json(); outstanding = oList.filter(i=>i.status!=='paid').reduce((s,i)=>s+(i.amount||0),0); }
+    } catch(e){}
+      const setupOutstanding = biz.knox_setup_outstanding||0;
+      total = outstanding;
     window.total = total;
     const items = [];
     if(setupOutstanding > 0){
@@ -5627,7 +5631,7 @@ function openOutstandingModal() {
     fetch('https://api.galaxylive.lk/api/auth/me',{headers:{'Authorization':'Bearer '+token}})
     .then(r=>r.json()).then(async d=>{
       const biz = d.business || d;
-      const totalOutstanding = biz.knox_outstanding||0;
+      const totalOutstanding = 0; // calculated from invoices below
       const subPayments = biz.knox_sub_payments||{};
       const subAmounts = biz.knox_sub_amounts||{};
       const startDate = biz.knox_start_date;
