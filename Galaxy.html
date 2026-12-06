@@ -5715,8 +5715,8 @@ function openOutstandingModal() {
                 const dlBtn = paid
                   ? `<button onclick="downloadSubInvoice('${inv.invoice_number}')" style="background:#f0f0f6;color:#52527a;border:none;border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer">Download</button>`
                   : '';
-                const invTitle = inv.notes || (inv.invoice_number ? inv.invoice_number : 'Subscription');
-                const invSubtitle = (inv.invoice_number ? inv.invoice_number + ' · ' : '') + subtitle + (periodStr ? ' · ' + periodStr : '');
+                const invTitle = inv.package_name || inv.notes || inv.invoice_number || 'Subscription';
+                const invSubtitle = (inv.invoice_number || '') + (periodStr ? ' · ' + periodStr : '') + (dueStr ? ' · Due: ' + dueStr : '');
                 html += row(dot(paid), invTitle, invSubtitle, paid ? `<div style="display:flex;align-items:center;gap:8px"><span style="color:#16a34a">Paid</span>${dlBtn}</div>` : `LKR ${(inv.amount||0).toLocaleString()}`);
               });
             }
