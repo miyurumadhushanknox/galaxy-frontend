@@ -1318,7 +1318,10 @@ async function downloadInvoice(inv) {
   const clientName = inv.business_name || '';
   const periodStart = inv.period_start ? new Date(inv.period_start) : null;
   const periodLabel = periodStart ? (inv.billing_cycle==='yearly' ? periodStart.getFullYear() : periodStart.toLocaleString('default',{month:'long'})) : '';
-  const desc = `Galaxy System — ${inv.package_name||'Subscription'} (${periodLabel})`;
+  const periodEnd = inv.period_end ? new Date(inv.period_end) : (periodStart ? new Date(periodStart.getFullYear(), periodStart.getMonth() + (inv.billing_cycle === 'yearly' ? 12 : 1), periodStart.getDate()) : null);
+  const fmtD = d => d ? new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '';
+  const dateRange = (periodStart ? fmtD(inv.period_start) : '') + (periodEnd ? ' → ' + fmtD(periodEnd.toISOString().split('T')[0]) : '');
+  const desc = `Galaxy System — ${inv.package_name||'Subscription'} (${periodLabel}) · ${dateRange}`;
 
   const toDataUrl = url => fetch(url).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)}));
   const logoData = await toDataUrl('https://aiqckirrpuokgbvfndte.supabase.co/storage/v1/object/public/system-assets/Logo%20package.png');
