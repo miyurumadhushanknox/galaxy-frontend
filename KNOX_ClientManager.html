@@ -1321,7 +1321,7 @@ async function downloadInvoice(inv) {
   const periodEnd = inv.period_end ? new Date(inv.period_end) : (periodStart ? new Date(periodStart.getFullYear(), periodStart.getMonth() + (inv.billing_cycle === 'yearly' ? 12 : 1), periodStart.getDate()) : null);
   const fmtD = d => d ? new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '';
   const dateRange = (periodStart ? fmtD(inv.period_start) : '') + (periodEnd ? ' → ' + fmtD(periodEnd.toISOString().split('T')[0]) : '');
-  const desc = `Galaxy System — ${inv.package_name||'Subscription'} (${periodLabel}) · ${dateRange}`;
+  const desc = `Galaxy System — ${inv.package_name||'Subscription'} (${periodLabel})`;
 
   const toDataUrl = url => fetch(url).then(r=>r.blob()).then(b=>new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)}));
   const logoData = await toDataUrl('https://aiqckirrpuokgbvfndte.supabase.co/storage/v1/object/public/system-assets/Logo%20package.png');
@@ -1377,7 +1377,13 @@ async function downloadInvoice(inv) {
   doc.setFontSize(10);
   doc.setTextColor(30, 30, 30);
   doc.text(desc, margin, 230);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(130, 130, 130);
+  doc.text(dateRange, margin, 243);
   doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(30, 30, 30);
   doc.text('LKR ' + amount.toLocaleString(), W - margin, 230, { align: 'right' });
   doc.setDrawColor(220, 220, 220);
   doc.line(margin, 240, W - margin, 240);
