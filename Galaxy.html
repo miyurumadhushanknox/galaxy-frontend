@@ -5428,10 +5428,10 @@ function renderBillingPage(){
             bizName: inv.business_name || '',
             inv: inv.invoice_number || '',
             notes: isSF ? (inv.invoice_number && inv.invoice_number.endsWith('-0') ? 'Galaxy System — Setup Fee (Full Payment)' : 'Galaxy System — Setup Fee Installment') : (inv.notes || ''),
-            period: isSF ? 'Setup Fee' : (inv.billing_cycle||''),
-            plan: isSF ? 'Setup' : 'Subscription',
+            period: isSF ? 'Setup Fee' : (inv.period_start && inv.period_end ? new Date(inv.period_start).toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'})+' – '+new Date(inv.period_end).toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}) : inv.billing_cycle||''),
+            plan: isSF ? 'Setup' : (inv.package_name||'Subscription'),
             amount: inv.amount || 0,
-            method: inv.payment_method || '',
+            method: isSF ? (inv.payment_method||'') : (inv.billing_cycle||''),
             date: inv.paid_date ? new Date(inv.paid_date).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '',
             status: 'paid'
           });
