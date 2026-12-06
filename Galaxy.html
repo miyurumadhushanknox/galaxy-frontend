@@ -5660,6 +5660,7 @@ function openOutstandingModal() {
         const priceCols = ['first_payment_price','second_payment_price','third_payment_price','fourth_payment_price'];
         [0,1,2,3].forEach(i => {
           const paid = setupFee[labels[i]] === true;
+          if(paid) return;
           const amt = setupFee[priceCols[i]] || 5000;
           const logEntry = payments[i];
           const paidAt = logEntry && logEntry.at ? new Date(logEntry.at).toLocaleString() : null;
