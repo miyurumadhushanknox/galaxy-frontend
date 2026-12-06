@@ -5967,14 +5967,6 @@ async function downloadSubInvoice(invNumber){
   doc.save('Invoice-' + invoiceNum + '.pdf');
 }
 
-function downloadAllInvoices(){
-  toast('Downloading '+PAYMENT_HISTORY.length+' invoices...','ok');
-  PAYMENT_HISTORY.forEach((p,i)=>{
-    setTimeout(()=>{
-      downloadInvoice(null, p.inv, p.period, p.plan, p.amount, p.method, p.date);
-    }, i*300);
-  });
-}
 
 // ══ SRI LANKA CITY DATA ══
 const SL_CITIES = {
