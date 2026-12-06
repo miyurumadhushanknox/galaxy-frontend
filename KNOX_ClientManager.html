@@ -1248,7 +1248,7 @@ async function openClientDetail(id) {
 
 async function markInvoicePaid(invoiceId){
   if(!confirm('Mark this invoice as paid?')) return;
-  await api('/sub-invoice/'+invoiceId+'/mark-paid', 'POST');
+  await api('/sub-invoice/'+invoiceId+'/mark-paid', {method:'POST'});
   openClientDetail(activeDetailId);
 }
 
