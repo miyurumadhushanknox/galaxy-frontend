@@ -5447,12 +5447,12 @@ function renderBillingPage(){
         if(sfRes2.ok){
         const sfData = await sfRes2.json();
         if(sfData && sfData.setup_fee_method === 'installment'){
-        const cols = ['first_payment_price','second_payment_price','third_payment_price','fourth_payment_price'];
-        const paid = ['first_payment','second_payment','third_payment','fourth_payment'];
-        cols.forEach((c,i)=>{ if(!sfData[paid[i]]) setupOutstanding += sfData[c]||0; });
+        if(Array.isArray(sfData.payment_log)){
+        sfData.payment_log.forEach(p=>{ if(!p.paid) setupOutstanding += p.amount||0; });
+        }
         } else if(sfData && sfData.setup_fee_method === 'full' && !sfData.first_payment){
         setupOutstanding = sfData.first_payment_price||0;
-      }
+}
   }
 } catch(e){}
 total = outstanding + setupOutstanding;
