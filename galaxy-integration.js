@@ -13,13 +13,15 @@ function showBlockedPage(bizName) {
   document.getElementById('app-shell').innerHTML = '';
   document.getElementById('login-screen').style.display = '';
   document.querySelector('.login-box').innerHTML = `
-    <div style="text-align:center">
-      <div style="font-size:48px;margin-bottom:16px">🔒</div>
-      <div style="font-size:22px;font-weight:700;color:#fff;letter-spacing:-0.5px;margin-bottom:8px">Account Blocked</div>
-      <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:4px;margin-top:-4px">${bizName||''}</div>
-      <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:8px">Your account has been temporarily suspended.</p>
-      <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:24px">Please clear any outstanding payments or renew your subscription to regain access.</p>
-      <div style="background:rgba(224,90,43,0.15);border:1px solid rgba(224,90,43,0.4);border-radius:12px;padding:16px;color:#ff7a4d;font-weight:600;font-size:15px">
+    <div style="text-align:center;padding:8px 0 24px">
+      <div style="font-size:52px;margin-bottom:16px">🔒</div>
+      <div style="font-size:24px;font-weight:800;color:#fff;letter-spacing:-0.5px;margin-bottom:6px">Account Blocked</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.45);font-weight:500;margin-bottom:20px;letter-spacing:0.3px;text-transform:uppercase">${bizName||''}</div>
+      <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:16px 20px;margin-bottom:20px;text-align:left">
+        <p style="color:rgba(255,255,255,0.8);font-size:14px;margin:0 0 8px;font-weight:600">Your account has been temporarily suspended.</p>
+        <p style="color:rgba(255,255,255,0.5);font-size:13px;margin:0;line-height:1.6">Please clear any outstanding payments or renew your subscription to regain access.</p>
+      </div>
+      <div style="background:rgba(224,90,43,0.15);border:1px solid rgba(224,90,43,0.35);border-radius:12px;padding:14px 16px;color:#ff7a4d;font-weight:600;font-size:14px">
         📞 Contact us: 075 273 1474
       </div>
     </div>`;
