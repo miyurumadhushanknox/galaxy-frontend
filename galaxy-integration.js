@@ -1700,8 +1700,7 @@ setInterval(hideTransferBtn, 500);
     var u = JSON.parse(localStorage.getItem('galaxy_user') || sessionStorage.getItem(window.SESSION_KEY || 'galaxy_user') || '{}');
     var startDate = (u.business && (u.business.knoxStartDate || u.business.trialStartsAt)) || u.knoxStartDate || u.trialStartsAt;
     // Patch CLIENT_PLAN
-    var pm = {monthly2k:'basic', monthly5k:'nova', stellar:'stellar', basic:'basic', nova:'nova', unlimited:'stellar'};
-    var plan = pm[u.plan] || 'basic';
+    var plan = (u.plan || u.package_name || 'basic').toLowerCase();
     window.CLIENT_PLAN = plan;
     if (_renewalFetched) return;
     _renewalFetched = true;
@@ -1713,6 +1712,9 @@ setInterval(hideTransferBtn, 500);
       var start = data.business && (data.business.knox_start_date || data.business.knoxStartDate || data.business.trialStartsAt);
       if (data.nextDueDate) {
         window.PLAN_RENEWAL = data.nextDueDate;
+      if(data.plan || data.package_name) {
+        window.CLIENT_PLAN = (data.plan || data.package_name).toLowerCase();
+      }
         var diffDays = Math.ceil((new Date(data.nextDueDate) - new Date()) / (1000 * 60 * 60 * 24));
         window.PLAN_RENEWAL_DAYS = diffDays;
         var _patchInterval = setInterval(function() {
