@@ -5416,7 +5416,7 @@ setTimeout(()=>{
 
 function renderBillingPage(){
   const root = document.getElementById('billing-root'); if(!root) return;
-  const cp = BILLING_PLANS.find(p=>p.key===CLIENT_PLAN)||BILLING_PLANS[1];
+  const cp = {key: CLIENT_PLAN};
   const totalPaid = PAYMENT_HISTORY.reduce((a,p)=>a+p.amount,0);
   const totalOrders = orders.length;
   const monthOrders = orders.filter(o=>{
