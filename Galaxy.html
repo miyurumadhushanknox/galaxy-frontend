@@ -1157,17 +1157,15 @@ tbody tr:hover .row-actions{display:flex}
         <button onclick="navigate('billing')" style="background:rgba(255,255,255,.15);border:none;color:#fff;padding:4px 12px;border-radius:5px;cursor:pointer;font-size:12px;flex-shrink:0;margin-left:10px">Pay Now</button>
       </div>
       <!-- Overdue payment popup -->
-<div id="overdue-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center">
-  <div style="background:#fff;border-radius:16px;padding:32px 28px;max-width:460px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.15);position:relative;font-family:inherit">
-    <button onclick="document.getElementById('overdue-modal').style.display='none'" style="position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;color:#9090b8;font-size:16px;line-height:1;font-family:inherit">✕</button>
-    <div style="font-size:20px;font-weight:800;color:#18182b;margin-bottom:6px;font-family:inherit">Payment Overdue</div>
-    <div id="overdue-modal-text" style="font-size:13px;color:#9090b8;margin-bottom:28px;line-height:1.6;font-family:inherit"></div>
-    <div style="display:flex;gap:12px">
-      <button onclick="document.getElementById('overdue-modal').style.display='none'" style="flex:1;padding:12px;background:none;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;color:#9090b8;cursor:pointer;font-weight:600;font-family:inherit">Remind me later</button>
-      <button onclick="navigate('billing');document.getElementById('overdue-modal').style.display='none'" style="flex:2;padding:12px;background:linear-gradient(135deg,#c0190b,#e8220e);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit">Pay Now</button>
-    </div>
-  </div>
-</div>
+      <div id="overdue-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center">
+        <div style="background:#fff;border-radius:16px;padding:32px 28px;max-width:420px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+          <div style="font-size:36px;margin-bottom:12px">⚠️</div>
+          <div style="font-size:18px;font-weight:800;color:#18182b;margin-bottom:8px">Payment Overdue</div>
+          <div id="overdue-modal-text" style="font-size:13px;color:#9090b8;margin-bottom:24px;line-height:1.6"></div>
+          <button onclick="navigate('billing');document.getElementById('overdue-modal').style.display='none'" style="width:100%;padding:12px;background:linear-gradient(135deg,#c0190b,#e8220e);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px">Pay Now</button>
+          <button onclick="document.getElementById('overdue-modal').style.display='none'" style="width:100%;padding:10px;background:none;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;color:#9090b8;cursor:pointer">Remind me later</button>
+        </div>
+      </div>
       <!-- DASHBOARD PAGE -->
       <div class="page" id="page-dashboard">
         <div id="dashboard-root"></div>
