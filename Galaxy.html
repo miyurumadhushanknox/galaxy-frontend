@@ -5505,7 +5505,7 @@ function renderBillingPage(){
     const biz = d.business || d;
     if(d.plan) CLIENT_PLAN = d.plan;
     window._clientBillingCycle = d.billing_cycle || 'monthly';
-    setBillingToggle(biz.billing_cycle === 'yearly' ? 'yearly' : 'monthly');
+    setBillingToggle(d.billing_cycle === 'yearly' ? 'yearly' : 'monthly');
 
     // Fetch paid invoices from client_invoices table
       const invRes = await fetch('https://api.galaxylive.lk/api/auth/invoices', {headers:{'Authorization':'Bearer '+token}});
