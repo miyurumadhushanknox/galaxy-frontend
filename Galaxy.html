@@ -1156,6 +1156,16 @@ tbody tr:hover .row-actions{display:flex}
         </div>
         <button onclick="navigate('billing')" style="background:rgba(255,255,255,.15);border:none;color:#fff;padding:4px 12px;border-radius:5px;cursor:pointer;font-size:12px;flex-shrink:0;margin-left:10px">Pay Now</button>
       </div>
+      <!-- Overdue payment popup -->
+      <div id="overdue-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:9999;align-items:center;justify-content:center">
+        <div style="background:#fff;border-radius:16px;padding:32px 28px;max-width:420px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+          <div style="font-size:36px;margin-bottom:12px">⚠️</div>
+          <div style="font-size:18px;font-weight:800;color:#18182b;margin-bottom:8px">Payment Overdue</div>
+          <div id="overdue-modal-text" style="font-size:13px;color:#9090b8;margin-bottom:24px;line-height:1.6"></div>
+          <button onclick="navigate('billing');document.getElementById('overdue-modal').style.display='none'" style="width:100%;padding:12px;background:linear-gradient(135deg,#c0190b,#e8220e);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px">Pay Now</button>
+          <button onclick="document.getElementById('overdue-modal').style.display='none'" style="width:100%;padding:10px;background:none;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;color:#9090b8;cursor:pointer">Remind me later</button>
+        </div>
+      </div>
       <!-- DASHBOARD PAGE -->
       <div class="page" id="page-dashboard">
         <div id="dashboard-root"></div>
@@ -9034,6 +9044,14 @@ async function overduePaymentBanner(){
         ? `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Please pay within ${daysLeft} day${daysLeft>1?'s':''} to avoid suspension.`
         : `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Your account may be suspended. Please pay immediately.`;
       banner.style.display = 'flex';
+      const modal = document.getElementById('overdue-modal');
+      const modalText = document.getElementById('overdue-modal-text');
+      if(modal && modalText){
+        modalText.textContent = daysLeft > 0
+          ? `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Please pay within ${daysLeft} day${daysLeft>1?'s':''} to avoid service suspension.`
+          : `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Your account is at risk of suspension. Please pay immediately.`;
+        modal.style.display = 'flex';
+      }
     } catch(e){ console.error('overduePaymentBanner',e); }
 }
 
