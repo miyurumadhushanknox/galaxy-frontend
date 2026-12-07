@@ -9043,10 +9043,11 @@ async function overduePaymentBanner(){
       const banner = document.getElementById('overdue-banner');
       const text = document.getElementById('overdue-banner-text');
       if(!banner || !text) return;
+      if(!document.getElementById('page-dashboard')?.classList.contains('active')) return;
       text.textContent = daysLeft > 0
         ? `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Please pay within ${daysLeft} day${daysLeft>1?'s':''} to avoid suspension.`
         : `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Your account may be suspended. Please pay immediately.`;
-      banner.setAttribute('style', banner.getAttribute('style').replace('display: none','') + ';display:flex!important');
+      banner.style.display = 'flex';
       const modal = document.getElementById('overdue-modal');
       const modalText = document.getElementById('overdue-modal-text');
       if(modal && modalText){
