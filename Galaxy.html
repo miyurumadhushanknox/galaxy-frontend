@@ -9031,7 +9031,7 @@ async function overduePaymentBanner(){
         if(inv.status === 'paid') return false;
         const created = new Date(inv.created_at);
         const diffDays = Math.floor((now - created) / (1000*60*60*24));
-        return diffDays >= 1;
+        return diffDays >= 0;
       });
       if(!unpaidOverdue.length) return;
       const oldest = unpaidOverdue.reduce((a,b) => new Date(a.created_at) < new Date(b.created_at) ? a : b);
@@ -9099,7 +9099,7 @@ function renderDashboardPage(){
   const root = document.getElementById('dashboard-root');
   if(!root) return;
   annShowBanner();
-  overduePaymentBanner();
+  overduePaymentBanner().catch(()=>{});
 
   // ── Role-based dashboard ──
   const _cu = currentUser || JSON.parse(sessionStorage.getItem('galaxy_user')||'{}');
