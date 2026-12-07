@@ -1208,16 +1208,18 @@ async function openClientDetail(id) {
   } else {
     subHtml = invoices.filter(inv => inv.billing_cycle !== 'one-time').map(inv => {
       const isPaid = inv.status === 'paid';
+      const isOverdue = !isPaid && inv.period_start && new Date() > new Date(inv.period_start);
+      const dueDateStr = inv.period_start ? new Date(inv.period_start).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '';
       const periodStart = inv.period_start ? new Date(inv.period_start) : null;
       const periodEnd = inv.period_end ? new Date(inv.period_end) : (periodStart ? new Date(periodStart.getFullYear(), periodStart.getMonth() + (inv.billing_cycle === 'yearly' ? 12 : 1), periodStart.getDate()) : null);
       const dateRange = (periodStart ? fmtDate(inv.period_start) : '') + (periodEnd ? ' → ' + fmtDate(periodEnd.toISOString().split('T')[0]) : '');
       const paidInfo = isPaid && inv.paid_date ? 'Paid: ' + new Date(inv.paid_date).toLocaleString() : '';
       return `<div class="install-row">
-        <div class="install-dot ${isPaid?'paid':'due'}">${isPaid?'✓':'!'}</div>
+        <div class="install-dot ${isPaid?'paid':isOverdue?'overdue':'due'}">${isPaid?'✓':'!'}</div>
         <div class="i-info">
           <div class="i-month">${inv.package_name||'Subscription'}${inv.billing_cycle === 'yearly' ? ' - ' + (periodStart ? periodStart.getFullYear() : '') : (periodStart ? ' - ' + periodStart.toLocaleString('default',{month:'long'}) : '')}<br><small style="color:#888;font-weight:400">${inv.invoice_number||''}</small><br><small style="color:#888;font-weight:400">${dateRange}</small></div>
           <div class="i-amt">Rs. ${Number(inv.amount).toLocaleString()}</div>
-          ${isPaid ? `<small style="color:#9090b8">${paidInfo}</small>` : ''}
+          ${isPaid ? `<small style="color:#9090b8">${paidInfo}</small>` : isOverdue ? `<span style="color:#dc2626;font-weight:600;font-size:12.5px">Overdue — due ${dueDateStr}</span>` : ''}
         </div>
         ${isPaid
           ? `<button class="btn btn-sm" style="background:#f1f1f8;color:#52527a" onclick="downloadInvoice(${JSON.stringify(inv).replace(/"/g,'&quot;')})">↓ Download</button>`
