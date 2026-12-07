@@ -5386,25 +5386,51 @@ setTimeout(()=>{
 
 
 // ══════════════ BILLING PAGE ══════════════
+const BILLING_PLANS_MONTHLY = [
+  {
+    key:'basic', name:'Basic', price:2000, originalPrice:null, color:'#16a34a', bg:'#e6f9ed', textColor:'#16a34a',
+    features:['1 warehouse','Up to 500 products','Up to 100 orders/month','3 user accounts','Basic reporting'],
+    missing:['Advanced reports','Multi-warehouse transfers']
+  },
+  {
+    key:'nova', name:'Nova', price:5000, originalPrice:null, color:'#1a56db', bg:'#e8f0fe', textColor:'#1a56db',
+    features:['3 warehouses','Unlimited products','Up to 500 orders/month','7 user accounts','Full reports + analytics'],
+    missing:['Priority support']
+  },
+  {
+    key:'stellar', name:'Stellar', price:null, originalPrice:null, color:'#7c3aed', bg:'#f5f3ff', textColor:'#7c3aed',
+    features:['Unlimited warehouses','Unlimited products','Unlimited orders','Unlimited user accounts','Full reports + analytics','Priority support'],
+    missing:[]
+  },
+];
+const BILLING_PLANS_YEARLY = [
+  {
+    key:'basic', name:'Basic', price:20000, originalPrice:24000, color:'#16a34a', bg:'#e6f9ed', textColor:'#16a34a',
+    features:['1 warehouse','Up to 500 products','Up to 100 orders/month','3 user accounts','Basic reporting'],
+    missing:['Advanced reports','Multi-warehouse transfers']
+  },
+  {
+    key:'nova', name:'Nova', price:50000, originalPrice:60000, color:'#1a56db', bg:'#e8f0fe', textColor:'#1a56db',
+    features:['3 warehouses','Unlimited products','Up to 500 orders/month','7 user accounts','Full reports + analytics'],
+    missing:['Priority support']
+  },
+];
+let BILLING_PLANS = BILLING_PLANS_MONTHLY;
 
 let CLIENT_PLAN = ''; // overridden by galaxy-integration.js
 let BILLING_CYCLE = '';
+const PLAN_RENEWAL = '';
+const PLAN_RENEWAL_DAYS = null;
+const PLAN_START = '';
+const PLAN_MONTHS = null;
+
 const PAYMENT_HISTORY = [];
 
 function setBillingToggle(cycle) {
   if(cycle === BILLING_CYCLE) return;
   BILLING_CYCLE = cycle;
-  document.getElementById('billing-plans-monthly').style.display = cycle==='monthly'?'flex':'none';
-  document.getElementById('billing-plans-yearly').style.display = cycle==='yearly'?'flex':'none';
-  _applyActiveBadge();
-  ['monthly','yearly'].forEach(c=>{
-    const btn = document.getElementById('toggle-'+c);
-    if(btn){
-      btn.style.background = cycle===c?'#fff':'transparent';
-      btn.style.color = cycle===c?'#18182b':'#9090b8';
-      btn.style.boxShadow = cycle===c?'0 1px 4px rgba(0,0,0,.10)':'none';
-    }
-  });
+  BILLING_PLANS = cycle === 'yearly' ? BILLING_PLANS_YEARLY : BILLING_PLANS_MONTHLY;
+  _renderBillingPlansOnly();
 }
 
 function _renderBillingPlansOnly() {
