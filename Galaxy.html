@@ -5575,42 +5575,7 @@ total = outstanding + setupOutstanding;
     </div>
 
     <!-- ═══ SECTION 1: Plan comparison ═══ -->
-    <div id="billing-plans-container" style="display:flex;gap:14px;margin-bottom:20px;align-items:stretch">
-      ${BILLING_PLANS.map(plan=>{
-        const isCurrent = plan.key===CLIENT_PLAN && BILLING_CYCLE===window._clientBillingCycle;
-        const isLower = BILLING_PLANS.indexOf(plan) < BILLING_PLANS.indexOf(cp);
-        return `<div style="flex:1;border:1.5px solid #e4e4f0;border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column;${isLower?'opacity:.65':''}">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
-            <div style="font-size:16px;font-weight:900;color:${isCurrent?plan.color:'#18182b'}">${plan.name}</div>
-            ${isCurrent?`<span style="font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px;background:${plan.bg};color:${plan.textColor};letter-spacing:.05em;text-transform:uppercase">Active</span>`:''}
-          </div>
-            ${plan.originalPrice?`<div style="font-size:13px;color:#c0c0c0;text-decoration:line-through;margin-bottom:2px">LKR ${N(plan.originalPrice)}</div>`:''}
-            <div style="font-size:22px;font-weight:900;color:#18182b;margin-bottom:2px">${plan.price?'LKR '+N(plan.price):'Custom'}</div>
-            <div style="font-size:11px;color:#9090b8;font-weight:500;margin-bottom:14px">${plan.price?(BILLING_CYCLE==='yearly'?'/year':'/month'):'pricing'}</div>
-            <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;flex:1">
-            ${plan.features.map(f=>`<div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b">
-              <svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              ${f}
-            </div>`).join('')}
-            ${plan.missing.map(f=>`<div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#c0c0d8">
-              <svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M3 6h6" stroke="#c0c0d8" stroke-width="1.5" stroke-linecap="round"/></svg>
-              ${f}
-            </div>`).join('')}
-          </div>
-          ${isCurrent
-            ? `<button disabled style="width:100%;padding:9px 0;border-radius:10px;border:none;background:#f0f0f6;color:#9090b8;font-size:12px;font-weight:700;cursor:not-allowed;font-family:'Plus Jakarta Sans',sans-serif">Active plan</button>`
-            : isLower
-              ? `<button disabled style="width:100%;padding:9px 0;border-radius:10px;border:none;background:#f5f5fa;color:#c0c0d8;font-size:12px;font-weight:700;cursor:not-allowed;font-family:'Plus Jakarta Sans',sans-serif">Current plan is higher</button>`
-              : plan.key==='stellar'
-                ? `<button onclick="alert('Contact KNOX: knoxwex@gmail.com')" style="width:100%;padding:9px 0;border-radius:10px;border:none;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:6px">
-                  <svg viewBox="0 0 14 14" fill="none" style="width:12px;height:12px"><path d="M7 1l1.5 3 3.5.5-2.5 2.4.6 3.5L7 9l-3.1 1.4.6-3.5L2 4.5l3.5-.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
-                  Contact KNOX
-                </button>`
-                : `<button style="width:100%;padding:9px 0;border-radius:10px;border:none;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Upgrade to ${plan.name}</button>`
-          }
-        </div>`;
-      }).join('')}
-    </div>
+    <div id="billing-plans-container" style="display:flex;gap:14px;margin-bottom:20px;align-items:stretch"></div>
 
     <!-- ═══ SECTION 2: 4 metric cards ═══ -->
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
@@ -5714,6 +5679,7 @@ total = outstanding + setupOutstanding;
   </div>
 </div>
 `;
+    _renderBillingPlansOnly();
     window._knoxOutstandingItems = items;
   } catch(e){}
   setTimeout(function(){
