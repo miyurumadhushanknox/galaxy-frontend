@@ -782,8 +782,9 @@ function nextDueText(c) {
   const status = getStatus(c);
   if(status==='blocked') return '<span style="color:#e8220e;font-weight:700">Overdue</span>';
   if(status==='trial') return `<span style="color:#d97706;font-weight:700">${trialDaysLeft(c)}d left</span>`;
-  if(!c.nextDue) return '—';
+  if(!c.nextDue) return '-';
   const d = new Date(c.nextDue);
+  if(new Date() > d) return '<span style="color:#dc2626;font-weight:700">Overdue</span>';
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth()+1).padStart(2,'0');
   const dd = String(d.getDate()).padStart(2,'0');
