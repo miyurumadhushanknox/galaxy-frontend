@@ -2305,6 +2305,7 @@ function navigate(page){
   // Hide announcement banner on all pages except dashboard
   const annB=document.getElementById("ann-banner");
   if(annB&&page!=="dashboard") annB.style.display="none";
+  if(page!=="dashboard"){const ob=document.getElementById('overdue-banner');if(ob)ob.style.display='none';}
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById("page-"+page).classList.add("active");
   document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
@@ -9020,7 +9021,6 @@ function annShowBanner(){
 }
 
 async function overduePaymentBanner(){
-      if(!document.getElementById('dashboard-root')){ const b=document.getElementById('overdue-banner'); if(b) b.style.display='none'; return; }
     try {
       const token = localStorage.getItem('galaxy_token');
       if(!token) return;
