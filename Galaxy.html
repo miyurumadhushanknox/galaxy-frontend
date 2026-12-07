@@ -5417,8 +5417,8 @@ const BILLING_PLANS_YEARLY = [
 ];
 let BILLING_PLANS = BILLING_PLANS_MONTHLY;
 
-let CLIENT_PLAN = 'nova'; // overridden by galaxy-integration.js
-let BILLING_CYCLE = 'monthly';
+let CLIENT_PLAN = ''; // overridden by galaxy-integration.js
+let BILLING_CYCLE = '';
 const PLAN_RENEWAL = '';
 const PLAN_RENEWAL_DAYS = null;
 const PLAN_START = '';
@@ -5503,6 +5503,7 @@ function renderBillingPage(){
     const r = await fetch('https://api.galaxylive.lk/api/auth/me',{headers:{'Authorization':'Bearer '+token}});
     const d = await r.json();
     const biz = d.business || d;
+    if(d.plan) CLIENT_PLAN = d.plan;
     if(biz.billing_cycle === 'yearly') {
     BILLING_CYCLE = 'yearly';
     BILLING_PLANS = BILLING_PLANS_YEARLY;
