@@ -9045,7 +9045,7 @@ async function overduePaymentBanner(){
       text.textContent = daysLeft > 0
         ? `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Please pay within ${daysLeft} day${daysLeft>1?'s':''} to avoid suspension.`
         : `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Your account may be suspended. Please pay immediately.`;
-      banner.style.display = 'flex';
+      banner.setAttribute('style', banner.getAttribute('style').replace('display: none','') + ';display:flex!important');
       const modal = document.getElementById('overdue-modal');
       const modalText = document.getElementById('overdue-modal-text');
       if(modal && modalText){
