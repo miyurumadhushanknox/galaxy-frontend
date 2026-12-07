@@ -26,6 +26,19 @@ function showBlockedPage(bizName) {
       </div>
     </div>`;
 }
+const _originalFetch = window.fetch;
+window.fetch = async function(...args) {
+  const response = await _originalFetch(...args);
+  if (response.status === 403) {
+    const clone = response.clone();
+    const data = await clone.json().catch(() => ({}));
+    if (data.error === 'Account is inactive.') {
+      showBlockedPage(data.name || '');
+    }
+  }
+  return response;
+};
+
 (function () {
   'use strict';
   // Immediate block check on page load
