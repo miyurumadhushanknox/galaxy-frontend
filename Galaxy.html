@@ -5416,7 +5416,7 @@ setTimeout(()=>{
 
 function renderBillingPage(){
   const root = document.getElementById('billing-root'); if(!root) return;
-  const cp = {key: CLIENT_PLAN};
+  const cp = BILLING_PLANS.find(p=>p.key===CLIENT_PLAN)||BILLING_PLANS[1];
   const totalPaid = PAYMENT_HISTORY.reduce((a,p)=>a+p.amount,0);
   const totalOrders = orders.length;
   const monthOrders = orders.filter(o=>{
@@ -5440,7 +5440,7 @@ function renderBillingPage(){
     if(d.plan) CLIENT_PLAN = d.plan;
     window._clientBillingCycle = d.billing_cycle || 'monthly';
     setBillingToggle(biz.billing_cycle === 'yearly' ? 'yearly' : 'monthly');
-
+    
       // Fetch paid invoices from client_invoices table
       const invRes = await fetch('https://api.galaxylive.lk/api/auth/invoices', {headers:{'Authorization':'Bearer '+token}});
       const invoices = await invRes.json();
