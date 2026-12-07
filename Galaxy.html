@@ -9020,7 +9020,7 @@ function annShowBanner(){
 }
 
 async function overduePaymentBanner(){
-    if(currentPage !== 'dashboard'){ const b=document.getElementById('overdue-banner'); if(b) b.style.display='none'; return; }
+      if(!document.getElementById('dashboard-root')){ const b=document.getElementById('overdue-banner'); if(b) b.style.display='none'; return; }
     try {
       const token = localStorage.getItem('galaxy_token');
       if(!token) return;
