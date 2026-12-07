@@ -5745,7 +5745,7 @@ function openOutstandingModal() {
                 const invTitle = (inv.package_name || inv.notes || 'Subscription') + (monthLabel ? ' - ' + monthLabel : '');
                 const fmtDate = d => d ? new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}) : '';
                 const rangeStr = inv.period_start && inv.period_end ? fmtDate(inv.period_start) + ' to ' + fmtDate(inv.period_end) : '';
-                const invSubtitle = (inv.invoice_number || '') + (rangeStr ? '<br>' + rangeStr : '') + (dueStr ? '<br>Due: ' + dueStr : '');
+                const invSubtitle = (inv.invoice_number || '') + (rangeStr ? '<br>' + rangeStr : '') + (dueStr ? '<br>' + (isOverdue ? '<span style="color:#e8220e;font-weight:700">Overdue — due ' + dueStr + '</span>' : 'Due: ' + dueStr) : '');
                 html += row(dot(paid), invTitle, invSubtitle, paid ? `<div style="display:flex;align-items:center;gap:8px"><span style="color:#16a34a">Paid</span>${dlBtn}</div>` : `LKR ${(inv.amount||0).toLocaleString()}`);
               });
             }
