@@ -1148,6 +1148,14 @@ tbody tr:hover .row-actions{display:flex}
         </div>
         <button onclick="annDismiss()" style="background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.5);width:20px;height:20px;border-radius:5px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:12px">✕</button>
       </div>
+      <!-- Overdue payment banner -->
+      <div id="overdue-banner" style="display:none;align-items:center;justify-content:space-between;padding:8px 20px;background:#7f1d1d;border-bottom:1px solid rgba(255,100,100,.2);margin:-12px -20px 12px -20px">
+        <div style="display:flex;align-items:center;gap:10px;overflow:hidden">
+          <span style="padding:2px 8px;background:#e8220e;font-size:9px;font-weight:800;flex-shrink:0;border-radius:4px;color:#fff">OVERDUE</span>
+          <span id="overdue-banner-text" style="font-size:12px;font-weight:500;color:rgba(255,255,255,.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+        </div>
+        <button onclick="navigate('billing')" style="background:rgba(255,255,255,.15);border:none;color:#fff;padding:4px 12px;border-radius:5px;cursor:pointer;font-size:12px;flex-shrink:0;margin-left:10px">Pay Now</button>
+      </div>
       <!-- DASHBOARD PAGE -->
       <div class="page" id="page-dashboard">
         <div id="dashboard-root"></div>
@@ -9001,6 +9009,34 @@ function annShowBanner(){
   banner.style.background = '#18182b';
 }
 
+async function overduePaymentBanner(){
+    try {
+      const token = localStorage.getItem('galaxy_token');
+      if(!token) return;
+      const r = await fetch('https://api.galaxylive.lk/api/auth/invoices',{headers:{'Authorization':'Bearer '+token}});
+      const invoices = await r.json();
+      if(!Array.isArray(invoices)) return;
+      const now = new Date();
+      const unpaidOverdue = invoices.filter(inv => {
+        if(inv.status === 'paid') return false;
+        const created = new Date(inv.created_at);
+        const diffDays = Math.floor((now - created) / (1000*60*60*24));
+        return diffDays >= 1;
+      });
+      if(!unpaidOverdue.length) return;
+      const oldest = unpaidOverdue.reduce((a,b) => new Date(a.created_at) < new Date(b.created_at) ? a : b);
+      const daysOverdue = Math.floor((now - new Date(oldest.created_at)) / (1000*60*60*24));
+      const daysLeft = Math.max(0, 7 - daysOverdue);
+      const banner = document.getElementById('overdue-banner');
+      const text = document.getElementById('overdue-banner-text');
+      if(!banner || !text) return;
+      text.textContent = daysLeft > 0
+        ? `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Please pay within ${daysLeft} day${daysLeft>1?'s':''} to avoid suspension.`
+        : `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Your account may be suspended. Please pay immediately.`;
+      banner.style.display = 'flex';
+    } catch(e){ console.error('overduePaymentBanner',e); }
+}
+
 function annDismiss(){
   annDismissed = true;
   const banner = document.getElementById('ann-banner');
@@ -9045,6 +9081,7 @@ function renderDashboardPage(){
   const root = document.getElementById('dashboard-root');
   if(!root) return;
   annShowBanner();
+  overduePaymentBanner();
 
   // ── Role-based dashboard ──
   const _cu = currentUser || JSON.parse(sessionStorage.getItem('galaxy_user')||'{}');
