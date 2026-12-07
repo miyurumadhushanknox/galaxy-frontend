@@ -5689,7 +5689,7 @@ function openOutstandingModal() {
           const amt = setupFee[priceCols[i]] || 5000;
           const logEntry = payments[i];
           const paidAt = logEntry && logEntry.at ? new Date(logEntry.at).toLocaleString() : null;
-          const dueDate = logEntry && logEntry.at ? new Date(logEntry.at) : (setupFee.created_at ? new Date(new Date(setupFee.created_at).setMonth(new Date(setupFee.created_at).getMonth() + i + 1)) : null);
+          const dueDate = logEntry && logEntry.at ? new Date(logEntry.at) : (biz.created_at ? new Date(new Date(biz.created_at).setMonth(new Date(biz.created_at).getMonth() + i)) : null);
           const isOverdue = !paid && dueDate && new Date() > dueDate;
           const dueDateStr = dueDate ? dueDate.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : null;
           const subtitle = paid && paidAt
