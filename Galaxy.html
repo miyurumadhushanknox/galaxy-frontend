@@ -5427,10 +5427,18 @@ const PLAN_MONTHS = null;
 const PAYMENT_HISTORY = [];
 
 function setBillingToggle(cycle) {
-  if(cycle === BILLING_CYCLE) return;
   BILLING_CYCLE = cycle;
   BILLING_PLANS = cycle === 'yearly' ? BILLING_PLANS_YEARLY : BILLING_PLANS_MONTHLY;
-  _renderBillingPlansOnly();
+  document.getElementById('billing-plans-monthly').style.display = cycle==='monthly'?'flex':'none';
+  document.getElementById('billing-plans-yearly').style.display = cycle==='yearly'?'flex':'none';
+  ['monthly','yearly'].forEach(c=>{
+    const btn = document.getElementById('toggle-'+c);
+    if(btn){
+      btn.style.background = cycle===c?'#fff':'transparent';
+      btn.style.color = cycle===c?'#18182b':'#9090b8';
+      btn.style.boxShadow = cycle===c?'0 1px 4px rgba(0,0,0,.10)':'none';
+    }
+  });
 }
 
 function _renderBillingPlansOnly() {
