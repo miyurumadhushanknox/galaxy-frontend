@@ -9050,7 +9050,7 @@ async function overduePaymentBanner(){
         modalText.textContent = daysLeft > 0
           ? `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Please pay within ${daysLeft} day${daysLeft>1?'s':''} to avoid service suspension.`
           : `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Your account is at risk of suspension. Please pay immediately.`;
-        modal.style.display = 'flex';
+        if(daysOverdue >= 3) modal.style.display = 'flex';
         modal.addEventListener('click', function(e){ if(e.target===this) this.style.display='none'; }, {once:false});
       }
     } catch(e){ console.error('overduePaymentBanner',e); }
