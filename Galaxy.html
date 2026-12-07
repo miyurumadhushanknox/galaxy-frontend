@@ -5438,7 +5438,7 @@ function _renderBillingPlansOnly() {
   if(!container) return;
   const cp = BILLING_PLANS.find(p=>p.key===CLIENT_PLAN)||BILLING_PLANS[1];
   container.innerHTML = BILLING_PLANS.map(plan=>{
-    const isCurrent = plan.key===CLIENT_PLAN && BILLING_CYCLE===window._clientBillingCycle;
+    const isCurrent = plan.key===CLIENT_PLAN && BILLING_CYCLE===(window._clientBillingCycle||BILLING_CYCLE);
     const isLower = BILLING_PLANS.indexOf(plan) < BILLING_PLANS.indexOf(cp);
     return `<div style="flex:1;border:1.5px solid ${isCurrent?plan.color:'#e4e4f0'};border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
