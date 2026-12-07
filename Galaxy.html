@@ -5444,7 +5444,7 @@ function setBillingToggle(cycle) {
 function _renderBillingPlansOnly() {
   const container = document.getElementById('billing-plans-container');
   if(!container) return;
-  const cp = BILLING_PLANS.find(p=>p.key===CLIENT_PLAN)||BILLING_PLANS[1];
+  const cp = {key: CLIENT_PLAN};
   container.innerHTML = BILLING_PLANS.map(plan=>{
     const isCurrent = plan.key===CLIENT_PLAN && (plan.key==='stellar' || BILLING_CYCLE===window._clientBillingCycle);
     const isLower = !isCurrent && BILLING_PLANS.indexOf(plan) < BILLING_PLANS.indexOf(cp);
@@ -5490,7 +5490,7 @@ setTimeout(()=>{
 
 function renderBillingPage(){
   const root = document.getElementById('billing-root'); if(!root) return;
-  const cp = BILLING_PLANS.find(p=>p.key===CLIENT_PLAN)||BILLING_PLANS[1];
+  const cp = {key: CLIENT_PLAN};
   const totalPaid = PAYMENT_HISTORY.reduce((a,p)=>a+p.amount,0);
   const totalOrders = orders.length;
   const monthOrders = orders.filter(o=>{
@@ -5498,7 +5498,7 @@ function renderBillingPage(){
     const now=new Date();
     return parseInt(parts[1])===now.getMonth()+1 && parseInt(parts[2])===now.getFullYear();
   }).length;
-  const monthLimit = cp.key==='basic'?100:cp.key==='nova'?500:999999;
+  const monthLimit = CLIENT_PLAN==='basic'?100:CLIENT_PLAN==='nova'?500:999999;
   const monthPct = Math.min(100, Math.round(monthOrders/monthLimit*100));
 
 (async function(){
