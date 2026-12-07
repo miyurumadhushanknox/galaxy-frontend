@@ -34,7 +34,7 @@ function showBlockedPage(bizName) {
     const meRes = await fetch('https://api.galaxylive.lk/api/auth/me', {
       headers: { 'Authorization': 'Bearer ' + token }
     });
-    if (meRes.status === 403) { const d=await meRes.json(); showBlockedPage(d.name||''); }
+    if (meRes.status === 403) { const d=await meRes.json(); showBlockedPage(d.business?.name||d.name||''); }
   } catch(e) {}
 })();
 
