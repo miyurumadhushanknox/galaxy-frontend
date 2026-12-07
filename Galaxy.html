@@ -9022,6 +9022,7 @@ function annShowBanner(){
 }
 
 async function overduePaymentBanner(){
+    if(!document.getElementById('page-dashboard')?.classList.contains('active')) return;
     try {
       const token = localStorage.getItem('galaxy_token');
       if(!token) return;
