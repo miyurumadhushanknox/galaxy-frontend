@@ -658,6 +658,7 @@ function mapClient(b) {
     address: b.address || '',
     username: b.owner_username || '',
     nextDue: b.client_packages?.[0]?.next_due_date || null,
+    unpaidSubStart: b.unpaidSubStart || null,
     client_setup_fees: b.client_setup_fees || [],
     setupPaid: b.client_setup_fees?.[0] ? [b.client_setup_fees[0].first_payment, b.client_setup_fees[0].second_payment, b.client_setup_fees[0].third_payment, b.client_setup_fees[0].fourth_payment] : [],
   };
@@ -784,7 +785,7 @@ function nextDueText(c) {
   if(status==='trial') return `<span style="color:#d97706;font-weight:700">${trialDaysLeft(c)}d left</span>`;
   if(!c.nextDue) return '-';
   const d = new Date(c.nextDue);
-  if(new Date() > d) return '<span style="color:#dc2626;font-weight:700">Overdue</span>';
+  if(c.unpaidSubStart && new Date() > new Date(c.unpaidSubStart)) return '<span style="color:#dc2626;font-weight:700">Overdue</span>';
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth()+1).padStart(2,'0');
   const dd = String(d.getDate()).padStart(2,'0');
