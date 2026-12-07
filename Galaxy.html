@@ -9007,6 +9007,7 @@ let annDismissed = false;
 
 function annShowBanner(){
   if(annDismissed) return;
+  if(!document.getElementById('page-dashboard')?.classList.contains('active')) return;
   const banner = document.getElementById('ann-banner');
   const tag    = document.getElementById('ann-banner-tag');
   const text   = document.getElementById('ann-banner-text');
@@ -9021,6 +9022,7 @@ function annShowBanner(){
 }
 
 async function overduePaymentBanner(){
+    if(!document.getElementById('page-dashboard')?.classList.contains('active')) return;
     try {
       const token = localStorage.getItem('galaxy_token');
       if(!token) return;
