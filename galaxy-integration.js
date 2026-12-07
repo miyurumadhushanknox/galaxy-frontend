@@ -9,13 +9,14 @@
  *
  * That's the ONLY change needed in Galaxy.html.
  */
-function showBlockedPage() {
+function showBlockedPage(bizName) {
   document.getElementById('app-shell').innerHTML = '';
   document.getElementById('login-screen').style.display = '';
   document.querySelector('.login-box').innerHTML = `
     <div style="text-align:center">
       <div style="font-size:48px;margin-bottom:16px">🔒</div>
       <div style="font-size:22px;font-weight:700;color:#fff;letter-spacing:-0.5px;margin-bottom:8px">Account Blocked</div>
+      <div style="font-size:13px;color:rgba(255,255,255,0.5);margin-bottom:4px;margin-top:-4px">${bizName||''}</div>
       <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:8px">Your account has been temporarily suspended.</p>
       <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:24px">Please clear any outstanding payments or renew your subscription to regain access.</p>
       <div style="background:rgba(224,90,43,0.15);border:1px solid rgba(224,90,43,0.4);border-radius:12px;padding:16px;color:#ff7a4d;font-weight:600;font-size:15px">
@@ -33,7 +34,7 @@ function showBlockedPage() {
     const meRes = await fetch('https://api.galaxylive.lk/api/auth/me', {
       headers: { 'Authorization': 'Bearer ' + token }
     });
-    if (meRes.status === 403) { showBlockedPage(); }
+    if (meRes.status === 403) { const d=await meRes.json(); showBlockedPage(d.name||''); }
   } catch(e) {}
 })();
 
