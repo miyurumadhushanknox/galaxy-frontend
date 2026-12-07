@@ -5386,89 +5386,23 @@ setTimeout(()=>{
 
 
 // ══════════════ BILLING PAGE ══════════════
-const BILLING_PLANS_MONTHLY = [
-  {
-    key:'basic', name:'Basic', price:2000, originalPrice:null, color:'#16a34a', bg:'#e6f9ed', textColor:'#16a34a',
-    features:['1 warehouse','Up to 500 products','Up to 100 orders/month','3 user accounts','Basic reporting'],
-    missing:['Advanced reports','Multi-warehouse transfers']
-  },
-  {
-    key:'nova', name:'Nova', price:5000, originalPrice:null, color:'#1a56db', bg:'#e8f0fe', textColor:'#1a56db',
-    features:['3 warehouses','Unlimited products','Up to 500 orders/month','7 user accounts','Full reports + analytics'],
-    missing:['Priority support']
-  },
-  {
-    key:'stellar', name:'Stellar', price:null, originalPrice:null, color:'#7c3aed', bg:'#f5f3ff', textColor:'#7c3aed',
-    features:['Unlimited warehouses','Unlimited products','Unlimited orders','Unlimited user accounts','Full reports + analytics','Priority support'],
-    missing:[]
-  },
-];
-const BILLING_PLANS_YEARLY = [
-  {
-    key:'basic', name:'Basic', price:20000, originalPrice:24000, color:'#16a34a', bg:'#e6f9ed', textColor:'#16a34a',
-    features:['1 warehouse','Up to 500 products','Up to 100 orders/month','3 user accounts','Basic reporting'],
-    missing:['Advanced reports','Multi-warehouse transfers']
-  },
-  {
-    key:'nova', name:'Nova', price:50000, originalPrice:60000, color:'#1a56db', bg:'#e8f0fe', textColor:'#1a56db',
-    features:['3 warehouses','Unlimited products','Up to 500 orders/month','7 user accounts','Full reports + analytics'],
-    missing:['Priority support']
-  },
-];
-let BILLING_PLANS = BILLING_PLANS_MONTHLY;
 
 let CLIENT_PLAN = ''; // overridden by galaxy-integration.js
 let BILLING_CYCLE = '';
-const PLAN_RENEWAL = '';
-const PLAN_RENEWAL_DAYS = null;
-const PLAN_START = '';
-const PLAN_MONTHS = null;
-
 const PAYMENT_HISTORY = [];
 
 function setBillingToggle(cycle) {
   if(cycle === BILLING_CYCLE) return;
   BILLING_CYCLE = cycle;
-  BILLING_PLANS = cycle === 'yearly' ? BILLING_PLANS_YEARLY : BILLING_PLANS_MONTHLY;
-  _renderBillingPlansOnly();
-}
-
-function _renderBillingPlansOnly() {
-  const container = document.getElementById('billing-plans-container');
-  if(!container) return;
-  const cp = BILLING_PLANS.find(p=>p.key===CLIENT_PLAN)||BILLING_PLANS[1];
-  container.innerHTML = BILLING_PLANS.map(plan=>{
-    const isCurrent = plan.key===CLIENT_PLAN && (plan.key==='stellar' || BILLING_CYCLE===window._clientBillingCycle);
-    const isLower = !isCurrent && BILLING_PLANS.indexOf(plan) < BILLING_PLANS.indexOf(cp);
-    return `<div style="flex:1;border:1.5px solid ${isCurrent?plan.color:'#e4e4f0'};border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
-        <div style="font-size:16px;font-weight:900;color:${isCurrent?plan.color:'#18182b'}">${plan.name}</div>
-        ${isCurrent?`<span style="font-size:9px;font-weight:800;padding:2px 8px;border-radius:20px;background:${plan.bg};color:${plan.textColor};letter-spacing:.05em;text-transform:uppercase">ACTIVE</span>`:''}
-      </div>
-      ${plan.originalPrice?`<div style="font-size:13px;color:#c0c0c0;text-decoration:line-through;margin-bottom:2px">LKR ${N(plan.originalPrice)}</div>`:''}
-      <div style="font-size:22px;font-weight:900;color:#18182b;margin-bottom:2px">${plan.price?'LKR '+N(plan.price):'Custom'}</div>
-      <div style="font-size:11px;color:#9090b8;font-weight:500;margin-bottom:14px">${plan.price?(BILLING_CYCLE==='yearly'?'/year':'/month'):'pricing'}</div>
-      <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;flex:1">
-        ${plan.features.map(f=>`<div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${f}</div>`).join('')}
-        ${plan.missing.map(f=>`<div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#c0c0d8"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M3 6h6" stroke="#c0c0d8" stroke-width="1.5" stroke-linecap="round"/></svg>${f}</div>`).join('')}
-      </div>
-      ${isCurrent
-  ? `<button style="width:100%;padding:10px;border-radius:8px;border:1.5px solid #e4e4f0;background:#f4f4f8;color:#9090b8;font-size:13px;font-weight:700;cursor:default">Active plan</button>`
-  : isLower
-  ? `<button style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:700;cursor:pointer">Your current plan is better</button>`
-  : plan.key==='stellar'
-  ? `<button onclick="document.getElementById('contact-knox-btn')?.click()" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:700;cursor:pointer">✦ Contact KNOX</button>`
-  : `<button style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:700;cursor:pointer">Upgrade to ${plan.name}</button>`
-}
-    </div>`;
-  }).join('');
-  // update toggle button styles
+  document.getElementById('billing-plans-monthly').style.display = cycle==='monthly'?'flex':'none';
+  document.getElementById('billing-plans-yearly').style.display = cycle==='yearly'?'flex':'none';
+  _applyActiveBadge();
   ['monthly','yearly'].forEach(c=>{
     const btn = document.getElementById('toggle-'+c);
-    if(btn) {
-      btn.style.background = BILLING_CYCLE===c ? '#fff' : 'transparent';
-      btn.style.color = BILLING_CYCLE===c ? '#18182b' : '#9090b8';
-      btn.style.boxShadow = BILLING_CYCLE===c ? '0 1px 4px rgba(0,0,0,.10)' : 'none';
+    if(btn){
+      btn.style.background = cycle===c?'#fff':'transparent';
+      btn.style.color = cycle===c?'#18182b':'#9090b8';
+      btn.style.boxShadow = cycle===c?'0 1px 4px rgba(0,0,0,.10)':'none';
     }
   });
 }
@@ -5505,14 +5439,9 @@ function renderBillingPage(){
     const biz = d.business || d;
     if(d.plan) CLIENT_PLAN = d.plan;
     window._clientBillingCycle = d.billing_cycle || 'monthly';
-    if(biz.billing_cycle === 'yearly') {
-    BILLING_CYCLE = 'yearly';
-    BILLING_PLANS = BILLING_PLANS_YEARLY;
-    } else {
-    BILLING_CYCLE = 'monthly';
-    BILLING_PLANS = BILLING_PLANS_MONTHLY;
-    }
-          // Fetch paid invoices from client_invoices table
+    setBillingToggle(biz.billing_cycle === 'yearly' ? 'yearly' : 'monthly');
+
+      // Fetch paid invoices from client_invoices table
       const invRes = await fetch('https://api.galaxylive.lk/api/auth/invoices', {headers:{'Authorization':'Bearer '+token}});
       const invoices = await invRes.json();
       if(Array.isArray(invoices)) {
@@ -5575,7 +5504,100 @@ total = outstanding + setupOutstanding;
     </div>
 
     <!-- ═══ SECTION 1: Plan comparison ═══ -->
-    <div id="billing-plans-container" style="display:flex;gap:14px;margin-bottom:20px;align-items:stretch"></div>
+<div id="billing-plans-monthly" style="display:flex;gap:14px;margin-bottom:20px;align-items:stretch">
+  <!-- BASIC MONTHLY -->
+  <div id="card-monthly-basic" style="flex:1;border:1.5px solid #e4e4f0;border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="font-size:16px;font-weight:900;color:#18182b">Basic</div>
+    </div>
+    <div style="font-size:22px;font-weight:900;color:#18182b;margin-bottom:2px">LKR 2,000</div>
+    <div style="font-size:11px;color:#9090b8;font-weight:500;margin-bottom:14px">/month</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;flex:1">
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>1 warehouse</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 500 products</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 100 orders/month</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>3 user accounts</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Basic reporting</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#c0c0d8"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M3 6h6" stroke="#c0c0d8" stroke-width="1.5" stroke-linecap="round"/></svg>Advanced reports</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#c0c0d8"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M3 6h6" stroke="#c0c0d8" stroke-width="1.5" stroke-linecap="round"/></svg>Multi-warehouse transfers</div>
+    </div>
+    <button id="btn-monthly-basic" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:700;cursor:pointer">Upgrade to Basic</button>
+  </div>
+  <!-- NOVA MONTHLY -->
+  <div id="card-monthly-nova" style="flex:1;border:1.5px solid #e4e4f0;border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="font-size:16px;font-weight:900;color:#18182b">Nova</div>
+    </div>
+    <div style="font-size:22px;font-weight:900;color:#18182b;margin-bottom:2px">LKR 5,000</div>
+    <div style="font-size:11px;color:#9090b8;font-weight:500;margin-bottom:14px">/month</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;flex:1">
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>3 warehouses</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited products</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 500 orders/month</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>7 user accounts</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Full reports + analytics</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#c0c0d8"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M3 6h6" stroke="#c0c0d8" stroke-width="1.5" stroke-linecap="round"/></svg>Priority support</div>
+    </div>
+    <button id="btn-monthly-nova" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:700;cursor:pointer">Upgrade to Nova</button>
+  </div>
+  <!-- STELLAR -->
+  <div id="card-monthly-stellar" style="flex:1;border:1.5px solid #e4e4f0;border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="font-size:16px;font-weight:900;color:#18182b">Stellar</div>
+    </div>
+    <div style="font-size:22px;font-weight:900;color:#18182b;margin-bottom:2px">Custom</div>
+    <div style="font-size:11px;color:#9090b8;font-weight:500;margin-bottom:14px">pricing</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;flex:1">
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited warehouses</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited products</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited orders</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited user accounts</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Full reports + analytics</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority support</div>
+    </div>
+    <button id="btn-monthly-stellar" onclick="document.getElementById('contact-knox-btn')?.click()" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:700;cursor:pointer">✦ Contact KNOX</button>
+  </div>
+</div>
+
+<div id="billing-plans-yearly" style="display:none;gap:14px;margin-bottom:20px;align-items:stretch">
+  <!-- BASIC YEARLY -->
+  <div id="card-yearly-basic" style="flex:1;border:1.5px solid #e4e4f0;border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="font-size:16px;font-weight:900;color:#18182b">Basic</div>
+    </div>
+    <div style="font-size:13px;color:#c0c0c0;text-decoration:line-through;margin-bottom:2px">LKR 24,000</div>
+    <div style="font-size:22px;font-weight:900;color:#18182b;margin-bottom:2px">LKR 20,000</div>
+    <div style="font-size:11px;color:#9090b8;font-weight:500;margin-bottom:14px">/year</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;flex:1">
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>1 warehouse</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 500 products</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 100 orders/month</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>3 user accounts</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Basic reporting</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#c0c0d8"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M3 6h6" stroke="#c0c0d8" stroke-width="1.5" stroke-linecap="round"/></svg>Advanced reports</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#c0c0d8"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M3 6h6" stroke="#c0c0d8" stroke-width="1.5" stroke-linecap="round"/></svg>Multi-warehouse transfers</div>
+    </div>
+    <button id="btn-yearly-basic" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:700;cursor:pointer">Upgrade to Basic</button>
+  </div>
+  <!-- NOVA YEARLY -->
+  <div id="card-yearly-nova" style="flex:1;border:1.5px solid #e4e4f0;border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <div style="font-size:16px;font-weight:900;color:#18182b">Nova</div>
+    </div>
+    <div style="font-size:13px;color:#c0c0c0;text-decoration:line-through;margin-bottom:2px">LKR 60,000</div>
+    <div style="font-size:22px;font-weight:900;color:#18182b;margin-bottom:2px">LKR 50,000</div>
+    <div style="font-size:11px;color:#9090b8;font-weight:500;margin-bottom:14px">/year</div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;flex:1">
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>3 warehouses</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited products</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 500 orders/month</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>7 user accounts</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#18182b"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M2 6l3 3 5-5" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Full reports + analytics</div>
+      <div style="display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#c0c0d8"><svg viewBox="0 0 12 12" fill="none" style="width:13px;height:13px;flex-shrink:0;margin-top:1px"><path d="M3 6h6" stroke="#c0c0d8" stroke-width="1.5" stroke-linecap="round"/></svg>Priority support</div>
+    </div>
+    <button id="btn-yearly-nova" style="width:100%;padding:10px;border-radius:8px;border:none;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:700;cursor:pointer">Upgrade to Nova</button>
+  </div>
+</div>
 
     <!-- ═══ SECTION 2: 4 metric cards ═══ -->
     <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
