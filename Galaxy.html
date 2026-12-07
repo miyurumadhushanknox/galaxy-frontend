@@ -5438,7 +5438,7 @@ function _renderBillingPlansOnly() {
   if(!container) return;
   const cp = BILLING_PLANS.find(p=>p.key===CLIENT_PLAN)||BILLING_PLANS[1];
   container.innerHTML = BILLING_PLANS.map(plan=>{
-    const isCurrent = plan.key===CLIENT_PLAN;
+    const isCurrent = plan.key===CLIENT_PLAN && BILLING_CYCLE===window._clientBillingCycle;
     const isLower = BILLING_PLANS.indexOf(plan) < BILLING_PLANS.indexOf(cp);
     return `<div style="flex:1;border:1.5px solid ${isCurrent?plan.color:'#e4e4f0'};border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column">
       <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
@@ -5455,7 +5455,7 @@ function _renderBillingPlansOnly() {
       ${isCurrent
         ? `<button style="width:100%;padding:10px;border-radius:8px;border:1.5px solid #e4e4f0;background:#f4f4f8;color:#9090b8;font-size:13px;font-weight:700;cursor:default">Active plan</button>`
         : isLower
-          ? `<button style="width:100%;padding:10px;border-radius:8px;border:1.5px solid #e4e4f0;background:#f4f4f8;color:#9090b8;font-size:13px;font-weight:700;cursor:default">Your current plan is better</button>`
+          ? `<button style="width:100%;padding:10px;border-radius:8px;border:none;background:#ff6b35;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Your current plan is better</button>`
           : plan.key==='stellar'
             ? `<button onclick="document.getElementById('contact-knox-btn')?.click()" style="width:100%;padding:10px;border-radius:8px;border:none;background:#e05a2b;color:#fff;font-size:13px;font-weight:700;cursor:pointer">✦ Contact KNOX</button>`
             : `<button style="width:100%;padding:10px;border-radius:8px;border:none;background:#e05a2b;color:#fff;font-size:13px;font-weight:700;cursor:pointer">Upgrade to ${plan.name}</button>`
@@ -5504,6 +5504,7 @@ function renderBillingPage(){
     const d = await r.json();
     const biz = d.business || d;
     if(d.plan) CLIENT_PLAN = d.plan;
+    window._clientBillingCycle = d.billing_cycle || 'monthly';
     if(biz.billing_cycle === 'yearly') {
     BILLING_CYCLE = 'yearly';
     BILLING_PLANS = BILLING_PLANS_YEARLY;
@@ -5568,15 +5569,15 @@ total = outstanding + setupOutstanding;
         <div style="font-size:12px;color:#9090b8;font-weight:500;margin-top:2px">Galaxy Stock Management System</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;background:#f4f4f8;border-radius:20px;padding:4px">
-        <button id="toggle-monthly" onclick="setBillingToggle('monthly')" style="padding:6px 18px;border-radius:16px;border:none;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;${BILLING_CYCLE==='monthly'?'background:#fff;color:#18182b;box-shadow:0 1px 4px rgba(0,0,0,.10);':'background:transparent;color:#9090b8;'}">Monthly</button>
-        <button id="toggle-yearly" onclick="setBillingToggle('yearly')" style="padding:6px 18px;border-radius:16px;border:none;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;${BILLING_CYCLE==='yearly'?'background:#fff;color:#18182b;box-shadow:0 1px 4px rgba(0,0,0,.10);':'background:transparent;color:#9090b8;'}">Yearly</button>
+        <button id="toggle-monthly" onclick="setBillingToggle('monthly')" style="padding:6px 18px;border-radius:16px;border:none;font-size:12px;font-weight:700;cursor:pointer;">Monthly</button>
+        <button id="toggle-yearly" onclick="setBillingToggle('yearly')" style="padding:6px 18px;border-radius:16px;border:none;font-size:12px;font-weight:700;cursor:pointer;">Yearly</button>
       </div>
     </div>
 
     <!-- ═══ SECTION 1: Plan comparison ═══ -->
     <div id="billing-plans-container" style="display:flex;gap:14px;margin-bottom:20px;align-items:stretch">
       ${BILLING_PLANS.map(plan=>{
-        const isCurrent = plan.key===CLIENT_PLAN;
+        const isCurrent = plan.key===CLIENT_PLAN && BILLING_CYCLE===window._clientBillingCycle;
         const isLower = BILLING_PLANS.indexOf(plan) < BILLING_PLANS.indexOf(cp);
         return `<div style="flex:1;border:1.5px solid #e4e4f0;border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column;${isLower?'opacity:.65':''}">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
