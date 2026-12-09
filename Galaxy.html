@@ -9529,7 +9529,7 @@ function renderDashboardPage(){
   </div>
 
   <!-- Main 2-col grid: left content + right announcement -->
-  <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start">
+  <div style="display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:stretch">
 
     <!-- ═══ LEFT ═══ -->
     <div style="display:flex;flex-direction:column;gap:14px">
@@ -9558,8 +9558,8 @@ function renderDashboardPage(){
         </div>
       </div>
 
-      <!-- Revenue chart — full width -->
-      <div class="card" style="margin-bottom:0;padding:14px">
+      <!-- Revenue chart — grows to match the announcement card -->
+      <div class="card" style="margin-bottom:0;padding:14px;flex:1;display:flex;flex-direction:column">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
           <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase">Revenue — last 30 days</div>
           <div style="display:flex;gap:12px">
@@ -9567,8 +9567,37 @@ function renderDashboardPage(){
             <span style="font-size:10px;color:#9090b8;display:flex;align-items:center;gap:4px"><span style="width:10px;height:3px;background:#16a34a;display:inline-block;border-radius:2px"></span>Profit</span>
           </div>
         </div>
-        <div style="position:relative;width:100%;height:160px"><canvas id="db-rev-chart" role="img" aria-label="Revenue last 30 days">Revenue trend</canvas></div>
+        <div style="position:relative;width:100%;flex:1;min-height:160px"><canvas id="db-rev-chart" role="img" aria-label="Revenue last 30 days">Revenue trend</canvas></div>
       </div>
+
+    </div>
+
+    <!-- ═══ RIGHT: Announcement slider ═══ -->
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card" style="margin-bottom:0;padding:14px;overflow:hidden;flex:1">
+        <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Announcement</div>
+        ${ANN_SLIDES.length?`
+        <div style="position:relative;width:100%;border-radius:10px;overflow:hidden;background:#f0f0f6;aspect-ratio:4/5">
+          <div id="ann-slide-wrap" style="display:flex;width:100%;height:100%;transition:transform .45s cubic-bezier(.4,0,.2,1)">
+            ${ANN_SLIDES.map(src=>`<img src="${src}" style="min-width:100%;height:100%;object-fit:cover;flex-shrink:0" alt="Announcement">`).join('')}
+          </div>
+          ${ANN_SLIDES.length>1?`
+          <button onclick="annSliderPrev()" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
+          <button onclick="annSliderNext()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">›</button>
+          `:''}
+          <div style="position:absolute;top:9px;right:10px;background:rgba(0,0,0,.45);border-radius:20px;padding:3px 9px">
+            <span id="ann-slide-counter" style="font-size:10px;font-weight:700;color:#fff">${annSlideIdx+1} / ${ANN_SLIDES.length}</span>
+          </div>
+        </div>
+        ${ANN_SLIDES.length>1?`<div id="ann-slide-dots" style="display:flex;justify-content:center;gap:6px;margin-top:10px"></div>`:''}
+        `:`<div style="text-align:center;padding:40px 0;color:#c0c0d8;font-size:12px">No announcements</div>`}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ BOTTOM: full width rows ═══ -->
+  <div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">
 
       <!-- ROW: Orders donut (left) + Top products (right) -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
@@ -9634,30 +9663,6 @@ function renderDashboardPage(){
           </div>`:`<div style="text-align:center;padding:20px 0;color:#c0c0d8;font-size:12px">All stock healthy ✓</div>`}
         </div>
       </div>
-
-    </div>
-
-    <!-- ═══ RIGHT: Announcement slider ═══ -->
-    <div style="display:flex;flex-direction:column;gap:14px">
-      <div class="card" style="margin-bottom:0;padding:14px;overflow:hidden">
-        <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Announcement</div>
-        ${ANN_SLIDES.length?`
-        <div style="position:relative;width:100%;border-radius:10px;overflow:hidden;background:#f0f0f6;aspect-ratio:4/5">
-          <div id="ann-slide-wrap" style="display:flex;width:100%;height:100%;transition:transform .45s cubic-bezier(.4,0,.2,1)">
-            ${ANN_SLIDES.map(src=>`<img src="${src}" style="min-width:100%;height:100%;object-fit:cover;flex-shrink:0" alt="Announcement">`).join('')}
-          </div>
-          ${ANN_SLIDES.length>1?`
-          <button onclick="annSliderPrev()" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">‹</button>
-          <button onclick="annSliderNext()" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,.45);border:none;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center">›</button>
-          `:''}
-          <div style="position:absolute;top:9px;right:10px;background:rgba(0,0,0,.45);border-radius:20px;padding:3px 9px">
-            <span id="ann-slide-counter" style="font-size:10px;font-weight:700;color:#fff">${annSlideIdx+1} / ${ANN_SLIDES.length}</span>
-          </div>
-        </div>
-        ${ANN_SLIDES.length>1?`<div id="ann-slide-dots" style="display:flex;justify-content:center;gap:6px;margin-top:10px"></div>`:''}
-        `:`<div style="text-align:center;padding:40px 0;color:#c0c0d8;font-size:12px">No announcements</div>`}
-      </div>
-    </div>
 
   </div>`;
 
