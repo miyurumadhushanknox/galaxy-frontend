@@ -5428,7 +5428,7 @@ const PLAN_MONTHS = null;
 const PAYMENT_HISTORY = [];
 
 function setBillingToggle(cycle, _try) {
-  if (_try === undefined) window._billingTouched = true;
+  if (_try === undefined) { window._billingPick = cycle; window._billingPickAt = Date.now(); }
   _try = _try || 0;
   BILLING_CYCLE = cycle;
   BILLING_PLANS = cycle === 'yearly' ? BILLING_PLANS_YEARLY : BILLING_PLANS_MONTHLY;
@@ -5493,7 +5493,8 @@ function _renderBillingPlansOnly() {
 
 function renderBillingPage(){
   const root = document.getElementById('billing-root'); if(!root) return;
-  if (window._billingSide && document.getElementById('toggle-monthly')) setBillingToggle(window._billingSide, 0);
+  const _pickNow = (window._billingPick && Date.now() - window._billingPickAt < 8000) ? window._billingPick : window._billingSide;
+  if (_pickNow && document.getElementById('toggle-monthly')) setBillingToggle(_pickNow, 0);
   const cp = BILLING_PLANS.find(p=>p.key===CLIENT_PLAN)||BILLING_PLANS[1];
   const totalPaid = PAYMENT_HISTORY.reduce((a,p)=>a+p.amount,0);
   const totalOrders = orders.length;
@@ -5567,7 +5568,7 @@ total = outstanding + setupOutstanding;
       items.push({period:'Subscription', inv:'', plan:'Monthly/Yearly', amount: outstanding});
     }
 
-    Promise.resolve().then(() => setBillingToggle(window._billingSide || 'monthly', 0));
+    Promise.resolve().then(() => setBillingToggle((window._billingPick && Date.now() - window._billingPickAt < 8000) ? window._billingPick : (window._billingSide || 'monthly'), 0));
     root.innerHTML = `
     <!-- Header -->
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
