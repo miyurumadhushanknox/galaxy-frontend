@@ -5517,7 +5517,7 @@ function renderBillingPage(){
     if(d.plan) CLIENT_PLAN = d.plan;
     window._clientBillingCycle = d.billing_cycle || 'monthly';
     window._billingTouched = false;
-    const _side = d.billing_cycle === 'monthly' ? 'yearly' : 'monthly';
+    const _side = d.billing_cycle === 'yearly' ? 'yearly' : 'monthly';
     [0, 300, 800, 1600].forEach(t => setTimeout(() => { if (!window._billingTouched) setBillingToggle(_side, 0); }, t));
 
     // Fetch paid invoices from client_invoices table
