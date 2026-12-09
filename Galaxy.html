@@ -1145,6 +1145,7 @@ tbody tr:hover .row-actions{display:flex}
         <div style="display:flex;align-items:center;gap:10px;overflow:hidden">
           <span id="ann-banner-tag" style="padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;flex-shrink:0"></span>
           <span id="ann-banner-text" style="font-size:12px;font-weight:500;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+          <a id="ann-banner-btn" target="_blank" rel="noopener" style="display:none;flex-shrink:0;padding:3px 10px;border-radius:5px;color:#fff;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer"></a>
         </div>
         <button onclick="annDismiss()" style="background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.5);width:20px;height:20px;border-radius:5px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:12px">✕</button>
       </div>
@@ -9169,20 +9170,106 @@ async function annLoadImages(){
   }catch(e){ annLoaded = false; }
 }
 
+let annBars = [];
+let annBarIdx = 0;
+let annBarTimer = null;
+let annBarsLoaded = false;
+const ANN_BAR_TYPES = {
+  notice:      { label:'Notice',      color:'#2563eb' },
+  warning:     { label:'Warning',     color:'#f59e0b' },
+  urgent:      { label:'Urgent',      color:'#dc2626' },
+  success:     { label:'Success',     color:'#16a34a' },
+  maintenance: { label:'Maintenance', color:'#6b7280' },
+  offer:       { label:'Offer',       color:'#f97316' }
+};
+
+async function annLoadBars(){
+  if(annBarsLoaded) return;
+  annBarsLoaded = true;
+  try{
+    const r = await fetch('https://api.galaxylive.lk/api/dashboard/announcement-bars',{
+      headers:{'Authorization':'Bearer '+localStorage.getItem('galaxy_token')}
+    });
+    if(!r.ok) throw new Error('load failed');
+    const d = await r.json();
+    annBars = d.bars || [];
+    annBarIdx = 0;
+    annShowBanner();
+  }catch(e){ annBarsLoaded = false; }
+}
+
+function annBarPaint(){
+  const tag = document.getElementById('ann-banner-tag');
+  const text = document.getElementById('ann-banner-text');
+  const btn = document.getElementById('ann-banner-btn');
+  if(!tag || !text || !btn || !annBars.length) return;
+  const b = annBars[annBarIdx % annBars.length];
+  const t = ANN_BAR_TYPES[b.bar_type] || ANN_BAR_TYPES.notice;
+  tag.textContent = t.label.toUpperCase();
+  tag.style.background = t.color;
+  tag.style.color = '#fff';
+  text.textContent = b.message;
+  text.style.color = 'rgba(255,255,255,0.9)';
+  if(b.button_text && b.button_url){
+    btn.textContent = b.button_text;
+    btn.href = b.button_url;
+    btn.style.background = t.color;
+    btn.style.display = '';
+    btn.onclick = function(e){
+      try{
+        const u = new URL(b.button_url);
+        const p = u.searchParams.get('p');
+        if(u.origin === location.origin && p){ e.preventDefault(); navigate(p); }
+      }catch(_){}
+    };
+  }else{
+    btn.style.display = 'none';
+  }
+}
+
+function annBarNext(){
+  if(annDismissed){ clearInterval(annBarTimer); annBarTimer = null; return; }
+  const box = document.getElementById('ann-banner-tag')?.parentElement;
+  if(!box || annBars.length < 2) return;
+  box.style.transition = 'opacity .3s, transform .3s';
+  box.style.opacity = '0';
+  box.style.transform = 'translateY(-8px)';
+  setTimeout(function(){
+    annBarIdx = (annBarIdx + 1) % annBars.length;
+    annBarPaint();
+    box.style.transition = 'none';
+    box.style.transform = 'translateY(8px)';
+    void box.offsetWidth;
+    box.style.transition = 'opacity .3s, transform .3s';
+    box.style.opacity = '1';
+    box.style.transform = 'translateY(0)';
+  }, 300);
+}
+
 function annShowBanner(){
   if(annDismissed) return;
   if(!document.getElementById('page-dashboard')?.classList.contains('active')) return;
   const banner = document.getElementById('ann-banner');
   const tag    = document.getElementById('ann-banner-tag');
   const text   = document.getElementById('ann-banner-text');
-  if(!banner||!tag||!text) return;
-  tag.textContent = 'NEW';
-  tag.style.background = '#ff5a30';
-  tag.style.color = '#fff';
-  text.textContent = 'Check out our latest announcements on the dashboard.';
-  text.style.color = 'rgba(255,255,255,0.8)';
+  const btn    = document.getElementById('ann-banner-btn');
+  if(!banner||!tag||!text||!btn) return;
   banner.style.display = 'flex';
   banner.style.background = '#18182b';
+  annLoadBars();
+  if(annBars.length){
+    annBarPaint();
+    const x = banner.querySelector('button[onclick="annDismiss()"]');
+    if(x) x.style.visibility = annBars.some(b => b.bar_type === 'urgent') ? 'hidden' : 'visible';
+    if(!annBarTimer && annBars.length > 1) annBarTimer = setInterval(annBarNext, 5000);
+  }else{
+    tag.textContent = 'NEW';
+    tag.style.background = '#ff5a30';
+    tag.style.color = '#fff';
+    text.textContent = 'Check out our latest announcements on the dashboard.';
+    text.style.color = 'rgba(255,255,255,0.8)';
+    btn.style.display = 'none';
+  }
 }
 
 async function overduePaymentBanner(){
