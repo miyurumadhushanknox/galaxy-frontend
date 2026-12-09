@@ -9212,6 +9212,9 @@ function annBarPaint(){
   const btn = document.getElementById('ann-banner-btn');
   const list = annList();
   if(!tag || !text || !btn || !list.length) return;
+  const banner = document.getElementById('ann-banner');
+  const isOverdue = list[annBarIdx % list.length].bar_type === 'overdue';
+  if(banner){ banner.style.transition = 'background .3s'; banner.style.background = isOverdue ? '#7f1d1d' : '#18182b'; }
   const b = list[annBarIdx % list.length];
   const t = ANN_BAR_TYPES[b.bar_type] || ANN_BAR_TYPES.notice;
   tag.textContent = t.label.toUpperCase();
@@ -9276,7 +9279,7 @@ function annShowBanner(){
     annBarPaint();
     const x = banner.querySelector('button[onclick="annDismiss()"]');
     if(x) x.style.visibility = list.some(b => b.bar_type === 'urgent' || b.bar_type === 'overdue') ? 'hidden' : 'visible';
-    if(!annBarTimer && list.length > 1) annBarTimer = setInterval(annBarNext, 5000);
+        if(!annBarTimer) annBarTimer = setInterval(annBarNext, 5000);
   }else{
     tag.textContent = 'NEW';
     tag.style.background = '#ff5a30';
