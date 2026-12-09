@@ -5427,6 +5427,9 @@ const PLAN_MONTHS = null;
 
 const PAYMENT_HISTORY = [];
 
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('#toggle-monthly, #toggle-yearly')) window._billingPick = null;
+}, true);
 function setBillingToggle(cycle, _try) {
   if (_try === undefined) { window._billingPick = cycle; window._billingPickAt = Date.now(); }
   _try = _try || 0;
