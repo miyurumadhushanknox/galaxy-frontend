@@ -9681,6 +9681,13 @@ function renderDashboardPage(){
 }
 
 function drawDashboardCharts(labels,rev,profit,statusCounts,scColors){
+  const emptyMsg = (canvasEl, text) => {
+    if(!canvasEl || !canvasEl.parentElement) return;
+    const box = canvasEl.parentElement;
+    box.style.display = 'flex';
+    box.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#c0c0d8;font-size:12px">${text}</div>`;
+  };
+
   // Destroy existing charts on canvas before redrawing
   ['db-rev-chart','db-donut'].forEach(id=>{
     const c=document.getElementById(id);
@@ -9695,7 +9702,9 @@ function drawDashboardCharts(labels,rev,profit,statusCounts,scColors){
     ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
       plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': LKR '+Math.round(ctx.parsed.y).toLocaleString()}}},
       scales:{x:{grid:{display:false},ticks:{font:{size:9},color:'#9090b8',autoSkip:true,maxTicksLimit:10}},
-              y:{grid:{color:'#f5f5fa'},ticks:{font:{size:9},color:'#9090b8',callback:v=>(generalSettings.currency||'LKR')+' '+Math.round(v/1000)+'K'}}}}});
+        y:{grid:{color:'#f5f5fa'},ticks:{font:{size:9},color:'#9090b8',callback:v=>(generalSettings.currency||'LKR')+' '+Math.round(v/1000)+'K'}}}}});
+  }else{
+    emptyMsg(rc, 'No revenue yet. Your sales will appear here.');
   }
 
   const dc=document.getElementById('db-donut');
@@ -9704,6 +9713,8 @@ function drawDashboardCharts(labels,rev,profit,statusCounts,scColors){
     if(donutData.length){
       new Chart(dc,{type:'doughnut',data:{labels:donutData.map(d=>d.label),datasets:[{data:donutData.map(d=>d.value),backgroundColor:donutData.map(d=>d.color),borderWidth:2,borderColor:'#fff',hoverOffset:4}]},
         options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+    }else{
+      emptyMsg(dc, 'No orders yet');
     }
   }
 }
