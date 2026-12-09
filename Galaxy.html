@@ -5509,12 +5509,16 @@ function applyBillingPlanButtons() {
       btn.style.background = 'linear-gradient(135deg,#ff5a30,#e8220e)';
       btn.style.color = '#fff';
       btn.style.cursor = 'pointer';
+      btn.style.border = 'none';
+      const card = document.getElementById('card-' + side + '-' + plan);
+      if (card) { card.style.border = isCurrent ? '1.5px solid #16a34a' : '1.5px solid #e4e4f0'; card.style.boxShadow = isCurrent ? '0 0 0 3px #16a34a1a' : 'none'; }
       if (isCurrent) {
         btn.textContent = 'Active package';
         btn.disabled = true;
-        btn.style.background = '#f0f0f6';
-        btn.style.color = '#9090b8';
-        btn.style.cursor = 'not-allowed';
+        btn.style.background = '#e6f9ed';
+        btn.style.color = '#16a34a';
+        btn.style.border = '1.5px solid #16a34a';
+        btn.style.cursor = 'default';
       } else if (rank[plan] < rank[myPlan]) {
         btn.textContent = 'Your current plan is higher';
         btn.disabled = true;
