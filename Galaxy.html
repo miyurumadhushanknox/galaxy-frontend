@@ -9298,6 +9298,7 @@ function annShowBanner(){
   }
 }
 
+let overdueModalShown = false;
 async function overduePaymentBanner(){
     try {
       const token = localStorage.getItem('galaxy_token');
@@ -9328,7 +9329,7 @@ async function overduePaymentBanner(){
         modalText.textContent = daysLeft > 0
           ? `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Please pay within ${daysLeft} day${daysLeft>1?'s':''} to avoid service suspension.`
           : `You have ${unpaidOverdue.length} unpaid invoice${unpaidOverdue.length>1?'s':''}. Your account is at risk of suspension. Please pay immediately.`;
-        if(daysOverdue >= 3) modal.style.display = 'flex';
+        if(daysOverdue >= 3 && !overdueModalShown){ modal.style.display = 'flex'; overdueModalShown = true; }
         modal.addEventListener('click', function(e){ if(e.target===this) this.style.display='none'; }, {once:false});
       }
     } catch(e){ console.error('overduePaymentBanner',e); }
