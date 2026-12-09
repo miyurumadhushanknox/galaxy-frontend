@@ -5427,11 +5427,27 @@ const PLAN_MONTHS = null;
 
 const PAYMENT_HISTORY = [];
 
-function setBillingToggle(cycle) {
-  if(cycle === BILLING_CYCLE) return;
+function setBillingToggle(cycle, _try) {
+  _try = _try || 0;
   BILLING_CYCLE = cycle;
   BILLING_PLANS = cycle === 'yearly' ? BILLING_PLANS_YEARLY : BILLING_PLANS_MONTHLY;
-  _renderBillingPlansOnly();
+  const m = document.getElementById('billing-plans-monthly');
+  const y = document.getElementById('billing-plans-yearly');
+  if (!m && !y) {
+    // page not drawn yet: try again shortly (max ~6 seconds)
+    if (_try < 40) setTimeout(() => setBillingToggle(cycle, _try + 1), 150);
+    return;
+  }
+  if (m) m.style.display = cycle === 'yearly' ? 'none' : 'flex';
+  if (y) y.style.display = cycle === 'yearly' ? 'flex' : 'none';
+  ['monthly', 'yearly'].forEach(c => {
+    const btn = document.getElementById('toggle-' + c);
+    if (btn) {
+      btn.style.background = BILLING_CYCLE === c ? '#fff' : 'transparent';
+      btn.style.color = BILLING_CYCLE === c ? '#18182b' : '#9090b8';
+      btn.style.boxShadow = BILLING_CYCLE === c ? '0 1px 4px rgba(0,0,0,.10)' : 'none';
+    }
+  });
 }
 
 function _renderBillingPlansOnly() {
@@ -5473,13 +5489,6 @@ function _renderBillingPlansOnly() {
     }
   });
 }
-
-// disable toggle for the cycle the client doesn't have
-setTimeout(()=>{
-  const wrongCycle = BILLING_CYCLE==='monthly'?'yearly':'monthly';
-  const btn = document.getElementById('toggle-'+wrongCycle);
-  if(btn){ btn.style.opacity='0.35'; btn.style.cursor='not-allowed'; btn.onclick=null; }
-},50);
 
 function renderBillingPage(){
   const root = document.getElementById('billing-root'); if(!root) return;
