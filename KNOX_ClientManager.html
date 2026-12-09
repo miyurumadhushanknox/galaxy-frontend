@@ -260,12 +260,13 @@ tr:hover td{background:#fafafc}
         <option value="maintenance">Maintenance</option>
         <option value="offer">Offer</option>
       </select>
-      <textarea id="annbar-msg" maxlength="300" placeholder="Type the message clients will see..." style="flex:1;min-width:240px;height:44px;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
-      <button onclick="annbarSave()" style="padding:11px 22px;border:none;border-radius:10px;background:#e8220e;color:#fff;font-weight:800;font-size:13px;cursor:pointer">Save</button>
+      <textarea id="annbar-msg" maxlength="300" placeholder="Type the message clients will see..." style="flex:1;min-width:240px;height:44px;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;font-weight:700;font-size:13px;font-family:inherit;resize:vertical"></textarea>
+      <button id="annbar-save-btn" onclick="annbarSave()" style="padding:11px 22px;border:none;border-radius:10px;background:#e8220e;color:#fff;font-weight:800;font-size:13px;cursor:pointer">Save</button>
+      <button id="annbar-cancel-btn" onclick="annbarCancel()" style="display:none;padding:11px 18px;border:1px solid #d9d9e6;border-radius:10px;background:#fff;color:#3b3b55;font-weight:800;font-size:13px;cursor:pointer">Cancel</button>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
-      <input id="annbar-btn-text" maxlength="30" placeholder="Button name (optional), e.g. Pay Now" style="width:260px;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:inherit">
-      <input id="annbar-btn-url" placeholder="Button link, e.g. https://galaxylive.lk" style="flex:1;min-width:240px;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:inherit">
+      <input id="annbar-btn-text" maxlength="30" placeholder="Button name (optional), e.g. Pay Now" style="width:260px;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;font-weight:700;font-size:13px;font-family:inherit">
+      <input id="annbar-btn-url" placeholder="Button link, e.g. https://galaxylive.lk" style="flex:1;min-width:240px;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;font-weight:700;font-size:13px;font-family:inherit">
     </div>
     <div id="annbar-list" style="margin-top:16px;display:flex;flex-direction:column;gap:10px"></div>
       </div>
@@ -813,11 +814,13 @@ function annbarRender(){
       <span style="background:${t.color};color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:3px 8px">${t.label}</span>
       <span style="flex:1;min-width:180px;font-size:13px;font-weight:600;color:#18182b">${annbEsc(b.message)}</span>
       ${b.button_text ? `<span style="font-size:11px;font-weight:700;color:${t.color};border:1.5px solid ${t.color};border-radius:6px;padding:3px 8px">${annbEsc(b.button_text)} → ${annbEsc(b.button_url)}</span>` : ''}
+      <button onclick="annbarEdit('${b.id}')" style="padding:7px 14px;border:1px solid #d9d9e6;background:#fff;color:#3b3b55;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer">Edit</button>
       <button onclick="annbarToggle('${b.id}', ${b.hidden ? 'false' : 'true'})" style="padding:7px 14px;border:1px solid #d9d9e6;background:#fff;color:#3b3b55;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer">${b.hidden ? 'Show' : 'Hide'}</button>
       <button onclick="annbarDelete('${b.id}')" style="padding:7px 14px;border:1px solid #f0c4c4;background:#fff;color:#d93a1f;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer">Delete</button>
     </div>`;
   }).join('');
 }
+
 async function annbarSave(){
   const type = document.getElementById('annbar-type').value;
   const msgEl = document.getElementById('annbar-msg');
@@ -828,13 +831,42 @@ async function annbarSave(){
   const button_url = btnUrlEl.value.trim();
   if(!message){ toast('Please type a message'); return; }
   if(button_text && !/^https?:\/\//i.test(button_url)){ toast('Button link must start with https://'); return; }
+  const body = JSON.stringify({ bar_type: type, message, button_text, button_url });
   try{
-    await api('/announcement-bars', { method:'POST', body: JSON.stringify({ bar_type: type, message, button_text, button_url }) });
-    msgEl.value = ''; btnTextEl.value = ''; btnUrlEl.value = '';
-    toast('Message saved');
+    if(annbarEditId){
+      await api('/announcement-bars/' + annbarEditId, { method:'PUT', body });
+      toast('Message updated');
+    }else{
+      await api('/announcement-bars', { method:'POST', body });
+      toast('Message saved');
+    }
+    annbarCancel();
     annbarLoad();
   }catch(e){ toast('Save failed'); }
 }
+
+let annbarEditId = null;
+function annbarEdit(id){
+  const b = annbars.find(x => String(x.id) === String(id));
+  if(!b) return;
+  annbarEditId = b.id;
+  document.getElementById('annbar-type').value = b.bar_type || 'notice';
+  document.getElementById('annbar-msg').value = b.message || '';
+  document.getElementById('annbar-btn-text').value = b.button_text || '';
+  document.getElementById('annbar-btn-url').value = b.button_url || '';
+  document.getElementById('annbar-save-btn').textContent = 'Update';
+  document.getElementById('annbar-cancel-btn').style.display = '';
+  document.getElementById('annbar-msg').focus();
+}
+function annbarCancel(){
+  annbarEditId = null;
+  document.getElementById('annbar-msg').value = '';
+  document.getElementById('annbar-btn-text').value = '';
+  document.getElementById('annbar-btn-url').value = '';
+  document.getElementById('annbar-save-btn').textContent = 'Save';
+  document.getElementById('annbar-cancel-btn').style.display = 'none';
+}
+
 async function annbarToggle(id, hidden){
   try{
     await api('/announcement-images/' + id + '/hidden', { method:'PUT', body: JSON.stringify({ hidden }) });
