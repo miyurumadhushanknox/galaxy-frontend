@@ -212,7 +212,7 @@ tr:hover td{background:#fafafc}
     </div>
     <div class="sb-section">
       <div class="sb-label">Settings</div>
-      <div class="sb-link" onclick="openAnnouncementMgr()">
+          <div class="sb-link" onclick="setView('announcement',this)">
         <svg viewBox="0 0 16 16" fill="none"><path d="M2 6.5L13 3v9l-11-3.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.5 9.5v3a1.2 1.2 0 002.4 0v-2.3" stroke="currentColor" stroke-width="1.4"/></svg>
         Announcement
       </div>
@@ -236,6 +236,25 @@ tr:hover td{background:#fafafc}
         </button>
       </div>
     </div>
+
+  <div id="view-announcement" style="display:none;padding:28px 32px">
+    <div style="font-size:20px;font-weight:800;color:#18182b;margin-bottom:4px">Announcement</div>
+    <div style="font-size:13px;color:#9090b8;margin-bottom:22px">Manage what clients see inside Galaxy.</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px">
+      <div style="background:#fff;border:1.5px solid #e4e4f0;border-radius:14px;padding:20px">
+        <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px">Announcement banner</div>
+        <div style="font-size:13px;color:#9090b8;margin-bottom:16px">Images shown in the Galaxy dashboard announcement slider.</div>
+        <div id="annb-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px"></div>
+      </div>
+
+      <div style="background:#fff;border:1.5px solid #e4e4f0;border-radius:14px;padding:20px">
+        <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px">Announcement bar</div>
+        <div style="font-size:13px;color:#9090b8;margin-bottom:16px">Text bar shown at the top of Galaxy.</div>
+        <div style="padding:26px;text-align:center;border:1.5px dashed #e4e4f0;border-radius:10px;color:#9090b8;font-weight:700">Coming soon</div>
+      </div>
+
+    </div>
+  </div>
 
     <div class="stat-grid" id="stat-grid"></div>
 
@@ -681,6 +700,14 @@ function buildStars() {
 function setView(v, el) {
   document.querySelectorAll('.sb-link').forEach(x=>x.classList.remove('active'));
   el.classList.add('active');
+  const main = document.querySelector('.main');
+  [...main.children].forEach(c=>{
+    if(c.classList.contains('topbar')) return;
+    if(c.id === 'view-announcement') c.style.display = (v === 'announcement') ? 'block' : 'none';
+    else c.style.display = (v === 'announcement') ? 'none' : '';
+  });
+  const crumb = document.querySelector('.crumb');
+  if(crumb) crumb.textContent = (v === 'announcement') ? 'Announcement' : 'Client Dashboard';
 }
 
 /* ============================================================
