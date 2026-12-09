@@ -9226,11 +9226,13 @@ function annBarPaint(){
     btn.textContent = b.button_text;
     btn.href = '#';
     btn.style.display = '';
+    btn.style.visibility = 'visible';
     btn.onclick = function(e){ e.preventDefault(); navigate('billing'); };
   }else if(b.button_text && b.button_url){
     btn.textContent = b.button_text;
     btn.href = b.button_url;
     btn.style.display = '';
+    btn.style.visibility = 'visible';
     btn.onclick = function(e){
       try{
         const u = new URL(b.button_url);
@@ -9239,7 +9241,10 @@ function annBarPaint(){
       }catch(_){}
     };
   }else{
-    btn.style.display = 'none';
+    btn.textContent = '\u00a0';
+    btn.style.display = '';
+    btn.style.visibility = 'hidden';
+    btn.onclick = null;
   }
 }
 
@@ -9286,7 +9291,10 @@ function annShowBanner(){
     tag.style.color = '#fff';
     text.textContent = 'Check out our latest announcements on the dashboard.';
     text.style.color = 'rgba(255,255,255,0.8)';
-    btn.style.display = 'none';
+    btn.textContent = '\u00a0';
+    btn.style.display = '';
+    btn.style.visibility = 'hidden';
+    btn.onclick = null;
   }
 }
 
