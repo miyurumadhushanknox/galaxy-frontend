@@ -9654,21 +9654,20 @@ function renderDashboardPage(){
           </div>`:dbEmpty('✨','Your first order is just a click away','Place an order and it shows up right here.')}
         </div>
         <!-- Stock alerts -->
-        <div class="card" style="margin-bottom:0;padding:14px">
-          <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Stock alerts</div>
-          ${lowStockItems.length?`<div style="display:flex;flex-direction:column;gap:7px">
-            ${lowStockItems.map(p=>{
-              const qty=Object.values(p.stock).reduce((a,b)=>a+b,0);
-              const isOut=qty===0;
-              return`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:${isOut?'#fff8f6':'#fffbf0'};border-radius:8px">
-                <span style="font-size:12px;color:#18182b;font-weight:600">${p.name}</span>
-                <span style="font-size:11px;font-weight:800;color:${isOut?'#e8220e':'#d97706'}">${isOut?'Out':qty+' left'}</span>
-              </div>`;
-            }).join('')}
-          </div>`:`<div style="text-align:center;padding:20px 0;color:#c0c0d8;font-size:12px">All stock healthy ✓</div>`}
-        </div>
+          <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
+            <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Stock alerts</div>
+            ${lowStockItems.length?`<div style="display:flex;flex-direction:column;gap:7px">
+              ${lowStockItems.map(p=>{
+                const qty=Object.values(p.stock).reduce((a,b)=>a+b,0);
+                const isOut=qty===0;
+                return`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:${isOut?'#fff8f6':'#fffbf0'};border-radius:8px">
+                  <span style="font-size:12px;color:#18182b;font-weight:600">${p.name}</span>
+                  <span style="font-size:11px;font-weight:800;color:${isOut?'#e8220e':'#d97706'}">${isOut?'Out':qty+' left'}</span>
+                </div>`;
+              }).join('')}
+            </div>`:dbEmpty('🌿','All stock healthy!','Nothing is running low. Your shelves are in great shape.')}
+          </div>
       </div>
-
   </div>`;
 
   // Draw charts + init slider
