@@ -5494,6 +5494,38 @@ function _renderBillingPlansOnly() {
   });
 }
 
+function applyBillingPlanButtons() {
+  const name = (CLIENT_PLAN || 'basic').toLowerCase();
+  const myYearly = name.indexOf('yearly') !== -1;
+  const myPlan = name.indexOf('stellar') !== -1 ? 'stellar' : (name.indexOf('nova') !== -1 ? 'nova' : 'basic');
+  const rank = { basic: 1, nova: 2, stellar: 3 };
+  const label = { basic: 'Basic', nova: 'Nova', stellar: 'Stellar' };
+  ['monthly', 'yearly'].forEach(side => {
+    ['basic', 'nova', 'stellar'].forEach(plan => {
+      const btn = document.getElementById('btn-' + side + '-' + plan);
+      if (!btn) return;
+      const isCurrent = plan === myPlan && (plan === 'stellar' ? side === 'monthly' : (side === 'yearly') === myYearly);
+      btn.disabled = false;
+      btn.style.background = 'linear-gradient(135deg,#ff5a30,#e8220e)';
+      btn.style.color = '#fff';
+      btn.style.cursor = 'pointer';
+      if (isCurrent) {
+        btn.textContent = 'Active package';
+        btn.disabled = true;
+        btn.style.background = '#f0f0f6';
+        btn.style.color = '#9090b8';
+        btn.style.cursor = 'not-allowed';
+      } else if (rank[plan] < rank[myPlan]) {
+        btn.textContent = 'Your current plan is higher';
+        btn.disabled = true;
+        btn.style.cursor = 'default';
+      } else {
+        btn.textContent = 'Upgrade to ' + label[plan];
+      }
+    });
+  });
+}
+
 function renderBillingPage(){
   const root = document.getElementById('billing-root'); if(!root) return;
   const _pickNow = (window._billingPick && Date.now() - window._billingPickAt < 8000) ? window._billingPick : window._billingSide;
@@ -5784,6 +5816,7 @@ total = outstanding + setupOutstanding;
 </div>
 `;
     _renderBillingPlansOnly();
+    applyBillingPlanButtons();
     window._knoxOutstandingItems = items;
   } catch(e){}
   setTimeout(function(){
