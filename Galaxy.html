@@ -5506,7 +5506,7 @@ function renderBillingPage(){
     const biz = d.business || d;
     if(d.plan) CLIENT_PLAN = d.plan;
     window._clientBillingCycle = d.billing_cycle || 'monthly';
-    setBillingToggle(d.billing_cycle === 'yearly' ? 'yearly' : 'monthly');
+    setBillingToggle(d.billing_cycle === 'monthly' ? 'yearly' : 'monthly');
 
     // Fetch paid invoices from client_invoices table
       const invRes = await fetch('https://api.galaxylive.lk/api/auth/invoices', {headers:{'Authorization':'Bearer '+token}});
@@ -9574,7 +9574,7 @@ function renderDashboardPage(){
       <!-- Revenue chart — grows to match the announcement card -->
       <div class="card" style="margin-bottom:0;padding:14px;flex:1;display:flex;flex-direction:column">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-          <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase">Revenue — last 30 days</div>
+                <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase">Revenue trend</div>
           <div style="display:flex;gap:12px">
             <span style="font-size:10px;color:#9090b8;display:flex;align-items:center;gap:4px"><span style="width:10px;height:3px;background:#ff5a30;display:inline-block;border-radius:2px"></span>Revenue</span>
             <span style="font-size:10px;color:#9090b8;display:flex;align-items:center;gap:4px"><span style="width:10px;height:3px;background:#16a34a;display:inline-block;border-radius:2px"></span>Profit</span>
