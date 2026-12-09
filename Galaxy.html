@@ -5515,10 +5515,7 @@ function renderBillingPage(){
     const d = await r.json();
     const biz = d.business || d;
     if(d.plan) CLIENT_PLAN = d.plan;
-    window._clientBillingCycle = d.billing_cycle || 'monthly';
-    window._billingTouched = false;
-    const _side = d.billing_cycle === 'yearly' ? 'yearly' : 'monthly';
-    [0, 300, 800, 1600].forEach(t => setTimeout(() => { if (!window._billingTouched) setBillingToggle(_side, 0); }, t));
+    window._billingSide = d.billing_cycle === 'yearly' ? 'yearly' : 'monthly';
 
     // Fetch paid invoices from client_invoices table
       const invRes = await fetch('https://api.galaxylive.lk/api/auth/invoices', {headers:{'Authorization':'Bearer '+token}});
@@ -5569,6 +5566,7 @@ total = outstanding + setupOutstanding;
       items.push({period:'Subscription', inv:'', plan:'Monthly/Yearly', amount: outstanding});
     }
 
+    Promise.resolve().then(() => setBillingToggle(window._billingSide || 'monthly', 0));
     root.innerHTML = `
     <!-- Header -->
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
@@ -5583,7 +5581,7 @@ total = outstanding + setupOutstanding;
     </div>
 
     <!-- ═══ SECTION 1: Plan comparison ═══ -->
-<div id="billing-plans-monthly" style="display:flex;gap:14px;margin-bottom:20px;align-items:stretch">
+   <div id="billing-plans-monthly" style="display:none;gap:14px;margin-bottom:20px;align-items:stretch">
   <!-- BASIC MONTHLY -->
   <div id="card-monthly-basic" style="flex:1;border:1.5px solid #e4e4f0;border-radius:14px;padding:18px;background:#fff;position:relative;display:flex;flex-direction:column">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
