@@ -63,7 +63,7 @@ window.fetch = async function(...args) {
       _orig.apply(this, arguments);
       setTimeout(function() {
         try {
-          var planMap = {monthly2k:'Basic', monthly5k:'Nova', stellar:'Stellar', basic:'Basic', nova:'Nova', unlimited:'Stellar'};
+          var planMap = {'basic (yearly)':'Basic','nova (yearly)':'Nova',monthly2k:'Basic', monthly5k:'Nova', stellar:'Stellar', basic:'Basic', nova:'Nova', unlimited:'Stellar'};
           var planRank = {Basic:1, Nova:2, Stellar:3};
           var u = JSON.parse(localStorage.getItem('galaxy_user') || sessionStorage.getItem(window.SESSION_KEY || 'galaxy_user') || '{}');
           var realName = planMap[u.plan];
