@@ -5428,6 +5428,7 @@ const PLAN_MONTHS = null;
 const PAYMENT_HISTORY = [];
 
 function setBillingToggle(cycle, _try) {
+  if (_try === undefined) window._billingTouched = true;
   _try = _try || 0;
   BILLING_CYCLE = cycle;
   BILLING_PLANS = cycle === 'yearly' ? BILLING_PLANS_YEARLY : BILLING_PLANS_MONTHLY;
@@ -5515,7 +5516,9 @@ function renderBillingPage(){
     const biz = d.business || d;
     if(d.plan) CLIENT_PLAN = d.plan;
     window._clientBillingCycle = d.billing_cycle || 'monthly';
-    setBillingToggle(d.billing_cycle === 'monthly' ? 'yearly' : 'monthly');
+    window._billingTouched = false;
+    const _side = d.billing_cycle === 'monthly' ? 'yearly' : 'monthly';
+    [0, 300, 800, 1600].forEach(t => setTimeout(() => { if (!window._billingTouched) setBillingToggle(_side, 0); }, t));
 
     // Fetch paid invoices from client_invoices table
       const invRes = await fetch('https://api.galaxylive.lk/api/auth/invoices', {headers:{'Authorization':'Bearer '+token}});
