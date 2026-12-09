@@ -9374,6 +9374,10 @@ function annSliderStart(){
 }
 
 // ══════════════ DASHBOARD ══════════════
+function dbEmpty(emoji,title,sub){
+  return `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 12px;min-height:110px"><div style="font-size:30px;margin-bottom:6px">${emoji}</div><div style="font-size:14px;font-weight:800;color:#18182b">${title}</div><div style="font-size:12px;color:#9090b8;margin-top:4px">${sub}</div></div>`;
+}
+
 function renderDashboardPage(){
   const root = document.getElementById('dashboard-root');
   if(!root) return;
@@ -9602,8 +9606,9 @@ function renderDashboardPage(){
       <!-- ROW: Orders donut (left) + Top products (right) -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
         <!-- Orders donut -->
-        <div class="card" style="margin-bottom:0;padding:14px">
+        <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px">Orders — ${pLabel}</div>
+          ${ORDER_STATUSES.some(s=>statusCounts[s.key]>0)?`
           <div style="position:relative;width:100%;height:110px"><canvas id="db-donut" role="img" aria-label="Orders by status">Orders donut</canvas></div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px">
             ${ORDER_STATUSES.map((s,i)=>`
@@ -9613,28 +9618,28 @@ function renderDashboardPage(){
                 <span style="font-size:11px;font-weight:800;color:#18182b">${statusCounts[s.key]||0}</span>
               </div>`).join('')}
           </div>
+          `:dbEmpty('🛒','Hurry up, add your first order!','Your order breakdown will light up right here.')}
         </div>
         <!-- Top products -->
-        <div class="card" style="margin-bottom:0;padding:14px">
+        <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Top products — ${pLabel}</div>
-          <div class="table-scroll" style="max-height:240px">
+          ${topProds.length?`<div class="table-scroll" style="max-height:240px">
             <table><thead><tr><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>
-            ${topProds.length?topProds.map(([name,d])=>`<tr>
+            ${topProds.map(([name,d])=>`<tr>
               <td style="font-weight:700;font-size:12px">${name}</td>
               <td style="font-weight:700">${d.qty}</td>
               <td style="color:#9090b8;font-size:12px">${L(d.rev)}</td>
-            </tr>`).join(''):'<tr><td colspan="3" style="text-align:center;color:#c0c0d8;padding:16px">No sales</td></tr>'}
+            </tr>`).join('')}
             </tbody></table>
-          </div>
+          </div>`:dbEmpty('🏆','Your best sellers will shine here','Make a sale and crown your first top product!')}
         </div>
       </div>
-
       <!-- ROW: Recent orders (left) + Stock alerts (right) -->
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
         <!-- Recent orders -->
-        <div class="card" style="margin-bottom:0;padding:14px">
+        <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Recent orders</div>
-          <div class="table-scroll" style="max-height:240px">
+          ${recentOrders.length?`<div class="table-scroll" style="max-height:240px">
             <table><thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>
             ${recentOrders.map(o=>{
               const s=ORDER_STATUSES.find(s=>s.key===o.status);
@@ -9646,7 +9651,7 @@ function renderDashboardPage(){
               </tr>`;
             }).join('')}
             </tbody></table>
-          </div>
+          </div>`:dbEmpty('✨','Your first order is just a click away','Place an order and it shows up right here.')}
         </div>
         <!-- Stock alerts -->
         <div class="card" style="margin-bottom:0;padding:14px">
@@ -9685,7 +9690,7 @@ function drawDashboardCharts(labels,rev,profit,statusCounts,scColors){
     if(!canvasEl || !canvasEl.parentElement) return;
     const box = canvasEl.parentElement;
     box.style.display = 'flex';
-    box.innerHTML = `<div style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#c0c0d8;font-size:12px">${text}</div>`;
+    box.innerHTML = text;
   };
 
   // Destroy existing charts on canvas before redrawing
@@ -9704,7 +9709,7 @@ function drawDashboardCharts(labels,rev,profit,statusCounts,scColors){
       scales:{x:{grid:{display:false},ticks:{font:{size:9},color:'#9090b8',autoSkip:true,maxTicksLimit:10}},
         y:{grid:{color:'#f5f5fa'},ticks:{font:{size:9},color:'#9090b8',callback:v=>(generalSettings.currency||'LKR')+' '+Math.round(v/1000)+'K'}}}}});
   }else{
-    emptyMsg(rc, 'No revenue yet. Your sales will appear here.');
+    emptyMsg(rc, dbEmpty('📈','Your growth chart is waiting','Make your first sale and watch it take off!'));
   }
 
   const dc=document.getElementById('db-donut');
@@ -9714,7 +9719,7 @@ function drawDashboardCharts(labels,rev,profit,statusCounts,scColors){
       new Chart(dc,{type:'doughnut',data:{labels:donutData.map(d=>d.label),datasets:[{data:donutData.map(d=>d.value),backgroundColor:donutData.map(d=>d.color),borderWidth:2,borderColor:'#fff',hoverOffset:4}]},
         options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
     }else{
-      emptyMsg(dc, 'No orders yet');
+            emptyMsg(dc, dbEmpty('🛒','Hurry up, add your first order!','Your order breakdown will light up right here.'));
     }
   }
 }
