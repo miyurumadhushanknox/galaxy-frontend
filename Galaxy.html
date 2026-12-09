@@ -5498,13 +5498,15 @@ function applyBillingPlanButtons() {
   const name = (CLIENT_PLAN || 'basic').toLowerCase();
   const myYearly = name.indexOf('yearly') !== -1;
   const myPlan = name.indexOf('stellar') !== -1 ? 'stellar' : (name.indexOf('nova') !== -1 ? 'nova' : 'basic');
-  const rank = { basic: 1, nova: 2, stellar: 3 };
+  const baseRank = { basic: 1, nova: 3, stellar: 5 };
+  const myRank = baseRank[myPlan] + (myYearly && myPlan !== 'stellar' ? 1 : 0);
   const label = { basic: 'Basic', nova: 'Nova', stellar: 'Stellar' };
   ['monthly', 'yearly'].forEach(side => {
     ['basic', 'nova', 'stellar'].forEach(plan => {
       const btn = document.getElementById('btn-' + side + '-' + plan);
       if (!btn) return;
-      const isCurrent = plan === myPlan && (plan === 'stellar' ? side === 'monthly' : (side === 'yearly') === myYearly);
+      const cardRank = baseRank[plan] + (side === 'yearly' ? 1 : 0);
+      const isCurrent = cardRank === myRank;
       btn.disabled = false;
       btn.style.background = 'linear-gradient(135deg,#ff5a30,#e8220e)';
       btn.style.color = '#fff';
@@ -5519,7 +5521,7 @@ function applyBillingPlanButtons() {
         btn.style.color = '#16a34a';
         btn.style.border = '1.5px solid #16a34a';
         btn.style.cursor = 'default';
-      } else if (rank[plan] < rank[myPlan]) {
+        } else if (cardRank < myRank) {
         btn.textContent = 'Your current plan is higher';
         btn.disabled = true;
         btn.style.cursor = 'default';
