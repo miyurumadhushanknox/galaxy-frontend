@@ -1141,12 +1141,12 @@ tbody tr:hover .row-actions{display:flex}
         </div>      </div><!-- end page-users -->
 
       <!-- Announcement banner — sits below topbar -->
-      <div id="ann-banner" style="display:none;align-items:center;justify-content:space-between;padding:8px 20px;background:#18182b;border-bottom:1px solid rgba(255,255,255,.07);margin:-12px -20px 14px -20px">
+      <div id="ann-banner" style="display:none;align-items:center;justify-content:space-between;padding:8px 20px;border-radius:10px;background:#18182b;border-bottom:1px solid rgba(255,255,255,.07);margin:-12px -20px 14px -20px">
         <div style="display:flex;align-items:center;gap:10px;overflow:hidden">
           <span id="ann-banner-tag" style="padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;flex-shrink:0"></span>
           <span id="ann-banner-text" style="font-size:12px;font-weight:500;color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
-          <a id="ann-banner-btn" target="_blank" rel="noopener" style="display:none;flex-shrink:0;padding:3px 10px;border-radius:5px;color:#fff;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer"></a>
         </div>
+        <a id="ann-banner-btn" target="_blank" rel="noopener" style="display:none;flex-shrink:0;margin-left:auto;margin-right:10px;padding:4px 12px;border-radius:5px;background:rgba(255,255,255,.15);color:#fff;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer"></a>
         <button onclick="annDismiss()" style="background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.5);width:20px;height:20px;border-radius:5px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:12px">✕</button>
       </div>
       <!-- Overdue payment banner -->
@@ -9213,7 +9213,6 @@ function annBarPaint(){
   if(b.button_text && b.button_url){
     btn.textContent = b.button_text;
     btn.href = b.button_url;
-    btn.style.background = t.color;
     btn.style.display = '';
     btn.onclick = function(e){
       try{
