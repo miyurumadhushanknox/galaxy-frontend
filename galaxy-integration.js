@@ -27,8 +27,22 @@ function showBlockedPage(bizName) {
     </div>`;
 }
 const _originalFetch = window.fetch;
+const _fetchCache = {};
 window.fetch = async function(...args) {
-  const response = await _originalFetch(...args);
+  const url = typeof args[0] === 'string' ? args[0] : ((args[0] && args[0].url) || '');
+  const method = ((args[1] && args[1].method) || 'GET').toUpperCase();
+  const cacheable = method === 'GET' && /\/api\/auth\/(me|invoices|setup-fee)(\?|$)/.test(url);
+  const key = url + '|' + (localStorage.getItem('galaxy_token') || '');
+  if (cacheable && _fetchCache[key] && Date.now() - _fetchCache[key].t < 10000) {
+    const cached = await _fetchCache[key].p;
+    return cached.clone();
+  }
+  const pending = _originalFetch(...args);
+  if (cacheable) {
+    _fetchCache[key] = { t: Date.now(), p: pending };
+    pending.then(r => { if (!r.ok) delete _fetchCache[key]; }).catch(() => { delete _fetchCache[key]; });
+  }
+  const response = await pending;
   if (response.status === 403) {
     const clone = response.clone();
     const data = await clone.json().catch(() => ({}));
@@ -36,7 +50,7 @@ window.fetch = async function(...args) {
       showBlockedPage(data.name || '');
     }
   }
-  return response;
+  return cacheable ? response.clone() : response;
 };
 
 (function () {
@@ -1440,9 +1454,6 @@ list.querySelectorAll('input[onchange*="setQty"]').forEach(function(input) {
     if (_origNavigate) {
     window.navigate = function(page) {
       _origNavigate(page);
-      if (page === 'billing' && typeof window.renderBillingPage === 'function') {
-        setTimeout(window.renderBillingPage, 100);
-      }
     };
     }
     }, 1000);
