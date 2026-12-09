@@ -5493,6 +5493,7 @@ function _renderBillingPlansOnly() {
 
 function renderBillingPage(){
   const root = document.getElementById('billing-root'); if(!root) return;
+  if (window._billingSide && document.getElementById('toggle-monthly')) setBillingToggle(window._billingSide, 0);
   const cp = BILLING_PLANS.find(p=>p.key===CLIENT_PLAN)||BILLING_PLANS[1];
   const totalPaid = PAYMENT_HISTORY.reduce((a,p)=>a+p.amount,0);
   const totalOrders = orders.length;
