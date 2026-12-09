@@ -720,15 +720,22 @@ async function annbLoad(){
   catch(e){ annbImages = []; }
   annbRender();
 }
+
 function annbRender(){
-  const g = document.getElementById('annb-grid'); if(!g) return;
+  const g = document.getElementById('annb-grid');
+  if(!g) return;
   let html = annbImages.map(im => `
-    <div style="position:relative;aspect-ratio:3/4;border-radius:10px;overflow:hidden;border:1.5px solid #e4e4f0">
-      <img src="${im.image_url}" style="width:100%;height:100%;object-fit:cover">
-      <button onclick="annbDelete('${im.id}')" style="position:absolute;top:6px;right:6px;width:24px;height:24px;border:none;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:15px;line-height:1">×</button>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#f0f0f5">
+        <img src="${im.image_url}" style="width:100%;height:100%;object-fit:cover;display:block">
+      </div>
+      <div style="display:flex;gap:6px">
+        <button onclick="annbDelete('${im.id}')" style="flex:1;padding:8px 0;border:1px solid #f0c4c4;background:#fff;color:#d93a1f;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer">Delete</button>
+        <button onclick="annbToggleHide('${im.id}', ${im.hidden ? 'false' : 'true'})" style="flex:1;padding:8px 0;border:1px solid #d9d9e6;background:#fff;color:#3b3b55;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer">${im.hidden ? 'Show' : 'Hide'}</button>
+      </div>
     </div>`).join('');
   if(annbImages.length < 5){
-    html += `<div onclick="document.getElementById('annb-file').click()" style="aspect-ratio:3/4;border:1.5px dashed #c9c9e0;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;color:#9090b8;font-weight:700;font-size:12px;cursor:pointer"><span style="font-size:26px;line-height:1">+</span>Add image</div>`;
+    html += `<div onclick="document.getElementById('annb-file').click()" style="aspect-ratio:3/4;border:1.5px dashed #c9c9dc;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#8a8aa8;font-weight:700;font-size:13px;cursor:pointer"><span style="font-size:22px;line-height:1">+</span>Add image</div>`;
   }
   g.innerHTML = html;
 }
@@ -749,6 +756,13 @@ async function annbDelete(id){
   if(!confirm('Delete this image?')) return;
   try{ await api('/announcement-images/' + id, { method:'DELETE' }); annbLoad(); }
   catch(e){ toast('Delete failed'); }
+}
+
+async function annbToggleHide(id, hidden){
+  try{
+    await api('/announcement-images/' + id + '/hidden', { method:'PUT', body: JSON.stringify({ hidden }) });
+    annbLoad();
+  }catch(e){ toast('Update failed'); }
 }
 
 function annbCompress(file, maxBytes = 50 * 1024){
