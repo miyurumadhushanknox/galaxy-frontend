@@ -9045,7 +9045,7 @@ function renderHelpPage(){
               </div>
               <div>
                 <div style="font-size:10px;font-weight:700;color:#9090b8;margin-bottom:2px">Support hours</div>
-                <div style="font-size:13px;font-weight:700;color:#18182b">Mon – Fri · 9am – 6pm</div>
+                <div style="font-size:13px;font-weight:700;color:#18182b">24 hours · Every day</div>
               </div>
             </div>
           </div>
@@ -9110,13 +9110,29 @@ function helpSetType(type){
   });
 }
 
-function helpSend(){
+async function helpSend(){
   const msg = document.getElementById('help-msg')?.value.trim();
   if(!msg){ toast('Please enter a message','err'); return; }
-  // Show success
-  document.getElementById('help-form').style.display    = 'none';
-  document.getElementById('help-success').style.display = 'block';
-  toast('Feedback sent!','ok');
+  try{
+    const r = await fetch('https://api.galaxylive.lk/api/feedback',{
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'Authorization':'Bearer '+localStorage.getItem('galaxy_token')
+      },
+      body: JSON.stringify({
+        type: helpSelectedType,
+        message: msg,
+        bizName: document.title.split(' — ')[0]
+      })
+    });
+    if(!r.ok) throw new Error('send failed');
+    document.getElementById('help-form').style.display    = 'none';
+    document.getElementById('help-success').style.display = 'block';
+    toast('Feedback sent!','ok');
+  }catch(e){
+    toast('Could not send feedback. Please try again.','err');
+  }
 }
 
 function helpReset(){
