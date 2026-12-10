@@ -4134,7 +4134,7 @@ function renderOrdersPage(){
         </table>
       </div>
       <div class="table-footer">
-        <div class="total-label">Total: <strong>${filtered.length}</strong> orders</div>
+        <div class="total-label">Total: <strong>${(_S&&!moSearch)?(moStatusFilter==='all'?_S.total:(_S.counts[moStatusFilter]||0)):filtered.length}</strong> orders</div>
       </div>
     </div>
   `;
@@ -5696,8 +5696,8 @@ function renderBillingPage(){
   if (_pickNow && document.getElementById('toggle-monthly')) setBillingToggle(_pickNow, 0);
   const cp = BILLING_PLANS.find(p=>p.key===CLIENT_PLAN)||BILLING_PLANS[1];
   const totalPaid = PAYMENT_HISTORY.reduce((a,p)=>a+p.amount,0);
-  const totalOrders = orders.length;
-  const monthOrders = orders.filter(o=>{
+  let totalOrders = orders.length;
+  let monthOrders = orders.filter(o=>{
     const parts=o.date.split('.');
     const now=new Date();
     return parseInt(parts[1])===now.getMonth()+1 && parseInt(parts[2])===now.getFullYear();
@@ -5719,6 +5719,16 @@ function renderBillingPage(){
     if(d.plan) CLIENT_PLAN = d.plan;
       monthLimit = _planLimit();
       monthPct = Math.min(100, Math.round(monthOrders/monthLimit*100));
+  try{
+    const _ms=new Date(); _ms.setDate(1); _ms.setHours(0,0,0,0);
+    const _sh={headers:{'Authorization':'Bearer '+token}};
+    const [_mr,_ar]=await Promise.all([
+        fetch('https://api.galaxylive.lk/api/orders/summary?from='+encodeURIComponent(_ms.toISOString()),_sh).then(x=>x.json()),
+        fetch('https://api.galaxylive.lk/api/orders/summary',_sh).then(x=>x.json())
+      ]);
+      if(typeof _mr.total==='number'){ monthOrders=_mr.total; monthPct=Math.min(100,Math.round(monthOrders/monthLimit*100)); }
+      if(typeof _ar.total==='number'){ totalOrders=_ar.total; }
+    }catch(e){ console.error('billing summary failed:',e); }
     window._billingSide = d.billing_cycle === 'yearly' ? 'yearly' : 'monthly';
 
     // Fetch paid invoices from client_invoices table
