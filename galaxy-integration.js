@@ -1653,8 +1653,10 @@ setInterval(function() {
     });
     var overlay = document.createElement('div');
     overlay.id = 'plan-lock-overlay';
-    overlay.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;';
+    overlay.style.cssText = 'position:fixed;top:0;bottom:0;right:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;pointer-events:none;';
     overlay.innerHTML = '<div style="text-align:center;background:#fff;padding:32px 40px;border-radius:16px;box-shadow:0 4px 24px rgba(0,0,0,0.12);"><div style="font-size:36px;margin-bottom:12px;">🔒</div><div style="font-size:16px;font-weight:700;color:#1a1a2e;margin-bottom:8px;">Your plan can\'t access this report</div><div style="font-size:13px;color:#666;margin-bottom:16px;">Upgrade to Nova or Stellar to unlock all reports</div><button onclick="navigate(\'billing\')" style="background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:700;cursor:pointer;">Upgrade Now →</button></div>';
+    overlay.style.left = root.getBoundingClientRect().left + 'px';
+    if (overlay.firstElementChild) overlay.firstElementChild.style.pointerEvents = 'auto';
     root.appendChild(overlay);
   }, 100);
 }
