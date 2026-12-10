@@ -1596,12 +1596,12 @@ setInterval(function() {
     var pm = {monthly2k:'basic', monthly5k:'nova', stellar:'stellar', basic:'basic', nova:'nova', unlimited:'stellar'};
     function curPlan() {
       var u = JSON.parse(localStorage.getItem('galaxy_user') || sessionStorage.getItem(window.SESSION_KEY || 'galaxy_user') || '{}');
-      return window._lockPlan || pm[u.plan] || 'basic';
+      return window._lockPlan || pm[String(u.plan || '').split(' ')[0].toLowerCase()] || 'basic';
     }
     fetch('https://api.galaxylive.lk/api/auth/me', { headers: { 'Authorization': 'Bearer ' + localStorage.getItem('galaxy_token') } })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        window._lockPlan = pm[d.plan] || 'basic';
+        window._lockPlan = pm[String(d.plan || '').split(' ')[0].toLowerCase()] || 'basic';
         if (window._lockPlan !== 'basic') {
           var o = document.getElementById('plan-lock-overlay'); if (o) o.remove();
           var rr = document.getElementById('reports-root');
