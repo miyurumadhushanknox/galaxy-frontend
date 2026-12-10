@@ -4020,6 +4020,10 @@ function renderOrdersPage(){
   ORDER_STATUSES.forEach(s=>counts[s.key]=0);
   oLoadSummary();
   const _S0=window._oSum, _S=(_S0&&_S0.key===oSumKey()&&!_S0.failed)?_S0:null;
+  if(!_S && !(_S0 && _S0.key===oSumKey() && _S0.failed)){
+  if(!root.querySelector('.table-scroll')) root.innerHTML='<div style="padding:60px;text-align:center;color:#9090b8;font-weight:600">Loading orders...</div>';
+  return;
+  }
   statOrders.forEach(o=>{ if(counts[o.status]!==undefined) counts[o.status]++; });
   if(_S) ORDER_STATUSES.forEach(s=>counts[s.key]=_S.counts[s.key]||0);
   const totalRev = _S?_S.revenue:statOrders.filter(o=>o.status==='delivered').reduce((a,o)=>a+ordSubtotal(o),0);
@@ -4168,6 +4172,7 @@ function oSumKey(){
   return f+"|"+(currentUser.role==='sales'?currentUser.name.trim():"");
 }
 async function oLoadSummary(){
+  oRange();
   if(window._oSumBusy)return;
   const key=oSumKey(), S=window._oSum;
   if(S&&S.key===key&&Date.now()-S.at<10000)return;
@@ -4189,18 +4194,30 @@ async function oLoadSummary(){
   const rt=document.getElementById("mo-root");
   if(rt&&rt.getClientRects().length)renderOrdersPage();
 }
-function oSrv(){
-  clearTimeout(window._oST);
-  const q=(moSearch||"").trim();
-  if(!q)return;
-  window._oST=setTimeout(async function(){
-    try{
-      const r=await window.GalaxyAPI.OrdersAPI.searchPage(q,200);
+
+async function oRange(){
+  if(!moDateFilter||window._oRangeBusy) return;
+  const key=oSumKey();
+  if(window._oRangeKey===key) return;
+  window._oRangeBusy=true; window._oRangeKey=key;
+  try{
+    const token=localStorage.getItem("galaxy_token");
+    const f=new Date(moDateFilter.from).toISOString();
+    const t=new Date(moDateFilter.to);t.setHours(23,59,59,999);
+    let off=0, added=false;
+    while(off<2000){
+      const r=await (await fetch("https://api.galaxylive.lk/api/orders/page?offset="+off+"&limit=200&from="+encodeURIComponent(f)+"&to="+encodeURIComponent(t.toISOString()),{headers:{Authorization:"Bearer "+token}})).json();
+      const list=(r.orders||[]).map(window._mapApiOrder);
       const have=new Set(orders.map(x=>x.id));
-      const fresh=(r.orders||[]).map(window._mapApiOrder).filter(x=>!have.has(x.id));
-      if(fresh.length){fresh.forEach(x=>orders.push(x));renderOrdersPage();}
-    }catch(e){console.error("oSrv failed:",e);}
-  },350);
+      const fresh=list.filter(x=>!have.has(x.id));
+      fresh.forEach(x=>orders.push(x));
+      if(fresh.length) added=true;
+      off+=list.length;
+      if(list.length<200||off>=(r.total||0)) break;
+    }
+    if(added) renderOrdersPage();
+  }catch(e){console.error("oRange failed:",e); window._oRangeKey=null;}
+  finally{window._oRangeBusy=false;}
 }
 
 // ===== Orders: load more from the server while scrolling =====
@@ -4980,7 +4997,7 @@ function drThisWeek(){const d=new Date(),day=d.getDay(),s=new Date(d);s.setDate(
 function drLastWeek(){const d=new Date(),day=d.getDay(),e=new Date(d);e.setDate(d.getDate()-day-1);const s=new Date(e);s.setDate(e.getDate()-6);drSet(s,e);}
 function drThisMonth(){const d=new Date();drSet(new Date(d.getFullYear(),d.getMonth(),1),d);}
 function drLastMonth(){const d=new Date();const s=new Date(d.getFullYear(),d.getMonth()-1,1);const e=new Date(d.getFullYear(),d.getMonth(),0);drSet(s,e);}
-function drMax(){if(!orders.length){drToday();return;}const dates=orders.map(o=>{const p=o.date.split('.');return new Date(p[2],p[1]-1,p[0]);});drSet(new Date(Math.min(...dates)),new Date(Math.max(...dates)));}
+function drMax(){drSet(new Date(2020,0,1),new Date());}
 
 function drSet(from,to){
   drSelFrom=new Date(from); drSelFrom.setHours(0,0,0,0);
