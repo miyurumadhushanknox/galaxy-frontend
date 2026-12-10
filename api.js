@@ -104,6 +104,8 @@ const DashboardAPI = {
 // ══════════════════════════════════════════
 const ProductsAPI = {
   list: () => apiFetch('/products'),
+    page: (offset = 0, limit = 50, search = '') =>
+    apiFetch(`/products/page?offset=${offset}&limit=${limit}&search=${encodeURIComponent(search)}`),
 
   get: (id) => apiFetch(`/products/${id}`),
 
