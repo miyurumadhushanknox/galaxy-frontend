@@ -1817,7 +1817,7 @@ window.loadMoreProducts = async function (search) {
   window._pLoading = true;
   try {
     const offset = search ? 0 : (window._pOffset ?? (window.products || []).length);
-    const r = await API.ProductsAPI.page(offset, search ? 100 : 50, search || '');
+    const r = await window.GalaxyAPI.ProductsAPI.page(offset, search ? 100 : 50, search || '');
     const list = (r.products || []).map(window.mapApiProduct);
     if (!search) {
       window._pOffset = offset + list.length;
