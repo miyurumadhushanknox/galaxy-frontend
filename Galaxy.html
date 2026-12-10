@@ -5607,8 +5607,9 @@ function renderBillingPage(){
     const now=new Date();
     return parseInt(parts[1])===now.getMonth()+1 && parseInt(parts[2])===now.getFullYear();
   }).length;
-  const monthLimit = cp.key==='basic'?100:cp.key==='nova'?500:999999;
-  const monthPct = Math.min(100, Math.round(monthOrders/monthLimit*100));
+  const _planLimit = () => { const n = (CLIENT_PLAN || 'basic').toLowerCase(); return n.indexOf('stellar') !== -1 ? 999999 : (n.indexOf('nova') !== -1 ? 500 : 100); };
+  let monthLimit = _planLimit();
+  let monthPct = Math.min(100, Math.round(monthOrders/monthLimit*100));
 
 (async function(){
   let total = 0; window.total = 0;
@@ -5621,6 +5622,8 @@ function renderBillingPage(){
     const d = await r.json();
     const biz = d.business || d;
     if(d.plan) CLIENT_PLAN = d.plan;
+      monthLimit = _planLimit();
+      monthPct = Math.min(100, Math.round(monthOrders/monthLimit*100));
     window._billingSide = d.billing_cycle === 'yearly' ? 'yearly' : 'monthly';
 
     // Fetch paid invoices from client_invoices table
