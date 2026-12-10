@@ -302,7 +302,7 @@ tbody tr:hover .row-actions{display:flex}
 .sidebar-nav{flex:1;overflow-y:auto}
 </style>
   <script src="api.js"></script>
-  <script src="galaxy-integration.js?v=85"></script>
+  <script src="galaxy-integration.js?v=86"></script>
 </head>
 <body>
   <!-- LOGIN -->
@@ -4204,17 +4204,14 @@ async function oRange(){
     const token=localStorage.getItem("galaxy_token");
     const f=new Date(moDateFilter.from).toISOString();
     const t=new Date(moDateFilter.to);t.setHours(23,59,59,999);
-    let off=0, added=false;
-    while(off<2000){
-      const r=await (await fetch("https://api.galaxylive.lk/api/orders/page?offset="+off+"&limit=200&from="+encodeURIComponent(f)+"&to="+encodeURIComponent(t.toISOString()),{headers:{Authorization:"Bearer "+token}})).json();
-      const list=(r.orders||[]).map(window._mapApiOrder);
-      const have=new Set(orders.map(x=>x.id));
-      const fresh=list.filter(x=>!have.has(x.id));
-      fresh.forEach(x=>orders.push(x));
-      if(fresh.length) added=true;
-      off+=list.length;
-      if(list.length<200||off>=(r.total||0)) break;
-    }
+    const get=async(off,lim)=>(await fetch("https://api.galaxylive.lk/api/orders/page?offset="+off+"&limit="+lim+"&from="+encodeURIComponent(f)+"&to="+encodeURIComponent(t.toISOString()),{headers:{Authorization:"Bearer "+token}})).json();
+    const add=(r)=>{const have=new Set(orders.map(x=>x.id));(r.orders||[]).map(window._mapApiOrder).forEach(x=>{if(!have.has(x.id)){orders.push(x);have.add(x.id);}});};
+    const r0=await get(0,50);
+    add(r0);
+    window._oRangeBusy=false; renderOrdersPage(); window._oRangeBusy=true;
+    const total=Math.min(r0.total||0,2000);
+    const offs=[]; for(let o=50;o<total;o+=200) offs.push(o);
+    if(offs.length){ const rs=await Promise.all(offs.map(o=>get(o,200))); rs.forEach(add); }
   }catch(e){console.error("oRange failed:",e); window._oRangeKey=null;}
   finally{window._oRangeBusy=false;renderOrdersPage();}
 }
@@ -4232,11 +4229,11 @@ function oPill(msg){
 
 async function oMore(scroller){
   if(window._oBusy||window._oDone)return;
-  if(window._oDone===undefined&&orders.length<200){window._oDone=true;return;}
+  if(window._oDone===undefined&&orders.length<50){window._oDone=true;return;}
   window._oBusy=true;
   oPill("Loading more orders...");
   try{
-    const off=window._oOffset??200;
+    const off=window._oOffset??50;
     const r=await window.GalaxyAPI.OrdersAPI.page(off,100);
     const list=(r.orders||[]).map(window._mapApiOrder);
     window._oOffset=off+list.length;

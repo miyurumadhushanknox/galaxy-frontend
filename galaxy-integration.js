@@ -270,7 +270,7 @@ window.fetch = async function(...args) {
       const [warehousesRes, productsRes, ordersRes, settingsRes, usersRes, financeRes] = await Promise.allSettled([
         API.WarehousesAPI.list(),
         API.ProductsAPI.page(0, 50),
-        API.OrdersAPI.list({ limit: 200 }),
+        API.OrdersAPI.list({ limit: 50 }),
         API.SettingsAPI.get(),
         API.UsersAPI.list(),
         API.FinanceAPI.list({ limit: 500 }),
