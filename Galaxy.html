@@ -2377,7 +2377,7 @@ function getF(){
 function renderProducts(){
   const filtered=getF();const total=filtered.length;
   const STEP=50;
-  if(window._pLastQ!==q){window._pLastQ=q;window._pShown=STEP;}
+  if(window._pLastN!==total){window._pLastN=total;window._pShown=STEP;}
   if(!window._pShown)window._pShown=STEP;
   const data=filtered.slice(0,window._pShown);
   document.getElementById("p-total").textContent=total;
