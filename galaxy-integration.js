@@ -1796,6 +1796,11 @@ setInterval(hideTransferBtn, 500);
 
 
 // ===== Server-side product paging helpers =====
+window._fmtDMY = function (d) {
+  const x = new Date(d);
+  if (isNaN(x)) return '';
+  return String(x.getDate()).padStart(2, '0') + '.' + String(x.getMonth() + 1).padStart(2, '0') + '.' + x.getFullYear();
+};
 window.mapApiProduct = function (p) {
   const stock = {};
   if (p.stock_levels) p.stock_levels.forEach(sl => { stock[sl.warehouse_id] = sl.quantity; });
@@ -1803,7 +1808,7 @@ window.mapApiProduct = function (p) {
     id: p.id, name: p.name, code: p.code || p.sku || '',
     price: p.selling_price, pp: p.purchase_price, stock,
     low: p.low_stock_threshold || 3, sold: p.total_sold || 0,
-    dt: p.created_at ? formatDateDMY(p.created_at) : '',
+    dt: p.created_at ? window._fmtDMY(p.created_at) : '',
     on: p.is_active !== false, images: p.images || [],
     cat: p.category || '', desc: p.description || '',
     weight: p.weight || 0, _raw: p,
