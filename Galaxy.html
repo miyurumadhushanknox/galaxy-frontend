@@ -4155,6 +4155,53 @@ function getFilteredOrders(){
   });
 }
 
+// ===== Orders: load more from the server while scrolling =====
+function oPill(msg){
+  let el=document.getElementById("o-pill");
+  if(!el){
+    el=document.createElement("div");el.id="o-pill";
+    el.style.cssText="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#18182b;color:#fff;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;display:none";
+    document.body.appendChild(el);
+  }
+  el.textContent=msg||"";el.style.display=msg?"block":"none";
+}
+
+async function oMore(scroller){
+  if(window._oBusy||window._oDone)return;
+  if(window._oDone===undefined&&orders.length<200){window._oDone=true;return;}
+  window._oBusy=true;
+  oPill("Loading more orders...");
+  try{
+    const off=window._oOffset??200;
+    const r=await window.GalaxyAPI.OrdersAPI.page(off,100);
+    const list=(r.orders||[]).map(window._mapApiOrder);
+    window._oOffset=off+list.length;
+    if(list.length<100||window._oOffset>=(r.total||0))window._oDone=true;
+    const have=new Set(orders.map(x=>x.id));
+    const fresh=list.filter(x=>!have.has(x.id));
+    if(fresh.length){
+      const st=scroller?scroller.scrollTop:0;
+      fresh.forEach(x=>orders.push(x));
+      renderOrdersPage();
+      const ns=(scroller&&document.body.contains(scroller))?scroller:document.querySelector("#mo-root .table-scroll");
+      if(ns)ns.scrollTop=st;
+    }
+  }catch(e){console.error("oMore failed:",e);}
+  finally{window._oBusy=false;oPill("");}
+}
+
+document.addEventListener("scroll",function(e){
+  const root=document.getElementById("mo-root");
+  if(!root||!root.offsetParent)return;
+  const t=(e.target===document)?document.scrollingElement:e.target;
+  if(!t||!t.contains)return;
+  if(t!==document.scrollingElement&&!t.contains(root)&&!root.contains(t))return;
+  const top=t.scrollTop;
+  if(t._lt===top)return;
+  t._lt=top;
+  if(t.scrollHeight-top-t.clientHeight<1200)oMore(t);
+},true);
+
 function downloadReceipt(oid){
   const o=orders.find(x=>x.id===oid);if(!o)return;
   const biz=window.generalSettings||{};
