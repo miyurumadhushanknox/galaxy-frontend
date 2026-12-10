@@ -4192,10 +4192,10 @@ async function oMore(scroller){
 
 document.addEventListener("scroll",function(e){
   const root=document.getElementById("mo-root");
-  if(!root||!root.offsetParent)return;
+  if(!root||root.getClientRects().length===0)return;
   const t=(e.target===document)?document.scrollingElement:e.target;
   if(!t||!t.contains)return;
-  if(t!==document.scrollingElement&&!t.contains(root)&&!root.contains(t))return;
+  if(t!==document.scrollingElement&&!t.contains(root)&&!root.contains(t)&&t.id!=="main")return;
   const top=t.scrollTop;
   if(t._lt===top)return;
   t._lt=top;
