@@ -4133,7 +4133,7 @@ function renderOrdersPage(){
                 <td style="font-weight:700;text-align:center">${L(totalSale)}</td>
                 <td style="text-align:center;white-space:nowrap;font-size:11px;color:#9090b8">${o.date}<br>${o.time||''}</td>
               </tr>`;
-            }).join('') : '<tr><td colspan="9" style="text-align:center;color:#c0c0d8;padding:48px;font-weight:700">No orders found</td></tr>'}
+            }).join('') : '<tr><td colspan="9" style="text-align:center;color:#c0c0d8;padding:48px;font-weight:700">'+(window._oRangeBusy?'Loading orders...':'No orders found')+'</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -4215,9 +4215,8 @@ async function oRange(){
       off+=list.length;
       if(list.length<200||off>=(r.total||0)) break;
     }
-    if(added) renderOrdersPage();
   }catch(e){console.error("oRange failed:",e); window._oRangeKey=null;}
-  finally{window._oRangeBusy=false;}
+  finally{window._oRangeBusy=false;renderOrdersPage();}
 }
 
 // ===== Orders: load more from the server while scrolling =====
