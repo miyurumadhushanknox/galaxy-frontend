@@ -2376,7 +2376,10 @@ function getF(){
 }
 function renderProducts(){
   const filtered=getF();const total=filtered.length;
-  const data=filtered; // no pagination — show all, scroll vertically
+  const STEP=50;
+  if(window._pLastQ!==q){window._pLastQ=q;window._pShown=STEP;}
+  if(!window._pShown)window._pShown=STEP;
+  const data=filtered.slice(0,window._pShown);
   document.getElementById("p-total").textContent=total;
   document.getElementById("p-table").innerHTML=data.length?data.map(p=>{
     const qty=tStk(p);const chk=pSel.has(p.id);
@@ -2406,8 +2409,12 @@ function renderProducts(){
             "<td style=\"color:#bbb;font-size:12px\">"+( p.dt||"\u2014")+"</td>"+
             "</tr>";
   }).join(""):"<tr><td colspan=\"14\" style=\"text-align:center;color:#c0c0d8;padding:48px;font-weight:700\">No products found</td></tr>";
+  if(total>data.length)document.getElementById("p-table").insertAdjacentHTML("beforeend",'<tr><td colspan="14" style="text-align:center;padding:14px"><button class="ra-btn" onclick="pMore()">Load more ('+(total-data.length)+' left)</button></td></tr>');
 const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents=pSel.size?"auto":"none";db.style.opacity=pSel.size?"1":"0.4";}
 }
+
+function pMore(){window._pShown=(window._pShown||50)+50;renderProducts();}
+
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;navigate("addproduct");
   document.getElementById("f-name").value=p.name;document.getElementById("f-code").value=p.code||"";document.getElementById("f-purchase").value=p.pp;document.getElementById("f-selling").value=p.price;document.getElementById("f-low").value=p.low;codeManual=true;
   warehouses.forEach(w=>{const el=document.getElementById("wh-"+w.id);if(el)el.value=p.stock[w.id]||0;});autoCalc();
