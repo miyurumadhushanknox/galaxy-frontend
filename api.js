@@ -166,6 +166,9 @@ const OrdersAPI = {
     return apiFetch(`/orders${q ? '?' + q : ''}`);
   },
 
+  page: (offset = 0, limit = 50) =>
+  apiFetch(`/orders/page?offset=${offset}&limit=${limit}`),
+
   get: (id) => apiFetch(`/orders/${id}`),
 
   create: (data) => apiFetch('/orders', {
