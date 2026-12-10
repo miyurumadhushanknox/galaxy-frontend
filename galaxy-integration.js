@@ -1825,9 +1825,10 @@ window.loadMoreProducts = async function (search) {
     }
     const have = new Set((window.products || []).map(x => x.id));
     return list.filter(x => !have.has(x.id));
-  } catch (e) {
+    } catch (e) {
+    console.error('loadMoreProducts failed:', e);
     return [];
-  } finally {
+    } finally {
     window._pLoading = false;
   }
 };
