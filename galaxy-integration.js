@@ -269,7 +269,7 @@ window.fetch = async function(...args) {
       // Load in parallel for speed
       const [warehousesRes, productsRes, ordersRes, settingsRes, usersRes, financeRes] = await Promise.allSettled([
         API.WarehousesAPI.list(),
-        API.ProductsAPI.list(),
+        API.ProductsAPI.page(0, 50),
         API.OrdersAPI.list({ limit: 200 }),
         API.SettingsAPI.get(),
         API.UsersAPI.list(),
@@ -293,6 +293,8 @@ window.fetch = async function(...args) {
 
       // ── Products ──
       if (productsRes.status === 'fulfilled' && productsRes.value) {
+        window._productsTotal = productsRes.value.total || 0;
+        window._pOffset = (productsRes.value.products || []).length;
         const prodList = (Array.isArray(productsRes.value) ? productsRes.value : (productsRes.value.products || [])).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         window.products = prodList.map(p => {
           // Convert stock_levels array to {warehouseId: qty} map
@@ -1791,3 +1793,41 @@ setInterval(hideTransferBtn, 500);
   }, 200);
 })();
 })();
+
+
+// ===== Server-side product paging helpers =====
+window.mapApiProduct = function (p) {
+  const stock = {};
+  if (p.stock_levels) p.stock_levels.forEach(sl => { stock[sl.warehouse_id] = sl.quantity; });
+  return {
+    id: p.id, name: p.name, code: p.code || p.sku || '',
+    price: p.selling_price, pp: p.purchase_price, stock,
+    low: p.low_stock_threshold || 3, sold: p.total_sold || 0,
+    dt: p.created_at ? formatDateDMY(p.created_at) : '',
+    on: p.is_active !== false, images: p.images || [],
+    cat: p.category || '', desc: p.description || '',
+    weight: p.weight || 0, _raw: p,
+    created_at: p.created_at || '', creator_name: p.creator_name || null,
+  };
+};
+
+// Returns ONLY the new products (not already loaded). Caller adds them to `products`.
+window.loadMoreProducts = async function (search) {
+  if (window._pLoading) return [];
+  window._pLoading = true;
+  try {
+    const offset = search ? 0 : (window._pOffset ?? (window.products || []).length);
+    const r = await API.ProductsAPI.page(offset, search ? 100 : 50, search || '');
+    const list = (r.products || []).map(window.mapApiProduct);
+    if (!search) {
+      window._pOffset = offset + list.length;
+      window._productsTotal = r.total;
+    }
+    const have = new Set((window.products || []).map(x => x.id));
+    return list.filter(x => !have.has(x.id));
+  } catch (e) {
+    return [];
+  } finally {
+    window._pLoading = false;
+  }
+};
