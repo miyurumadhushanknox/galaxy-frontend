@@ -842,7 +842,7 @@ tbody tr:hover .row-actions{display:flex}
       </button>
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <input class="search-input" type="text" id="p-search" placeholder="Search" oninput="renderProducts()">
+        <input class="search-input" type="text" id="p-search" placeholder="Search" oninput="renderProducts();pSrv()">
       </div>
       <button onclick="openStockHistory()" style="display:inline-flex;align-items:center;gap:7px;padding:9px 15px;border:1.5px solid #e4e4f0;border-radius:10px;background:#fff;color:#18182b;font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap">
         <svg viewBox="0 0 16 16" fill="none" style="width:14px;height:14px"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.5V8l2.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2 8a6 6 0 018-5.66" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="2 2"/></svg>
@@ -2380,7 +2380,7 @@ function renderProducts(){
   if(window._pLastN!==total){window._pLastN=total;window._pShown=STEP;}
   if(!window._pShown)window._pShown=STEP;
   const data=filtered.slice(0,window._pShown);
-  document.getElementById("p-total").textContent=total;
+  document.getElementById("p-total").textContent=(window._productsTotal&&!document.getElementById("p-search").value)?Math.max(total,window._productsTotal):total;
   document.getElementById("p-table").innerHTML=data.length?data.map(p=>{
     const qty=tStk(p);const chk=pSel.has(p.id);
     const whStr=warehouses.map(w=>w.name.split(" ")[0]+":"+wStk(p,w.id)).join(" \u00b7 ");
@@ -2413,7 +2413,24 @@ function renderProducts(){
 const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents=pSel.size?"auto":"none";db.style.opacity=pSel.size?"1":"0.4";}
 }
 
-function pMore(){if((window._pShown||50)>=(window._pTotal||0))return;window._pShown=(window._pShown||50)+50;renderProducts();}
+let _pT;
+function pSrv(){
+  clearTimeout(_pT);
+  _pT=setTimeout(async()=>{
+    const s=document.getElementById("p-search").value.trim();
+    if(!s||products.length>=(window._productsTotal||0))return;
+    const fresh=await window.loadMoreProducts(s);
+    if(fresh.length){fresh.forEach(x=>products.push(x));renderProducts();}
+  },350);
+}
+
+async function pMore(){
+  if((window._pShown||50)<(window._pTotal||0)){window._pShown=(window._pShown||50)+50;renderProducts();return;}
+  if(document.getElementById("p-search")?.value)return;
+  if(products.length>=(window._productsTotal||0))return;
+  const fresh=await window.loadMoreProducts();
+  if(fresh.length){fresh.forEach(x=>products.push(x));window._pLastN=getF().length;window._pShown=(window._pShown||50)+50;renderProducts();}
+}
 document.addEventListener("scroll",function(e){const t=document.getElementById("p-table");if(!t||!e.target||e.target===document||!e.target.contains||!e.target.contains(t))return;if(e.target.scrollTop+e.target.clientHeight>=e.target.scrollHeight-300)pMore();},true);
 
 function editProduct(id){const p=products.find(x=>x.id===id);if(!p)return;navigate("addproduct");
