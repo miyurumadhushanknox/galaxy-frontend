@@ -168,6 +168,9 @@ const OrdersAPI = {
 
   page: (offset = 0, limit = 50) =>
   apiFetch(`/orders/page?offset=${offset}&limit=${limit}`),
+  
+  summary: (qs = '') => apiFetch(`/orders/summary${qs}`),
+  searchPage: (search, limit = 200) => apiFetch(`/orders/page?offset=0&limit=${limit}&search=${encodeURIComponent(search)}`),
 
   get: (id) => apiFetch(`/orders/${id}`),
 

@@ -4018,9 +4018,16 @@ function renderOrdersPage(){
 }) : _baseOrders;
   const counts = {};
   ORDER_STATUSES.forEach(s=>counts[s.key]=0);
+  oLoadSummary();
+  const _S0=window._oSum, _S=(_S0&&_S0.key===oSumKey()&&!_S0.failed)?_S0:null;
   statOrders.forEach(o=>{ if(counts[o.status]!==undefined) counts[o.status]++; });
-  const totalRev = statOrders.filter(o=>o.status==='delivered').reduce((a,o)=>a+ordSubtotal(o),0);
-  const totalProfit = statOrders.filter(o=>o.status==='delivered').reduce((a,o)=>a+ordProfit(o),0);
+  if(_S) ORDER_STATUSES.forEach(s=>counts[s.key]=_S.counts[s.key]||0);
+  const totalRev = _S?_S.revenue:statOrders.filter(o=>o.status==='delivered').reduce((a,o)=>a+ordSubtotal(o),0);
+  const totalProfit = _S?_S.profit:statOrders.filter(o=>o.status==='delivered').reduce((a,o)=>a+ordProfit(o),0);
+  const _nonC = statOrders.filter(o=>!['cancelled','returned','refunded'].includes(o.status));
+  const _refSp = statOrders.filter(o=>o.status==='refunded').reduce((a,o)=>a+o.items.reduce((s,i)=>s+i.sp*i.qty,0),0);
+  const expRev = _S?_S.expectedRevenue:(_nonC.reduce((a,o)=>a+ordSubtotal(o),0)-_refSp);
+  const expProfit = _S?_S.expectedProfit:(_nonC.reduce((a,o)=>a+ordProfit(o),0)-_refSp);
   const totalCancel = statOrders.filter(o=>o.status==='cancelled').length;
 
   root.innerHTML = `
@@ -4036,11 +4043,11 @@ function renderOrdersPage(){
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px">
       <div class="card" style="margin-bottom:0;padding:14px 16px">
         <div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Total orders</div>
-        <div style="font-size:24px;font-weight:900;color:#18182b">${statOrders.length}</div>
+        <div style="font-size:24px;font-weight:900;color:#18182b">${_S?_S.total:statOrders.length}</div>
         <div style="font-size:11px;color:#9090b8;font-weight:600;margin-top:2px">${moDateFilter?"In range":"All time"}</div>
       </div>
       ${window._canAddOrder !== false && currentUser.role!=='sales' && currentUser.role!=='delivery' ? `<div class="card" style="margin-bottom:0;padding:14px 16px"><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Revenue (delivered)</div><div style="font-size:24px;font-weight:900;color:#16a34a">${L(totalRev)}</div><div style="font-size:11px;color:#16a34a;font-weight:600;margin-top:2px">Profit: ${L(totalProfit)}</div></div>` : ""}
-      ${window._canAddOrder !== false && currentUser.role!=='sales' && currentUser.role!=='delivery' ? `<div class="card" style="margin-bottom:0;padding:14px 16px"><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Expected Revenue (all orders)</div><div style="font-size:24px;font-weight:900;color:#18182b">${L(statOrders.filter(o=>!['cancelled','returned','refunded'].includes(o.status)).reduce((a,o)=>a+ordSubtotal(o),0)-statOrders.filter(o=>o.status==='refunded').reduce((a,o)=>a+o.items.reduce((s,i)=>s+i.sp*i.qty,0),0))}</div><div style="font-size:11px;color:#9090b8;font-weight:600;margin-top:2px">Expected profit: ${L(statOrders.filter(o=>!['cancelled','returned','refunded'].includes(o.status)).reduce((a,o)=>a+ordProfit(o),0)-statOrders.filter(o=>o.status==='refunded').reduce((a,o)=>a+o.items.reduce((s,i)=>s+i.sp*i.qty,0),0))}</div></div>` : ""}
+      ${window._canAddOrder !== false && currentUser.role!=='sales' && currentUser.role!=='delivery' ? `<div class="card" style="margin-bottom:0;padding:14px 16px"><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Expected Revenue (all orders)</div><div style="font-size:24px;font-weight:900;color:#18182b">${L(expRev)}</div><div style="font-size:11px;color:#9090b8;font-weight:600;margin-top:2px">Expected profit: ${L(expProfit)}</div></div>` : ""}
     </div>
 
     <!-- Status stat cards — 7 statuses -->
@@ -4059,7 +4066,7 @@ function renderOrdersPage(){
       ${window._canAddOrder !== false ? `<button class="btn-add" onclick="navigate('placeorder')"><svg viewBox="0 0 16 16" fill="none" style="width:13px;height:13px"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Add Order</button>` : ''}
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <input class="search-input" type="text" id="mo-search" placeholder="Search orders…" value="${moSearch}" oninput="moSearch=this.value;renderOrdersPage()">
+        <input class="search-input" type="text" id="mo-search" placeholder="Search orders…" value="${moSearch}" oninput="moSearch=this.value;renderOrdersPage();oSrv()">
       </div>
       ${moStatusFilter!=='all'?`<button onclick="moStatusFilter='all';renderOrdersPage()" style="padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:10px;background:#fff;color:#e8220e;font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">✕ ${ORDER_STATUSES.find(s=>s.key===moStatusFilter)?.label}</button>`:''}
     </div>
@@ -4153,6 +4160,47 @@ function getFilteredOrders(){
     }
     return true;
   });
+}
+
+// ===== Orders: full stat totals + server search =====
+function oSumKey(){
+  const f=moDateFilter?(new Date(moDateFilter.from).getTime()+"-"+new Date(moDateFilter.to).getTime()):"all";
+  return f+"|"+(currentUser.role==='sales'?currentUser.name.trim():"");
+}
+async function oLoadSummary(){
+  if(window._oSumBusy)return;
+  const key=oSumKey(), S=window._oSum;
+  if(S&&S.key===key&&Date.now()-S.at<10000)return;
+  window._oSumBusy=true;
+  try{
+    const p=new URLSearchParams();
+    if(moDateFilter){
+      p.set("from",new Date(moDateFilter.from).toISOString());
+      const t=new Date(moDateFilter.to);t.setHours(23,59,59,999);
+      p.set("to",t.toISOString());
+    }
+    if(currentUser.role==='sales')p.set("addedBy",currentUser.name.trim());
+    const r=await window.GalaxyAPI.OrdersAPI.summary("?"+p.toString());
+    window._oSum=Object.assign({key:key,at:Date.now()},r);
+  }catch(e){
+    console.error("oLoadSummary failed:",e);
+    window._oSum={key:key,at:Date.now(),failed:true};
+  }finally{window._oSumBusy=false;}
+  const rt=document.getElementById("mo-root");
+  if(rt&&rt.getClientRects().length)renderOrdersPage();
+}
+function oSrv(){
+  clearTimeout(window._oST);
+  const q=(moSearch||"").trim();
+  if(!q)return;
+  window._oST=setTimeout(async function(){
+    try{
+      const r=await window.GalaxyAPI.OrdersAPI.searchPage(q,200);
+      const have=new Set(orders.map(x=>x.id));
+      const fresh=(r.orders||[]).map(window._mapApiOrder).filter(x=>!have.has(x.id));
+      if(fresh.length){fresh.forEach(x=>orders.push(x));renderOrdersPage();}
+    }catch(e){console.error("oSrv failed:",e);}
+  },350);
 }
 
 // ===== Orders: load more from the server while scrolling =====
