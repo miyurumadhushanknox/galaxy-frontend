@@ -8184,7 +8184,7 @@ function can(action){
     'nav.placeorder':    ['owner','admin','manager','sales'],
     'nav.reports':       ['owner','admin','manager','accountant'],
     'nav.users':         ['owner','admin'],
-    'nav.general':       ['owner','admin','manager','stockkeeper','delivery','accountant'],
+    'nav.general':       ['owner','admin','manager','delivery','accountant'],
     'nav.billing':       ['owner','accountant','admin'],
     // item stock
     'stock.viewprice':   ['owner','admin','manager','stockkeeper','accountant'],
@@ -8218,7 +8218,7 @@ function applyPermissions(){
     const el=document.getElementById(id);
     if(el) el.style.display = (role==='sales') ? 'none' : '';
   });
-  
+
   // ── Sidebar nav items ──
   const navRules = {
     'nav-itemstock':  can('nav.itemstock'),
