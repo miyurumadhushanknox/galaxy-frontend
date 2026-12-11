@@ -245,6 +245,10 @@ tbody tr:hover .row-actions{display:flex}
   .db-charts-row{grid-template-columns:1fr!important;gap:12px}
   .db-bottom-row{grid-template-columns:1fr!important;gap:12px}
 
+  /* Stop dashboard grid items from stretching past the phone screen */
+  #dashboard-root [style*="display:grid"] > *{min-width:0!important}
+  #dashboard-root canvas{max-width:100%!important}
+
   /* Make all inline grids single-column on mobile */
   [style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr!important}
   [style*="grid-template-columns:1.6fr 1fr"]{grid-template-columns:1fr!important}
