@@ -413,6 +413,31 @@ if (typeof window.renderGeneralPage === 'function') {
             window.renderUsersPage();
           }
         }
+      
+        // Auto-refresh last login / status on the Users page (every 20s while it is open)
+        if (!window._usersPollOn) {
+          window._usersPollOn = true;
+          setInterval(async () => {
+            try {
+              const pg = document.getElementById('page-users');
+              if (!pg || !pg.classList.contains('active') || document.hidden) return;
+              const tk = localStorage.getItem('galaxy_token');
+              const r = await fetch('https://api.galaxylive.lk/api/users', { headers: { 'Authorization': 'Bearer ' + tk } });
+              if (!r.ok) return;
+              const d = await r.json();
+              const list = Array.isArray(d) ? d : (d.users || []);
+              let changed = false;
+              list.forEach(u => {
+                const ex = (window.systemUsers || []).find(x => x.id === u.id);
+                if (!ex) return;
+                const ll = u.last_login ? (formatDateDMY(u.last_login) + ' ' + new Date(u.last_login).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : '—';
+                const st = u.status !== false;
+                if (ex.lastLogin !== ll || ex.status !== st) { ex.lastLogin = ll; ex.status = st; changed = true; }
+              });
+              if (changed && typeof window.renderUsersPage === 'function') window.renderUsersPage();
+            } catch (e) {}
+          }, 20000);
+        }
       }
 
       // ── Finance ──
