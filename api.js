@@ -43,7 +43,7 @@ async function apiFetch(path, options = {}) {
     headers
   });
 
-  if (res.status === 401) {
+  if (res.status === 401 && path !== '/auth/login') {
     Auth.clear();
     window.location.reload();
     return;
