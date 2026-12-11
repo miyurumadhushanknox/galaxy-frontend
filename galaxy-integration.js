@@ -404,7 +404,7 @@ if (typeof window.renderGeneralPage === 'function') {
           password:  '',  // never sent from backend
           role:      u.role,
           status:    u.status !== false,
-          lastLogin: u.last_login ? formatDateDMY(u.last_login) : '—',
+          lastLogin: u.last_login ? (formatDateDMY(u.last_login) + ' ' + new Date(u.last_login).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })) : '—',
           commission: { on: u.commission_on||false, method: u.commission_method||'percent', percent: u.commission_percent||0, perUnit: u.commission_per_unit||0, minCapOn: u.commission_min_cap_on||false, minCap: u.commission_min_cap||0 },
         }));
         if (typeof window.renderUsersPage === 'function') {
