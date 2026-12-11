@@ -9649,34 +9649,62 @@ function renderDashboardPage(){
   }
 
   // Sales: limited dashboard
-  if(_role === 'sales'){
+    if(_role === 'sales'){
     const _users = window.systemUsers || [];
     const _salesUser = _users.find(u => u.username === _cu.username) || {};
-    const myOrders = (window.orders || orders || []).filter(o => o.salesperson === _cu.username || o.createdBy === _cu.username || o.userId === _cu.id || o.addedBy?.trim() === _cu.name?.trim());
-    const myRevenue = myOrders.filter(o=>o.status==='delivered').reduce((a,o)=>a+ordSubtotal(o),0);
-    const myCommission = _salesUser.commission && _salesUser.commission.on ? (
-      _salesUser.commission.method === 'percent'
-        ? myRevenue * (_salesUser.commission.percent||0) / 100
-        : Math.max(0, myOrders.filter(o=>o.status==='delivered').reduce((a,o)=>a+o.items.reduce((b,i)=>b+i.qty,0),0) - (_salesUser.commission.minCapOn?(_salesUser.commission.minCap||0):0)) * (_salesUser.commission.perUnit||0)
+    if(!window._salesPeriod) window._salesPeriod = 'month';
+    const sp = window._salesPeriod;
+    const _n = new Date();
+    let _f, _t;
+    if(sp === 'today'){
+      _f = new Date(_n.getFullYear(), _n.getMonth(), _n.getDate());
+      _t = new Date(_n.getFullYear(), _n.getMonth(), _n.getDate(), 23,59,59,999);
+    } else if(sp === 'last'){
+      _f = new Date(_n.getFullYear(), _n.getMonth()-1, 1);
+      _t = new Date(_n.getFullYear(), _n.getMonth(), 0, 23,59,59,999);
+    } else {
+      _f = new Date(_n.getFullYear(), _n.getMonth(), 1);
+      _t = new Date(_n.getFullYear(), _n.getMonth()+1, 0, 23,59,59,999);
+    }
+    const _key = sp + '|' + _f.toISOString();
+    const _have = window._mySum && window._mySum.key === _key;
+    const S = _have ? window._mySum.data : null;
+    if(!_have && window._mySumBusy !== _key){
+      window._mySumBusy = _key;
+      fetch('https://api.galaxylive.lk/api/orders/my-summary?from=' + encodeURIComponent(_f.toISOString()) + '&to=' + encodeURIComponent(_t.toISOString()), { headers: { Authorization: 'Bearer ' + localStorage.getItem('galaxy_token') } })
+        .then(r => r.json())
+        .then(d => { window._mySum = { key: _key, data: d }; })
+        .catch(() => { window._mySum = { key: _key, data: { orders:0, deliveredOrders:0, revenue:0, qty:0 } }; })
+        .finally(() => { window._mySumBusy = null; if(document.getElementById('sales-dash')) renderDashboardPage(); });
+    }
+    const rev = S ? (Number(S.revenue) || 0) : 0;
+    const qty = S ? (Number(S.qty) || 0) : 0;
+    const _c = _salesUser.commission;
+    const myCommission = _c && _c.on ? (
+      _c.method === 'percent'
+        ? rev * (_c.percent || 0) / 100
+        : Math.max(0, qty - (_c.minCapOn ? (_c.minCap || 0) : 0)) * (_c.perUnit || 0)
     ) : null;
     const _prods = window.products || products || [];
     const lowStock = _prods.filter(p=>{const q=Object.values(p.stock||{}).reduce((a,b)=>a+b,0);return p.low&&q<=p.low;});
+    const _btn = (k,l) => `<button onclick="window._salesPeriod='${k}';renderDashboardPage()" style="padding:7px 14px;border-radius:10px;border:1.5px solid ${sp===k?'#e8220e':'#e4e4f0'};background:${sp===k?'#fff1ef':'#fff'};color:${sp===k?'#e8220e':'#18182b'};font-weight:700;font-size:12px;cursor:pointer">${l}</button>`;
     root.innerHTML = `
-      <div style="padding:24px;max-width:900px;margin:0 auto">
-        <div style="font-size:20px;font-weight:800;color:#18182b;margin-bottom:20px">My Dashboard</div>
+      <div id="sales-dash" style="padding:24px;max-width:900px;margin:0 auto">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:20px">
+          <div style="font-size:20px;font-weight:800;color:#18182b">My Dashboard</div>
+          <div style="display:flex;gap:8px">${_btn('today','Today')}${_btn('month','This month')}${_btn('last','Last month')}</div>
+        </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px">
           <div style="background:#fff;border-radius:16px;padding:20px;border:1.5px solid #f0f0f8">
             <div style="font-size:12px;font-weight:700;color:#9090b8;text-transform:uppercase;letter-spacing:.5px">My Orders</div>
-            <div style="font-size:28px;font-weight:800;color:#18182b;margin-top:8px">${myOrders.length}</div>
+            <div style="font-size:28px;font-weight:800;color:#18182b;margin-top:8px">${S ? S.orders : '…'}</div>
+            <div style="font-size:12px;color:#9090b8;margin-top:4px">${S ? S.deliveredOrders + ' delivered' : ''}</div>
           </div>
           <div style="background:#fff;border-radius:16px;padding:20px;border:1.5px solid #f0f0f8">
             <div style="font-size:12px;font-weight:700;color:#9090b8;text-transform:uppercase;letter-spacing:.5px">My Commission</div>
-            <div style="font-size:28px;font-weight:800;color:#18182b;margin-top:8px">Rs ${myCommission !== null ? myCommission.toLocaleString() : '0'}</div>
+            <div style="font-size:28px;font-weight:800;color:#18182b;margin-top:8px">${S ? 'Rs ' + (myCommission !== null ? myCommission.toLocaleString() : '0') : '…'}</div>
+            <div style="font-size:12px;color:#9090b8;margin-top:4px">${sp==='today'?'Today':sp==='last'?'Last month':'This month'}</div>
           </div>
-          ${false ? `<div style="background:#fff8f6;border-radius:16px;padding:20px;border:1.5px solid #fde8e4">
-            <div style="font-size:12px;font-weight:700;color:#e8220e;text-transform:uppercase;letter-spacing:.5px">My Commission</div>
-            <div style="font-size:28px;font-weight:800;color:#e8220e;margin-top:8px">Rs ${myCommission.toLocaleString()}</div>
-          </div>` : ''}
         </div>
         <div style="background:#fff;border-radius:16px;padding:20px;border:1.5px solid #f0f0f8">
           <div style="font-size:14px;font-weight:700;color:#18182b;margin-bottom:12px">Low Stock Alert</div>
