@@ -7886,7 +7886,7 @@ function renderUsersPage(){
       </button>
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <input class="search-input" type="text" id="user-search" placeholder="Search by name, username, role…" value="${userSearch}" oninput="userSearch=this.value;renderUsersPage()">
+        <input class="search-input" type="text" id="user-search" placeholder="Search by name, username, role…" value="${userSearch}" oninput="var p=this.selectionStart;userSearch=this.value;renderUsersPage();var e=document.getElementById('user-search');e.focus();e.setSelectionRange(p,p)">
       </div>
     </div>
 
