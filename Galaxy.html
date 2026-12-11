@@ -8184,7 +8184,7 @@ function can(action){
     'nav.placeorder':    ['owner','admin','manager','sales'],
     'nav.reports':       ['owner','admin','manager','accountant'],
     'nav.users':         ['owner','admin'],
-    'nav.general':       ['owner','admin','manager','delivery','accountant'],
+    'nav.general':       ['owner','admin','manager','accountant'],
     'nav.billing':       ['owner','accountant','admin'],
     // item stock
     'stock.viewprice':   ['owner','admin','manager','stockkeeper','accountant'],
@@ -8258,7 +8258,7 @@ function applyPermissions(){
 // Delivery: hide Inventory nav label
 if(role==='delivery'){
   document.querySelectorAll('.nav-label').forEach(el=>{
-    if(el.textContent.trim()==='Inventory') el.style.display='none';
+    if(['Inventory','Analytics'].includes(el.textContent.trim())) el.style.display='none';
   });
 }
 // Manager: show Analytics nav label
