@@ -10187,7 +10187,10 @@ function gsOpenDeliveryModal(i){
   document.getElementById('gs-delivery-modal-body').innerHTML=gsDeliveryModalBody(_gsDeliveryEditIdx);
   document.getElementById('gs-delivery-modal-actions').innerHTML=(i>=0?'<button onclick="gsConfirmDeleteDelivery('+_gsDeliveryEditIdx+');gsCloseDeliveryModal()" style="flex:1;padding:10px;border:1.5px solid #e8220e;border-radius:10px;background:#fff;color:#e8220e;font-size:13px;font-weight:700;cursor:pointer">Delete</button>':'')+'<button onclick="gsSaveDeliveryModal()" style="flex:2;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:700;cursor:pointer">Save</button>';
   document.body.appendChild(m);m.style.display='flex';
-  { const _ro=gsReadOnly(); const _act=document.getElementById('gs-delivery-modal-actions'); const _bd=document.getElementById('gs-delivery-modal-body'); if(_act) _act.style.display=_ro?'none':'flex'; if(_bd){ if(_ro) _bd.setAttribute('inert',''); else _bd.removeAttribute('inert'); } }
+    { const _ro=gsReadOnly(); 
+      const _act=document.getElementById('gs-delivery-modal-actions'); 
+      const _bd=document.getElementById('gs-delivery-modal-body'); if(_act) _act.style.display=_ro?'none':'flex'; if(_bd){ if(_ro) _bd.setAttribute('inert',''); 
+      else _bd.removeAttribute('inert'); } }
 }
 
 function gsConfirmDeleteDelivery(i){
