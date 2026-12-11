@@ -4501,7 +4501,7 @@ function openViewOrder(id){
               <div style="font-size:12px;font-weight:700;color:#18182b;margin-top:2px">${L(i.sp*i.qty)}</div>
             </div>
         </div>
-        ${currentUser.role!=='sales'?`
+        ${can('stock.viewprice')?`
         <div style="border-top:1px solid #f0f0f6;margin-top:8px;padding-top:8px"><div style="font-size:10px;color:#9090b8;margin-bottom:5px;font-weight:600">PER PRODUCT</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
           <span style="background:#f5f5fb;border-radius:6px;padding:4px 8px;font-size:11px;color:#9090b8">Purchase price: <b style="color:#18182b">${L(i.pp)}</b></span>
           <span style="background:#f5f5fb;border-radius:6px;padding:4px 8px;font-size:11px;color:#9090b8">Actual sale: <b style="color:#18182b">${L(i.sp)}</b></span>
@@ -4525,7 +4525,7 @@ function openViewOrder(id){
             <span style="font-size:12px;color:#9090b8;font-weight:600">Total Sale</span>
             <span style="font-size:12px;font-weight:700;color:#18182b">${L(grandTotal)}</span>
           </div>
-          ${currentUser.role!=='sales'?`
+          ${can('stock.viewprice')?`
           <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid #f0f0f6">
             <span style="font-size:12px;color:#9090b8;font-weight:600">Total Cost</span>
             <span style="font-size:12px;font-weight:700;color:#18182b">${L(totalCost)}</span>
