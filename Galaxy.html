@@ -6760,7 +6760,7 @@ function renderGeneralPage(){
             <div><label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:5px">Phone</label><input id="gs-biz-phone" type="text" value="${gs.bizPhone}" placeholder="07X XXX XXXX" style="width:100%;padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:9px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'"></div>
           </div>
         </div>
-        ${gsReadOnly()?'':`<button onclick="saveGeneralSettings()" style="width:100%;padding:11px 0;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px"><svg viewBox="0 0 14 14" fill="none" style="width:12px;height:12px"><path d="M2 7l3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Save settings</button>`}
+        ${(gsReadOnly()||!_gsCanBiz)?'':`<button onclick="saveGeneralSettings()" style="width:100%;padding:11px 0;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px"><svg viewBox="0 0 14 14" fill="none" style="width:12px;height:12px"><path d="M2 7l3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Save settings</button>`}
       </div>
 
       <!-- DELIVERY TAB -->
@@ -6845,7 +6845,7 @@ function renderGeneralPage(){
 
 <!-- PAYMENT TAB -->
 <div ${gsReadOnly()?'inert':''} style="display:${tab==='payment'?'block':'none'}">
-  
+
   <!-- PAYMENT METHODS -->
   <div class="card" style="margin-bottom:12px">
     <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:14px">Standard Payment Methods</div>
@@ -10187,7 +10187,7 @@ function gsOpenDeliveryModal(i){
   document.getElementById('gs-delivery-modal-body').innerHTML=gsDeliveryModalBody(_gsDeliveryEditIdx);
   document.getElementById('gs-delivery-modal-actions').innerHTML=(i>=0?'<button onclick="gsConfirmDeleteDelivery('+_gsDeliveryEditIdx+');gsCloseDeliveryModal()" style="flex:1;padding:10px;border:1.5px solid #e8220e;border-radius:10px;background:#fff;color:#e8220e;font-size:13px;font-weight:700;cursor:pointer">Delete</button>':'')+'<button onclick="gsSaveDeliveryModal()" style="flex:2;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:700;cursor:pointer">Save</button>';
   document.body.appendChild(m);m.style.display='flex';
-  { const _ro=gsReadOnly(); const _act=document.getElementById('gs-delivery-modal-actions'); const _bd=document.getElementById('gs-delivery-modal-body'); if(_act) _act.style.display=_ro?'none':''; if(_bd){ if(_ro) _bd.setAttribute('inert',''); else _bd.removeAttribute('inert'); } }
+  { const _ro=gsReadOnly(); const _act=document.getElementById('gs-delivery-modal-actions'); const _bd=document.getElementById('gs-delivery-modal-body'); if(_act) _act.style.display=_ro?'none':'flex'; if(_bd){ if(_ro) _bd.setAttribute('inert',''); else _bd.removeAttribute('inert'); } }
 }
 
 function gsConfirmDeleteDelivery(i){
