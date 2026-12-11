@@ -6741,7 +6741,7 @@ function renderGeneralPage(){
 
       <!-- BUSINESS TAB -->
       <div style="display:${tab==='business'?'block':'none'}">
-        <div class="card" style="margin-bottom:12px;display:${_gsCanBiz?'block':'none'}">
+        <div class="card" ${gsReadOnly()?'inert':''} style="margin-bottom:12px;display:${_gsCanBiz?'block':'none'}">
           <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px">Business Info</div>
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #f0f0f6">
             <div style="width:50px;height:50px;border-radius:10px;border:1.5px solid #e4e4f0;overflow:hidden;background:#f8f8fc;display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer" onclick="document.getElementById('gs-logo-input').click()">
@@ -6760,7 +6760,7 @@ function renderGeneralPage(){
             <div><label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:5px">Phone</label><input id="gs-biz-phone" type="text" value="${gs.bizPhone}" placeholder="07X XXX XXXX" style="width:100%;padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:9px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'"></div>
           </div>
         </div>
-        <button onclick="saveGeneralSettings()" style="width:100%;padding:11px 0;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px"><svg viewBox="0 0 14 14" fill="none" style="width:12px;height:12px"><path d="M2 7l3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Save settings</button>
+        ${gsReadOnly()?'':`<button onclick="saveGeneralSettings()" style="width:100%;padding:11px 0;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:12px"><svg viewBox="0 0 14 14" fill="none" style="width:12px;height:12px"><path d="M2 7l3 3 7-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Save settings</button>`}
       </div>
 
       <!-- DELIVERY TAB -->
@@ -8209,6 +8209,8 @@ function can(action){
   if(!allowed) return true; // unknown action = allow
   return allowed.includes(role);
 }
+
+function gsReadOnly(){ return currentUser?.role==='accountant'; }
 
 function applyPermissions(){
   const role = currentUser?.role||'staff';
