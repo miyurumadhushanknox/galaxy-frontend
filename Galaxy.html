@@ -6719,14 +6719,14 @@ function renderGeneralPage(){
   const _gsCanBiz=can('settings.bizinfo');
   const _gsCanTime=can('settings.timecurr');
   const gs=generalSettings;
-  const tab=_gsTab||'business';
+  const tab=(_gsTab==='business'&&!_gsCanBiz)?'delivery':(_gsTab||'business');
   const tabs=[
     {id:'business',label:'Business'},
     {id:'delivery',label:'Delivery'},
     {id:'payment',label:'Payment'},
     {id:'notifications',label:'Notifications'},
     {id:'system',label:'System Settings'},
-  ];
+  ].filter(t=>t.id!=='business'||_gsCanBiz);
   root.innerHTML=`
   <div style="display:flex;flex-direction:column;height:calc(100vh - 110px)">
     <!-- Tab bar -->
