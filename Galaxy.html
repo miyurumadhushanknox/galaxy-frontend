@@ -215,6 +215,7 @@ tbody tr:hover .row-actions{display:flex}
 #mob-menu-btn{display:none;width:36px;height:36px;border-radius:10px;border:1.5px solid #e4e4f0;background:#fff;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0}
 #mob-bottom-nav{display:none}
 
+@media(max-width:768px){
 .pf-acc{margin-bottom:12px;border-radius:16px;background:#fff;border:1.5px solid #f0f0f8}
 .pf-acc summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:15px 18px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:14px;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;border-radius:14px}
 .pf-acc summary::-webkit-details-marker{display:none}
@@ -222,6 +223,12 @@ tbody tr:hover .row-actions{display:flex}
 .pf-acc[open] summary{border-radius:14px 14px 0 0}
 .pf-acc[open] summary::after{transform:rotate(90deg)}
 .pf-acc-body{padding:16px 18px}
+}
+@media(min-width:769px){
+  .pf-acc>summary{list-style:none;pointer-events:none;cursor:default}
+  .pf-acc>summary::-webkit-details-marker{display:none}
+}
+
 
 @media(max-width:768px){
 
@@ -5324,7 +5331,10 @@ function renderProfilePage(){
       </div>
     </div>
   `;
+  if(window.innerWidth>768){root.querySelectorAll('details.pf-acc').forEach(d=>{d.open=true;d.classList.add('card');const s=d.querySelector('summary');if(s)s.classList.add('card-title');});}
 }
+
+
 
 function saveProfile(){
   if(!currentUser)return;
