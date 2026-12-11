@@ -1,0 +1,7 @@
+/* ═══ Galaxy — phone-only styles (screens up to 768px) ═══
+   Every new phone fix goes inside this block. Desktop never sees it. */
+@media (max-width: 768px) {
+
+  /* add phone fixes below, one page at a time */
+
+}
