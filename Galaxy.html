@@ -8132,7 +8132,7 @@ function openViewUser(id){
     </div>
     ${!(currentUser.role==='admin' && u.role==='owner')?`<div style="display:flex;gap:10px;margin-top:18px">
   <button onclick="openEditUser('${u.id}')" style="flex:1;padding:12px;background:#e8220e;color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">Edit user</button>
-  <button onclick="confirmDeleteUser('${u.id}')" style="flex:1;padding:12px;background:#f5f5f8;color:#e8220e;border:1.5px solid #e8220e;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">Delete user</button>
+  ${u.role==='owner'?'':`<button onclick="confirmDeleteUser('${u.id}')" style="flex:1;padding:12px;background:#f5f5f8;color:#e8220e;border:1.5px solid #e8220e;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer">Delete user</button>`}
   </div>`:''}
   `;
   document.getElementById('m-viewuser').classList.add('open');
@@ -8155,6 +8155,7 @@ function confirmDeleteUser(id){
 }
 
 function deleteUser(id){
+  const _du=(window.systemUsers||[]).find(x=>x.id===id); if(_du && _du.role==='owner') return;
   window.systemUsers=(window.systemUsers||[]).filter(x=>x.id!==id);
   document.getElementById('m-viewuser').classList.remove('open');
   renderUsersPage();
