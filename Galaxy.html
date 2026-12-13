@@ -9976,7 +9976,7 @@ function renderDashboardPage(){
               </tr>`;
             }).join('')}
             </tbody></table>
-            ${recentOrders.length>6?`<button onclick="navigate('reports')" style="margin-top:8px;width:100%;padding:8px;border:1.5px solid #f0f0f8;border-radius:8px;background:#fff;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">View more (${recentOrders.length-6})</button>`:''}
+            ${recentOrders.length>=6?`<button onclick="navigate('reports')" style="margin-top:8px;width:100%;padding:8px;border:1.5px solid #f0f0f8;border-radius:8px;background:#fff;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">View more</button>`:''}
           </div>`:dbEmpty('✨','Your first order is just a click away','Place an order and it shows up right here.')}
         </div>
         <!-- Stock alerts -->
