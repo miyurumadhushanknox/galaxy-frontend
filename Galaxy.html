@@ -9958,7 +9958,7 @@ function renderDashboardPage(){
         </div>
       </div>
       <!-- ROW: Recent orders (left) + Stock alerts (right) -->
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
         <!-- Recent orders -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
@@ -10013,7 +10013,7 @@ function renderDashboardPage(){
         <!-- Top selling products (flat list) -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span style="font-size:22px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Top selling products</span></div>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Top selling products</span></div>
             ${topProds.length?`<span onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;flex-shrink:0">View all →</span>`:''}
           </div>
           ${topProds.length?`<div style="display:flex;flex-direction:column;gap:2px">
