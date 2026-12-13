@@ -9895,11 +9895,10 @@ function renderDashboardPage(){
 
       <!-- Revenue chart — grows to match the announcement card -->
       <div class="card" style="margin-bottom:0;padding:14px;flex:1;display:flex;flex-direction:column">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px">
           <div style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span><span style="font-size:17px;font-weight:800;color:#18182b">Revenue trend</span></div>
-          <div style="display:flex;background:#f4f4fa;border-radius:20px;padding:3px">${[['7d','Last 7 days'],['6m','Last 6 months']].map(([k,t])=>{const on=(window._dbRevMode||'7d')===k;return`<span onclick="window._dbRevMode='${k}';renderDashboardPage()" style="cursor:pointer;font-size:12px;font-weight:800;padding:6px 14px;border-radius:20px;white-space:nowrap;background:${on?'#e8220e':'transparent'};color:${on?'#fff':'#9090b8'}">${t}</span>`}).join('')}</div>
+          <span style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;white-space:nowrap">${({today:'Today',yesterday:'Yesterday',month:'This month'})[window._dbPeriod||'month']||'This month'}</span>
         </div>
-        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px">${[['Revenue','#ff5a30'],['Profit','#16a34a'],['Purchase cost','#b4b4d6']].map(([t,c])=>`<span style="font-size:11px;font-weight:700;color:#5b5b86;display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:${c}"></span>${t}</span>`).join('')}</div>
         <div class="rev-two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1">
           ${[['db-rev-exp','Expected','All active orders'],['db-rev-del','Delivered','Delivered orders only']].map(([id,t,s])=>`<div style="background:#f4f4fa;border-radius:16px;padding:12px;display:flex;flex-direction:column;min-width:0"><div style="font-size:14px;font-weight:800;color:#18182b">${t}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:8px">${s}</div><div style="position:relative;width:100%;flex:1;min-height:200px"><canvas id="${id}" role="img" aria-label="${t} revenue, profit and purchase cost"></canvas></div></div>`).join('')}
         </div>
@@ -10045,37 +10044,34 @@ function renderDashboardPage(){
 
 function drawRevCharts(){
   ['db-rev-exp','db-rev-del'].forEach(id=>{const c=document.getElementById(id);if(c&&Chart.getChart(c))Chart.getChart(c).destroy();});
-  const mode=window._dbRevMode||'7d';
+  const per=window._dbPeriod||'month';
   const now=new Date();
-  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const keys=[],labels=[];
-  if(mode==='6m'){
-    for(let k=5;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);keys.push(d.getFullYear()+'-'+(d.getMonth()+1));labels.push(MN[d.getMonth()]);}
-  }else{
-    for(let k=6;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-k);keys.push(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());labels.push(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'));}
-  }
-  const mk=()=>({rev:keys.map(()=>0),profit:keys.map(()=>0),cost:keys.map(()=>0)});
-  const exp=mk(),del=mk();
+  const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(per==='yesterday'?1:0));
+  const inPeriod=o=>{
+    const p=String(o.date||'').split('.');if(p.length<3)return false;
+    const y=+p[2],m=+p[1],d=+p[0];
+    if(per==='month')return y===now.getFullYear()&&m===now.getMonth()+1;
+    return y===day.getFullYear()&&m===day.getMonth()+1&&d===day.getDate();
+  };
+  const exp={rev:0,profit:0,cost:0},del={rev:0,profit:0,cost:0};
   (orders||[]).forEach(o=>{
     if(['cancelled','returned','refunded'].includes(o.status))return;
-    const p=String(o.date||'').split('.');if(p.length<3)return;
-    const y=+p[2],m=+p[1],dd=+p[0];
-    const ix=keys.indexOf(mode==='6m'?y+'-'+m:y+'-'+m+'-'+dd);if(ix<0)return;
+    if(!inPeriod(o))return;
     const rev=ordSubtotal(o),pf=ordProfit(o),cost=(o.items||[]).reduce((a,i)=>a+(i.pp||0)*i.qty,0);
-    exp.rev[ix]+=rev;exp.profit[ix]+=pf;exp.cost[ix]+=cost;
-    if(o.status==='delivered'){del.rev[ix]+=rev;del.profit[ix]+=pf;del.cost[ix]+=cost;}
+    exp.rev+=rev;exp.profit+=pf;exp.cost+=cost;
+    if(o.status==='delivered'){del.rev+=rev;del.profit+=pf;del.cost+=cost;}
   });
+  const cur=(generalSettings.currency||'LKR');
   const draw=(id,data,msg)=>{
     const c=document.getElementById(id);if(!c)return;
-    if(!data.rev.some(v=>v>0)){const b=c.parentElement;b.style.display='flex';b.innerHTML=dbEmpty('📈',msg,'Numbers will appear here as orders come in.');return;}
-    const sets=[
-      {label:'Revenue',data:data.rev,backgroundColor:'#ff5a30'},
-      {label:'Profit',data:data.profit,backgroundColor:'#16a34a'},
-      {label:'Purchase cost',data:data.cost,backgroundColor:'#b4b4d6'}
-    ].map(ds=>({...ds,borderRadius:10,borderSkipped:false,maxBarThickness:22,barPercentage:.9,categoryPercentage:.8}));
-    new Chart(c,{type:'bar',data:{labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:false},tooltip:{backgroundColor:'#18182b',padding:10,cornerRadius:10,callbacks:{label:ctx=>' '+ctx.dataset.label+': '+(generalSettings.currency||'LKR')+' '+Math.round(ctx.parsed.y).toLocaleString()}}},
-      scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10,weight:'700'},color:'#9090b8'}},y:{beginAtZero:true,border:{display:false},grid:{color:'#e6e6f2',borderDash:[4,4]},ticks:{font:{size:10},color:'#9090b8',maxTicksLimit:5,callback:v=>v>=1000?Math.round(v/1000)+'K':v}}}}});
+    if(!(data.rev>0)){const b=c.parentElement;b.style.display='flex';b.innerHTML=dbEmpty('📈',msg,'Numbers will appear here as orders come in.');return;}
+    new Chart(c,{type:'bar',
+      data:{labels:['Revenue','Profit','Purchase cost'],datasets:[{data:[data.rev,data.profit,data.cost],backgroundColor:['#ff5a30','#16a34a','#b4b4d6'],borderRadius:14,borderSkipped:false,maxBarThickness:70,barPercentage:.7,categoryPercentage:.8}]},
+      options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},
+        plugins:{legend:{display:false},tooltip:{backgroundColor:'#18182b',padding:10,cornerRadius:10,callbacks:{label:ctx=>' '+cur+' '+Math.round(ctx.parsed.y).toLocaleString()}}},
+        scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:12,weight:'800'},color:'#5b5b86'}},y:{beginAtZero:true,border:{display:false},grid:{color:'#e6e6f2',borderDash:[4,4]},ticks:{font:{size:10},color:'#9090b8',maxTicksLimit:5,callback:v=>v>=1000?Math.round(v/1000)+'K':v}}}},
+      plugins:[{id:'barVals',afterDatasetsDraw(ch){const x=ch.ctx;ch.getDatasetMeta(0).data.forEach((bar,i)=>{x.save();x.fillStyle='#18182b';x.font='800 12px sans-serif';x.textAlign='center';x.fillText(Math.round(ch.data.datasets[0].data[i]).toLocaleString(),bar.x,bar.y-8);x.restore();});}}]
+    });
   };
   draw('db-rev-exp',exp,'No expected revenue yet');
   draw('db-rev-del',del,'No delivered revenue yet');
