@@ -236,6 +236,7 @@ tbody tr:hover .row-actions{display:flex}
 .ord-donut-grid>:nth-child(1),.ord-donut-grid>:nth-child(3){display:contents!important}
 #dashboard-root [style*="grid-template-columns:2fr 1fr"]{grid-template-columns:1fr!important}
 #dashboard-root .ord-bottom-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.rev-two{grid-template-columns:1fr!important}
 
   /* Hamburger */
   #mob-menu-btn{display:flex}
@@ -9894,14 +9895,14 @@ function renderDashboardPage(){
 
       <!-- Revenue chart — grows to match the announcement card -->
       <div class="card" style="margin-bottom:0;padding:14px;flex:1;display:flex;flex-direction:column">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase">Revenue trend</div>
-          <div style="display:flex;gap:12px">
-            <span style="font-size:10px;color:#9090b8;display:flex;align-items:center;gap:4px"><span style="width:10px;height:3px;background:#ff5a30;display:inline-block;border-radius:2px"></span>Revenue</span>
-            <span style="font-size:10px;color:#9090b8;display:flex;align-items:center;gap:4px"><span style="width:10px;height:3px;background:#16a34a;display:inline-block;border-radius:2px"></span>Profit</span>
-          </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <div style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span><span style="font-size:17px;font-weight:800;color:#18182b">Revenue trend</span></div>
+          <div style="display:flex;background:#f4f4fa;border-radius:20px;padding:3px">${[['7d','Last 7 days'],['6m','Last 6 months']].map(([k,t])=>{const on=(window._dbRevMode||'7d')===k;return`<span onclick="window._dbRevMode='${k}';renderDashboardPage()" style="cursor:pointer;font-size:12px;font-weight:800;padding:6px 14px;border-radius:20px;white-space:nowrap;background:${on?'#e8220e':'transparent'};color:${on?'#fff':'#9090b8'}">${t}</span>`}).join('')}</div>
         </div>
-        <div style="position:relative;width:100%;flex:1;min-height:160px"><canvas id="db-rev-chart" role="img" aria-label="Revenue last 30 days">Revenue trend</canvas></div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px">${[['Revenue','#ff5a30'],['Profit','#16a34a'],['Purchase cost','#b4b4d6']].map(([t,c])=>`<span style="font-size:11px;font-weight:700;color:#5b5b86;display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:${c}"></span>${t}</span>`).join('')}</div>
+        <div class="rev-two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1">
+          ${[['db-rev-exp','Expected','All active orders'],['db-rev-del','Delivered','Delivered orders only']].map(([id,t,s])=>`<div style="background:#f4f4fa;border-radius:16px;padding:12px;display:flex;flex-direction:column;min-width:0"><div style="font-size:14px;font-weight:800;color:#18182b">${t}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:8px">${s}</div><div style="position:relative;width:100%;flex:1;min-height:200px"><canvas id="${id}" role="img" aria-label="${t} revenue, profit and purchase cost"></canvas></div></div>`).join('')}
+        </div>
       </div>
 
     </div>
@@ -10042,6 +10043,44 @@ function renderDashboardPage(){
   },80);
 }
 
+function drawRevCharts(){
+  ['db-rev-exp','db-rev-del'].forEach(id=>{const c=document.getElementById(id);if(c&&Chart.getChart(c))Chart.getChart(c).destroy();});
+  const mode=window._dbRevMode||'7d';
+  const now=new Date();
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const keys=[],labels=[];
+  if(mode==='6m'){
+    for(let k=5;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth()-k,1);keys.push(d.getFullYear()+'-'+(d.getMonth()+1));labels.push(MN[d.getMonth()]);}
+  }else{
+    for(let k=6;k>=0;k--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-k);keys.push(d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate());labels.push(String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0'));}
+  }
+  const mk=()=>({rev:keys.map(()=>0),profit:keys.map(()=>0),cost:keys.map(()=>0)});
+  const exp=mk(),del=mk();
+  (orders||[]).forEach(o=>{
+    if(['cancelled','returned','refunded'].includes(o.status))return;
+    const p=String(o.date||'').split('.');if(p.length<3)return;
+    const y=+p[2],m=+p[1],dd=+p[0];
+    const ix=keys.indexOf(mode==='6m'?y+'-'+m:y+'-'+m+'-'+dd);if(ix<0)return;
+    const rev=ordSubtotal(o),pf=ordProfit(o),cost=(o.items||[]).reduce((a,i)=>a+(i.pp||0)*i.qty,0);
+    exp.rev[ix]+=rev;exp.profit[ix]+=pf;exp.cost[ix]+=cost;
+    if(o.status==='delivered'){del.rev[ix]+=rev;del.profit[ix]+=pf;del.cost[ix]+=cost;}
+  });
+  const draw=(id,data,msg)=>{
+    const c=document.getElementById(id);if(!c)return;
+    if(!data.rev.some(v=>v>0)){const b=c.parentElement;b.style.display='flex';b.innerHTML=dbEmpty('📈',msg,'Numbers will appear here as orders come in.');return;}
+    const sets=[
+      {label:'Revenue',data:data.rev,backgroundColor:'#ff5a30'},
+      {label:'Profit',data:data.profit,backgroundColor:'#16a34a'},
+      {label:'Purchase cost',data:data.cost,backgroundColor:'#b4b4d6'}
+    ].map(ds=>({...ds,borderRadius:10,borderSkipped:false,maxBarThickness:22,barPercentage:.9,categoryPercentage:.8}));
+    new Chart(c,{type:'bar',data:{labels,datasets:sets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#18182b',padding:10,cornerRadius:10,callbacks:{label:ctx=>' '+ctx.dataset.label+': '+(generalSettings.currency||'LKR')+' '+Math.round(ctx.parsed.y).toLocaleString()}}},
+      scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:10,weight:'700'},color:'#9090b8'}},y:{beginAtZero:true,border:{display:false},grid:{color:'#e6e6f2',borderDash:[4,4]},ticks:{font:{size:10},color:'#9090b8',maxTicksLimit:5,callback:v=>v>=1000?Math.round(v/1000)+'K':v}}}}});
+  };
+  draw('db-rev-exp',exp,'No expected revenue yet');
+  draw('db-rev-del',del,'No delivered revenue yet');
+}
+
 function drawDashboardCharts(labels,rev,profit,statusCounts,scColors){
   const emptyMsg = (canvasEl, text) => {
     if(!canvasEl || !canvasEl.parentElement) return;
@@ -10056,18 +10095,7 @@ function drawDashboardCharts(labels,rev,profit,statusCounts,scColors){
     if(c && Chart.getChart(c)) Chart.getChart(c).destroy();
   });
 
-  const rc=document.getElementById('db-rev-chart');
-  if(rc && labels.some((_,i)=>rev[i]>0||profit[i]>0)){
-    new Chart(rc,{type:'line',data:{labels,datasets:[
-      {label:'Revenue',data:rev,borderColor:'#ff5a30',backgroundColor:'rgba(255,90,48,0.07)',borderWidth:2,tension:0.3,fill:true,pointRadius:0},
-      {label:'Profit', data:profit,borderColor:'#16a34a',backgroundColor:'transparent',borderWidth:2,tension:0.3,fill:false,pointRadius:0}
-    ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
-      plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': LKR '+Math.round(ctx.parsed.y).toLocaleString()}}},
-      scales:{x:{grid:{display:false},ticks:{font:{size:9},color:'#9090b8',autoSkip:true,maxTicksLimit:10}},
-        y:{grid:{color:'#f5f5fa'},ticks:{font:{size:9},color:'#9090b8',callback:v=>(generalSettings.currency||'LKR')+' '+Math.round(v/1000)+'K'}}}}});
-  }else{
-    emptyMsg(rc, dbEmpty('📈','Your growth chart is waiting','Make your first sale and watch it take off!'));
-  }
+  drawRevCharts();
 
   const dc=document.getElementById('db-donut');
   if(dc){
