@@ -9840,7 +9840,7 @@ function renderDashboardPage(){
 
   // top products
   const prodMap={};
-  periodDelivered.forEach(o=>o.items.forEach(i=>{
+  orders.filter(o=>!['cancelled','returned','refunded'].includes(o.status)).forEach(o=>o.items.forEach(i=>{
     if(!prodMap[i.name])prodMap[i.name]={qty:0,rev:0};
     prodMap[i.name].qty+=i.qty;prodMap[i.name].rev+=i.sp*i.qty;
   }));
