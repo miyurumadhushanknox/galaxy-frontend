@@ -9941,20 +9941,25 @@ function renderDashboardPage(){
             </div>`;
           })():dbEmpty('🛒','Hurry up, add your first order!','Your order breakdown will light up right here.')}
         </div>
-        <!-- Top products -->
+        <!-- Top performance users -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-            <div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:30px;height:30px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span style="font-size:17px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Top selling products</span></div>
-            ${topProds.length?`<span onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
+          ${(()=>{
+            const um={};
+            orders.forEach(o=>{const n=(o.addedBy||'').trim();if(!n)return;if(!um[n])um[n]={cnt:0,val:0};um[n].cnt++;if(!['cancelled','returned','refunded'].includes(o.status))um[n].val+=ordSubtotal(o);});
+            const top=Object.entries(um).sort((a,b)=>b[1].cnt-a[1].cnt||b[1].val-a[1].val).slice(0,5);
+            return`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:30px;height:30px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span style="font-size:17px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Top performance users</span></div>
+            ${top.length?`<span onclick="navigate('users')" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
           </div>
-          ${topProds.length?`<div style="background:#f4f4fa;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:8px">
-            ${topProds.slice(0,6).map(([name,d],i)=>{const pr=(window.products||[]).find(x=>x.name===name);const im=pr&&((pr.images&&pr.images[0])||pr.image);const st=[{bg:'linear-gradient(135deg,#ff7a45,#e8220e)',bd:'#e8220e',t:'#fff',s:'rgba(255,255,255,.85)',pf:'#fff',bb:'#fff',bc:'#e8220e'},{bg:'#ffd9cc',bd:'#ffc2ad',t:'#18182b',s:'#8a5a4a',pf:'#16a34a',bb:'#e8220e',bc:'#fff'},{bg:'#ffeae2',bd:'#ffd6c8',t:'#18182b',s:'#9a7466',pf:'#16a34a',bb:'#ff7a45',bc:'#fff'}][i]||{bg:'#fff',bd:'#ececf6',t:'#18182b',s:'#9090b8',pf:'#16a34a',bb:'#fff1ed',bc:'#e8220e'};return`<div onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="cursor:pointer;display:flex;align-items:center;gap:10px;background:${st.bg};border:1.5px solid ${st.bd};border-radius:12px;padding:8px 10px">
+          ${top.length?`<div style="background:#f4f4fa;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:8px">
+            ${top.map(([name,d],i)=>{const st=[{bg:'linear-gradient(135deg,#ff7a45,#e8220e)',bd:'#e8220e',t:'#fff',s:'rgba(255,255,255,.85)',bb:'#fff',bc:'#e8220e',av:'#fff',avc:'#e8220e'},{bg:'#ffd9cc',bd:'#ffc2ad',t:'#18182b',s:'#8a5a4a',bb:'#e8220e',bc:'#fff',av:'#fff',avc:'#e8220e'},{bg:'#ffeae2',bd:'#ffd6c8',t:'#18182b',s:'#9a7466',bb:'#ff7a45',bc:'#fff',av:'#fff',avc:'#e8220e'}][i]||{bg:'#fff',bd:'#ececf6',t:'#18182b',s:'#9090b8',bb:'#fff1ed',bc:'#e8220e',av:'#fff1ed',avc:'#e8220e'};return`<div onclick="navigate('manageorders')" style="cursor:pointer;display:flex;align-items:center;gap:10px;background:${st.bg};border:1.5px solid ${st.bd};border-radius:12px;padding:8px 10px">
               <span style="width:22px;height:22px;border-radius:50%;background:${st.bb};color:${st.bc};font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
-              ${im?`<img src="${im}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0">`:`<span style="width:46px;height:46px;border-radius:10px;background:#f0f0f8;color:#9090b8;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ini(name)}</span>`}
-              <div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:800;color:${st.t};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</div><div style="font-size:11px;font-weight:700;color:${st.s};margin-top:2px">${d.qty} sold</div></div>
-              <div style="text-align:right;white-space:nowrap"><div style="font-size:13px;font-weight:900;color:${st.t}">${L(d.rev)}</div><div style="font-size:11px;font-weight:800;color:${st.pf};margin-top:2px">Profit ${L(d.profit)}</div></div>
+              <span style="width:46px;height:46px;border-radius:50%;background:${st.av};color:${st.avc};font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ini(name)}</span>
+              <div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:800;color:${st.t};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</div><div style="font-size:11px;font-weight:700;color:${st.s};margin-top:2px">${d.cnt} order${d.cnt===1?'':'s'} added</div></div>
+              <div style="text-align:right;white-space:nowrap"><div style="font-size:13px;font-weight:900;color:${st.t}">${L(d.val)}</div></div>
             </div>`}).join('')}
-          </div>`:dbEmpty('🏆','Your best sellers will shine here','Make a sale and crown your first top product!')}
+          </div>`:dbEmpty('🏅','Your top performers will show here','Orders added by your team will be ranked right here.')}`;
+          })()}
         </div>
       </div>
       <!-- ROW: Recent orders (left) + Stock alerts (right) -->
