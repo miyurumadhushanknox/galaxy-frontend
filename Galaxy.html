@@ -235,6 +235,7 @@ tbody tr:hover .row-actions{display:flex}
 .ord-donut-grid>:nth-child(2){order:-1;grid-column:1/-1}
 .ord-donut-grid>:nth-child(1),.ord-donut-grid>:nth-child(3){display:contents!important}
 #dashboard-root [style*="grid-template-columns:2fr 1fr"]{grid-template-columns:1fr!important}
+#dashboard-root .ord-bottom-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 
   /* Hamburger */
   #mob-menu-btn{display:flex}
@@ -9951,7 +9952,7 @@ function renderDashboardPage(){
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px">${[1,3,5].map(i=>tile(ORDER_STATUSES[i])).join('')}</div>
               </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${ORDER_STATUSES.slice(6).map(tile).join('')}</div>
+              <div class="ord-bottom-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${ORDER_STATUSES.slice(6).map(tile).join('')}</div>
             </div>`;
           })():dbEmpty('🛒','Hurry up, add your first order!','Your order breakdown will light up right here.')}
         </div>
