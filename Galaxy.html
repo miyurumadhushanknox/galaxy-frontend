@@ -232,7 +232,11 @@ tbody tr:hover .row-actions{display:flex}
 /* Dashboard glass theme */
 .content:has(#dashboard-root){background:radial-gradient(560px 440px at 8% 4%,rgba(255,186,104,.78),transparent 70%),radial-gradient(500px 440px at 3% 40%,rgba(255,146,178,.55),transparent 70%),radial-gradient(540px 480px at 32% 64%,rgba(168,170,236,.46),transparent 70%),radial-gradient(640px 540px at 92% 92%,rgba(116,220,252,.62),transparent 70%),radial-gradient(500px 400px at 96% 6%,rgba(255,214,168,.5),transparent 70%),#fffaf7!important}
 #dashboard-root{background:none;padding:0}
-#dashboard-root .card{padding:22px 24px!important;background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 16px 38px rgba(60,50,110,.24),0 3px 10px rgba(60,50,110,.12)!important}
+#dashboard-root .card{padding:16px 22px!important;background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 16px 38px rgba(60,50,110,.24),0 3px 10px rgba(60,50,110,.12)!important}
+#dashboard-root [style*="padding:14px 4px"]{padding-top:10px!important;padding-bottom:10px!important}
+#dashboard-root [style*="margin-top:auto;padding-top:14px"]{padding-top:4px!important}
+#dashboard-root [style*="padding:6px 10px"]{border-radius:20px;transition:all .18s ease}
+#dashboard-root [style*="padding:6px 10px"]:hover{background:rgba(232,34,14,.11);transform:translateY(-2px) scale(1.05);box-shadow:0 6px 14px rgba(232,34,14,.2)}
 #dashboard-root [style*="background:#f4f4fa"]{background:rgba(255,255,255,.5)!important}
 
 @media(max-width:768px){
@@ -9991,7 +9995,7 @@ function renderDashboardPage(){
             </div>`;
           }).join('')}
           </div>`:dbEmpty('✨','Your first order is just a click away','Place an order and it shows up right here.')}
-          ${recentOrders.length?`<div style="margin-top:auto;padding-top:14px;display:flex;justify-content:center"><span onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="font-size:13px;font-weight:800;color:#e8220e;background:#fff1ed;padding:9px 22px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span></div>`:''}
+          ${recentOrders.length?`<div style="margin-top:auto;padding-top:14px;display:flex;justify-content:center"><span onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="font-size:13px;font-weight:700;color:#e8220e;padding:6px 10px;cursor:pointer;white-space:nowrap">View all →</span></div>`:''}
         </div>
         <!-- Stock alerts -->
           <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
@@ -10013,7 +10017,7 @@ function renderDashboardPage(){
               </div>`;
             }).join('')}
             </div>`:dbEmpty('🌿','All stock healthy!','Nothing is running low. Your shelves are in great shape.')}
-            ${lowStockItems.length?`<div style="margin-top:auto;padding-top:14px;display:flex;justify-content:center"><span onclick="navigate('reports');currentReportTab='stock';renderReportsPage()" style="font-size:13px;font-weight:800;color:#e8220e;background:#fff1ed;padding:9px 22px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span></div>`:''}
+            ${lowStockItems.length?`<div style="margin-top:auto;padding-top:14px;display:flex;justify-content:center"><span onclick="navigate('reports');currentReportTab='stock';renderReportsPage()" style="font-size:13px;font-weight:700;color:#e8220e;padding:6px 10px;cursor:pointer;white-space:nowrap">View all →</span></div>`:''}
           </div>
         <!-- Top selling products (flat list) -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
