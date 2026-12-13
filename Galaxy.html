@@ -394,6 +394,8 @@ tbody tr:hover .row-actions{display:flex}
   .login-form{gap:10px!important}
   .login-form input{padding:11px 14px!important;font-size:16px!important}
   .login-box button{padding:12px!important;font-size:14px!important}
+  .ord-donut-grid { grid-template-columns: 1fr !important; }
+  .ord-donut-grid > :nth-child(2) { order: -1; }
 }
 
 /* glass form */
@@ -9939,14 +9941,15 @@ function renderDashboardPage(){
           ${ORDER_STATUSES.some(s=>statusCounts[s.key]>0)?(()=>{
             const tot=ORDER_STATUSES.reduce((a,s)=>a+(statusCounts[s.key]||0),0)||1;
             const tile=s=>{const c=statusCounts[s.key]||0;const pc=Math.round(c/tot*100);return`<div style="padding:10px 12px;background:#fff;border:1.5px solid #ececf6;border-radius:12px;min-width:0"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="width:9px;height:9px;border-radius:50%;background:${s.color};flex-shrink:0"></span><span style="font-size:12px;font-weight:700;color:#5b5b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.label}</span></div><div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px"><span style="font-size:20px;font-weight:900;color:#18182b;line-height:1">${c}</span><span style="font-size:12px;font-weight:800;color:${s.color}">${pc}%</span></div><div style="height:5px;border-radius:5px;background:#f0f0f8;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${s.color};border-radius:5px"></div></div></div>`};
-            return`<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
-              <div style="position:relative;width:220px;height:220px;flex-shrink:0;margin:0 auto"><canvas id="db-donut" role="img" aria-label="Orders by status">Orders donut</canvas>
-                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none"><div style="font-size:32px;font-weight:900;color:#18182b;line-height:1">${ORDER_STATUSES.reduce((a,s)=>a+(statusCounts[s.key]||0),0)}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">Total orders</div></div>
+            return`<div style="display:flex;flex-direction:column;gap:10px;background:#f4f4fa;border-radius:16px;padding:10px">
+              <div class="ord-donut-grid" style="display:grid;grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);gap:10px;align-items:center">
+                <div style="display:flex;flex-direction:column;gap:8px">${[0,2,4].map(i=>tile(ORDER_STATUSES[i])).join('')}</div>
+                <div style="position:relative;width:220px;height:220px;margin:0 auto"><canvas id="db-donut" role="img" aria-label="Orders by status">Orders donut</canvas>
+                  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none"><div style="font-size:32px;font-weight:900;color:#18182b;line-height:1">${ORDER_STATUSES.reduce((a,s)=>a+(statusCounts[s.key]||0),0)}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">Total orders</div></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px">${[1,3,5].map(i=>tile(ORDER_STATUSES[i])).join('')}</div>
               </div>
-              <div style="flex:1;min-width:260px;display:flex;flex-direction:column;gap:8px;background:#f4f4fa;border-radius:16px;padding:8px">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${ORDER_STATUSES.slice(0,6).map(tile).join('')}</div>
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${ORDER_STATUSES.slice(6).map(tile).join('')}</div>
-              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${ORDER_STATUSES.slice(6).map(tile).join('')}</div>
             </div>`;
           })():dbEmpty('🛒','Hurry up, add your first order!','Your order breakdown will light up right here.')}
         </div>
