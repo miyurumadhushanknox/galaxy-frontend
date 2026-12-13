@@ -9958,7 +9958,7 @@ function renderDashboardPage(){
         </div>
       </div>
       <!-- ROW: Recent orders (left) + Stock alerts (right) -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
         <!-- Recent orders -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
@@ -10010,6 +10010,25 @@ function renderDashboardPage(){
             }).join('')}
             </div>`:dbEmpty('🌿','All stock healthy!','Nothing is running low. Your shelves are in great shape.')}
           </div>
+        <!-- Top selling products (flat list) -->
+        <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span style="font-size:22px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Top selling products</span></div>
+            ${topProds.length?`<span onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;flex-shrink:0">View all →</span>`:''}
+          </div>
+          ${topProds.length?`<div style="display:flex;flex-direction:column;gap:2px">
+          ${topProds.slice(0,6).map(([name,d],i,arr)=>{
+            const pr=(window.products||[]).find(x=>x.name===name);
+            const im=pr&&((pr.images&&pr.images[0])||pr.image);
+            const bd=[{bb:'#e8220e',bc:'#fff'},{bb:'#ff7a45',bc:'#fff'},{bb:'#ffb08a',bc:'#fff'}][i]||{bb:'#fff1ed',bc:'#e8220e'};
+            return`<div onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 4px;${i<arr.length-1?'border-bottom:1.5px solid rgba(24,24,43,.13);':''}">
+              <span style="width:24px;height:24px;border-radius:50%;background:${bd.bb};color:${bd.bc};font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
+              ${im?`<img src="${im}" style="width:46px;height:46px;border-radius:12px;object-fit:cover;flex-shrink:0">`:`<span style="width:46px;height:46px;border-radius:12px;background:#fff1ed;color:#e8220e;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ini(name)}</span>`}
+              <div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</div><div style="font-size:12px;font-weight:700;color:#9090b8;margin-top:2px">${d.qty} sold</div></div>
+              <div style="text-align:right;white-space:nowrap;flex-shrink:0"><div style="font-size:15px;font-weight:800;color:#18182b">${L(d.rev)}</div><div style="font-size:11px;font-weight:800;color:#16a34a;margin-top:3px">Profit ${L(d.profit)}</div></div>
+            </div>`}).join('')}
+          </div>`:dbEmpty('🏆','Your best sellers will shine here','Make a sale and crown your first top product!')}
+        </div>
       </div>
   </div>`;
 
