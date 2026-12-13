@@ -9968,7 +9968,6 @@ function renderDashboardPage(){
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
             <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span style="font-size:22px;font-weight:800;color:#18182b">Recent orders</span></div>
-            ${recentOrders.length?`<span onclick="navigate('reports')" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
           </div>
             ${recentOrders.length?`<div style="display:flex;flex-direction:column;gap:2px">
             ${recentOrders.slice(0,5).map((o,idx)=>{
@@ -9992,12 +9991,12 @@ function renderDashboardPage(){
             </div>`;
           }).join('')}
           </div>`:dbEmpty('✨','Your first order is just a click away','Place an order and it shows up right here.')}
+          ${recentOrders.length?`<div style="margin-top:auto;padding-top:14px;display:flex;justify-content:center"><span onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="font-size:13px;font-weight:800;color:#e8220e;background:#fff1ed;padding:9px 22px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span></div>`:''}
         </div>
         <!-- Stock alerts -->
           <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
               <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span style="font-size:22px;font-weight:800;color:#18182b">Stock alerts</span></div>
-              ${lowStockItems.length?`<span onclick="navigate('reports');currentReportTab='stock';renderReportsPage()" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
             </div>
             ${lowStockItems.length?`<div style="display:flex;flex-direction:column;gap:2px">
             ${[...lowStockItems].sort((a,b)=>Object.values(a.stock).reduce((x,y)=>x+y,0)-Object.values(b.stock).reduce((x,y)=>x+y,0)).slice(0,5).map((p,idx)=>{
@@ -10014,12 +10013,12 @@ function renderDashboardPage(){
               </div>`;
             }).join('')}
             </div>`:dbEmpty('🌿','All stock healthy!','Nothing is running low. Your shelves are in great shape.')}
+            ${lowStockItems.length?`<div style="margin-top:auto;padding-top:14px;display:flex;justify-content:center"><span onclick="navigate('reports');currentReportTab='stock';renderReportsPage()" style="font-size:13px;font-weight:800;color:#e8220e;background:#fff1ed;padding:9px 22px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span></div>`:''}
           </div>
         <!-- Top selling products (flat list) -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
             <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Top selling products</span></div>
-            ${topProds.length?`<span onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;flex-shrink:0">View all →</span>`:''}
           </div>
           ${topProds.length?`<div style="display:flex;flex-direction:column;gap:2px">
           ${topProds.slice(0,6).map(([name,d],i,arr)=>{
@@ -10033,6 +10032,7 @@ function renderDashboardPage(){
               <div style="text-align:right;white-space:nowrap;flex-shrink:0"><div style="font-size:15px;font-weight:800;color:#18182b">${L(d.rev)}</div><div style="font-size:11px;font-weight:800;color:#16a34a;margin-top:3px">Profit ${L(d.profit)}</div></div>
             </div>`}).join('')}
           </div>`:dbEmpty('🏆','Your best sellers will shine here','Make a sale and crown your first top product!')}
+          ${topProds.length?`<div style="margin-top:auto;padding-top:14px;display:flex;justify-content:center"><span onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="font-size:13px;font-weight:800;color:#e8220e;background:#fff1ed;padding:9px 22px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span></div>`:''}
         </div>
       </div>
   </div>`;
