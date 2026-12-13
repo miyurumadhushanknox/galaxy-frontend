@@ -231,8 +231,9 @@ tbody tr:hover .row-actions{display:flex}
 
 
 @media(max-width:768px){
-.ord-donut-grid{grid-template-columns:1fr!important}
-.ord-donut-grid>:nth-child(2){order:-1}
+.ord-donut-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.ord-donut-grid>:nth-child(2){order:-1;grid-column:1/-1}
+.ord-donut-grid>:nth-child(1),.ord-donut-grid>:nth-child(3){display:contents!important}
 #dashboard-root [style*="grid-template-columns:2fr 1fr"]{grid-template-columns:1fr!important}
 
   /* Hamburger */
