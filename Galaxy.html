@@ -245,7 +245,7 @@ tbody tr:hover .row-actions{display:flex}
 .ord-donut-grid>:nth-child(1),.ord-donut-grid>:nth-child(3){display:contents!important}
 #dashboard-root .ord-nine{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
 #dashboard-root .ord-nine .card{padding:10px!important}
-#dashboard-root [style*="grid-template-columns:2fr 1fr"]{grid-template-columns:1fr!important}
+#dashboard-root .ord-top-row{grid-template-columns:1fr!important}
 #dashboard-root .ord-bottom-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .rev-two{grid-template-columns:1fr!important}
 #dashboard-root .rev-four{grid-template-columns:1fr 1fr!important}
@@ -9925,7 +9925,7 @@ function renderDashboardPage(){
   <div style="display:flex;flex-direction:column;gap:14px;margin-top:14px">
 
       <!-- ROW: Orders donut (left) + Top products (right) -->
-      <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px">
+      <div class="ord-top-row" style="display:grid;grid-template-columns:calc((100% - 28px)/3) minmax(0,1fr);gap:14px">
         <!-- Orders: left column (donut card + 9 status cards) -->
         <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
