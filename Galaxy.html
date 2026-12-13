@@ -9830,11 +9830,17 @@ function renderDashboardPage(){
     pFrom = new Date(y.getFullYear(),y.getMonth(),y.getDate());
     pTo   = new Date(y.getFullYear(),y.getMonth(),y.getDate(),23,59,59);
     pLabel = 'Yesterday';
+  } else if(period==='last7'){
+  const s7 = new Date(now); s7.setDate(s7.getDate()-6);
+  pFrom = new Date(s7.getFullYear(),s7.getMonth(),s7.getDate());
+  pTo   = new Date(now.getFullYear(),now.getMonth(),now.getDate(),23,59,59);
+  pLabel = 'Last 7 days';
   } else {
-    pFrom = new Date(now.getFullYear(),now.getMonth(),1);
-    pTo   = now;
-    pLabel = 'This month';
+  pFrom = new Date(now.getFullYear(),now.getMonth(),1);
+  pTo   = now;
+  pLabel = 'This month';
   }
+  
 
   function inRange(o){
     const p=o.date.split('.');
@@ -9899,10 +9905,9 @@ function renderDashboardPage(){
   root.innerHTML=`
   <!-- Period buttons -->
   <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center">
-    <div style="font-size:13px;font-weight:700;color:#18182b;margin-right:6px">Dashboard</div>
-    ${['today','yesterday','month'].map(p=>`
+    ${['today','yesterday','last7','month'].map(p=>`
       <button onclick="window._dbPeriod='${p}';renderDashboardPage()" style="padding:6px 14px;border-radius:8px;border:1.5px solid ${window._dbPeriod===p?'#e8220e':'#e4e4f0'};background:${window._dbPeriod===p?'#fff8f6':'#fff'};color:${window._dbPeriod===p?'#e8220e':'#9090b8'};font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">
-        ${p==='today'?'Today':p==='yesterday'?'Yesterday':'This month'}
+        ${p==='today'?'Today':p==='yesterday'?'Yesterday':p==='last7'?'Last 7 days':'This month'}
       </button>`).join('')}
   </div>
 
@@ -9916,7 +9921,7 @@ function renderDashboardPage(){
       <div class="card" style="margin-bottom:0;padding:14px;flex:1;display:flex;flex-direction:column">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px">
           <div style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></span><span style="font-size:17px;font-weight:800;color:#18182b">Revenue trend</span></div>
-          <span style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;white-space:nowrap">${({today:'Today',yesterday:'Yesterday',month:'This month'})[window._dbPeriod||'month']||'This month'}</span>
+          <span style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;white-space:nowrap">${({today:'Today',yesterday:'Yesterday',month:'This month',last7:'Last 7 days'})[window._dbPeriod||'month']||'This month'}</span>
         </div>
         <div class="rev-two" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1">
           ${[['db-rev-exp','Expected','All active orders'],['db-rev-del','Delivered','Delivered orders only']].map(([id,t,s])=>`<div style="background:#f4f4fa;border-radius:16px;padding:12px;display:flex;flex-direction:column;min-width:0"><div style="font-size:14px;font-weight:800;color:#18182b">${t}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:8px">${s}</div><div style="position:relative;width:100%;flex:1;min-height:200px"><canvas id="${id}" role="img" aria-label="${t} revenue, profit and purchase cost"></canvas></div></div>`).join('')}
@@ -10088,6 +10093,7 @@ function dbRevTotals(){
     const p=String(o.date||'').split('.');if(p.length<3)return false;
     const y=+p[2],m=+p[1],d=+p[0];
     if(per==='month')return y===now.getFullYear()&&m===now.getMonth()+1;
+    if(per==='last7'){const dt=new Date(y,m-1,d);const st=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);const en=new Date(now.getFullYear(),now.getMonth(),now.getDate());return dt>=st&&dt<=en;}
     return y===day.getFullYear()&&m===day.getMonth()+1&&d===day.getDate();
   };
   const exp={rev:0,profit:0},del={rev:0,profit:0};
@@ -10110,6 +10116,7 @@ function drawRevCharts(){
     const p=String(o.date||'').split('.');if(p.length<3)return false;
     const y=+p[2],m=+p[1],d=+p[0];
     if(per==='month')return y===now.getFullYear()&&m===now.getMonth()+1;
+    if(per==='last7'){const dt=new Date(y,m-1,d);const st=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);const en=new Date(now.getFullYear(),now.getMonth(),now.getDate());return dt>=st&&dt<=en;}
     return y===day.getFullYear()&&m===day.getMonth()+1&&d===day.getDate();
   };
   const exp={rev:0,profit:0,cost:0},del={rev:0,profit:0,cost:0};
