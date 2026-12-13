@@ -276,6 +276,12 @@ tbody tr:hover .row-actions{display:flex}
 #dashboard-root .ord-bottom3 [style*="padding:14px 4px"]:nth-child(n+5){display:none!important}
 #dashboard-root .ord-bottom3 [style*="padding:14px 4px"]:nth-child(4){border-bottom:none!important}
 #dashboard-root [style*="min-height:380px"]{min-height:0!important;flex:none!important;aspect-ratio:2/1}
+#dashboard-root .rev-two{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;scrollbar-width:none}
+#dashboard-root .rev-two::-webkit-scrollbar{display:none}
+#dashboard-root .rev-two>*{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start}
+#dashboard-root .rev-two>*::after{display:block;text-align:center;color:#e8220e;font-size:14px;letter-spacing:4px;padding-top:6px}
+#dashboard-root .rev-two>:nth-child(1)::after{content:"● ○"}
+#dashboard-root .rev-two>:nth-child(2)::after{content:"○ ●"}
 #dashboard-root [style*="padding:6px 14px"]{flex:1;min-width:0;padding:7px 4px!important;font-size:11px!important;white-space:nowrap;text-align:center}
 #dashboard-root .ord-top-row{grid-template-columns:1fr!important}
 #dashboard-root .ord-bottom-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
