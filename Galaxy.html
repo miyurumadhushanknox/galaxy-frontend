@@ -232,7 +232,7 @@ tbody tr:hover .row-actions{display:flex}
 /* Dashboard glass theme */
 .content:has(#dashboard-root){background:radial-gradient(560px 440px at 8% 4%,rgba(255,186,104,.78),transparent 70%),radial-gradient(500px 440px at 3% 40%,rgba(255,146,178,.55),transparent 70%),radial-gradient(540px 480px at 32% 64%,rgba(168,170,236,.46),transparent 70%),radial-gradient(640px 540px at 92% 92%,rgba(116,220,252,.62),transparent 70%),radial-gradient(500px 400px at 96% 6%,rgba(255,214,168,.5),transparent 70%),#fffaf7!important}
 #dashboard-root{background:none;padding:0}
-#dashboard-root .card{background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 16px 38px rgba(60,50,110,.24),0 3px 10px rgba(60,50,110,.12)!important}
+#dashboard-root .card{padding:22px 24px!important;background:rgba(255,255,255,.62)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 16px 38px rgba(60,50,110,.24),0 3px 10px rgba(60,50,110,.12)!important}
 #dashboard-root [style*="background:#f4f4fa"]{background:rgba(255,255,255,.5)!important}
 
 @media(max-width:768px){
@@ -9962,7 +9962,7 @@ function renderDashboardPage(){
         <!-- Recent orders -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-            <div style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span style="font-size:22px;font-weight:800;color:#18182b">Recent orders</span></div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span style="font-size:22px;font-weight:800;color:#18182b">Recent orders</span></div>
             ${recentOrders.length?`<span onclick="navigate('reports')" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
           </div>
             ${recentOrders.length?`<div style="display:flex;flex-direction:column;gap:2px">
