@@ -490,6 +490,24 @@ if (typeof window.renderGeneralPage === 'function') {
     } catch (e) {}
   }, 1000);
 
+  // Check backend for new/changed orders every 6 seconds (other phone/device)
+  let _ordSig = '';
+  setInterval(async function () {
+    try {
+      if (document.hidden) return;
+      if (!window.GalaxyAPI || !GalaxyAPI.Auth.getToken()) return;
+      const res = await API.OrdersAPI.list({ limit: 50 });
+      const list = Array.isArray(res) ? res : (res.orders || []);
+      const sig = list.map(function (o) { return (o.code || o.id) + ':' + o.status; }).join('|');
+      if (_ordSig === '') { _ordSig = sig; return; }
+      if (sig === _ordSig) return;
+      _ordSig = sig;
+      window.orders = list.map(mapApiOrder);
+      orders = window.orders;
+      if (typeof window.renderOrdersPage === 'function') window.renderOrdersPage();
+    } catch (e) {}
+  }, 6000);
+
   // ══════════════════════════════════════════════════
   // 3. PATCH initApp to load real data after UI init
   // ══════════════════════════════════════════════════
