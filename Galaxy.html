@@ -9842,7 +9842,7 @@ function renderDashboardPage(){
   const topProds=Object.entries(prodMap).sort((a,b)=>b[1].qty-a[1].qty).slice(0,5);
 
   // recent orders
-  const recentOrders=[...orders].reverse().slice(0,6);
+  const recentOrders=[...orders].slice(0,6);
 
   // colours
   const scColors=['#ff5a30','#1a56db','#ff9a7a','#16a34a','#d97706','#9090b8','#c0c0d8'];
@@ -9964,19 +9964,25 @@ function renderDashboardPage(){
         <!-- Recent orders -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Recent orders</div>
-          ${recentOrders.length?`<div class="table-scroll" style="max-height:none">
-            <table><thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>
-            ${recentOrders.map((o,i)=>{
-              const s=ORDER_STATUSES.find(s=>s.key===o.status);
-              return`<tr class="${i>=6?'dbx-ro':''}" style="${i>=6?'display:none':''}">
-                <td style="font-size:11px;color:#9090b8;font-weight:700">${o.code}</td>
-                <td style="font-size:12px">${o.customer}</td>
-                <td style="font-size:12px;font-weight:700">${L(ordSubtotal(o))}</td>
-                <td><span style="padding:2px 7px;border-radius:20px;font-size:10px;font-weight:800;background:${s?.bg||'#f8f8fc'};color:${s?.color||'#9090b8'}">${s?.label||o.status}</span></td>
-              </tr>`;
-            }).join('')}
-            </tbody></table>
-            ${recentOrders.length>=6?`<button onclick="navigate('reports')" style="margin-top:8px;width:100%;padding:8px;border:1.5px solid #f0f0f8;border-radius:8px;background:#fff;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">View more</button>`:''}
+          ${recentOrders.length?`<div style="display:flex;flex-direction:column;gap:8px">
+          ${recentOrders.map(o=>{
+            const s=ORDER_STATUSES.find(x=>x.key===o.status);
+            const nm=(o.customer||'?').trim();
+            const ini=nm.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+            const pal=['#ff5a30','#1a56db','#16a34a','#d97706','#8b5cf6','#e8220e'];
+            const col=pal[nm.charCodeAt(0)%pal.length];
+            const qty=o.items.reduce((a,i)=>a+i.qty,0);
+            return`<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:#fafaff;border-radius:14px">
+              <div style="width:40px;height:40px;border-radius:50%;background:${col}22;color:${col};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0">${ini}</div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:14px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nm}</div>
+                <div style="font-size:11px;color:#9090b8;font-weight:600">${o.city||'—'}</div>
+              </div>
+              <div style="text-align:center;min-width:40px"><div style="font-size:10px;color:#9090b8;font-weight:700">QTY</div><div style="font-size:14px;font-weight:800;color:#18182b">${qty}</div></div>
+              <div style="text-align:right"><div style="font-size:14px;font-weight:800;color:#18182b;margin-bottom:3px">${L(ordSubtotal(o))}</div><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;background:${s?.bg||'#f8f8fc'};color:${s?.color||'#9090b8'}">${s?.label||o.status}</span></div>
+            </div>`;
+          }).join('')}
+          ${recentOrders.length>=6?`<button onclick="navigate('reports')" style="margin-top:2px;width:100%;padding:8px;border:1.5px solid #f0f0f8;border-radius:8px;background:#fff;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">View more</button>`:''}
           </div>`:dbEmpty('✨','Your first order is just a click away','Place an order and it shows up right here.')}
         </div>
         <!-- Stock alerts -->
