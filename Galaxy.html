@@ -9932,18 +9932,18 @@ function renderDashboardPage(){
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
         <!-- Orders donut -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
-          <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:8px">Orders</div>
-          ${ORDER_STATUSES.some(s=>statusCounts[s.key]>0)?`
-          <div style="position:relative;width:100%;height:110px"><canvas id="db-donut" role="img" aria-label="Orders by status">Orders donut</canvas></div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px">
-            ${ORDER_STATUSES.map((s,i)=>`
-              <div style="display:flex;align-items:center;gap:5px;padding:3px 0">
-                <span style="width:7px;height:7px;border-radius:2px;background:${scColors[i]};flex-shrink:0;display:inline-block"></span>
-                <span style="font-size:10px;color:#9090b8;flex:1">${s.label}</span>
-                <span style="font-size:11px;font-weight:800;color:#18182b">${statusCounts[s.key]||0}</span>
-              </div>`).join('')}
-          </div>
-          `:dbEmpty('🛒','Hurry up, add your first order!','Your order breakdown will light up right here.')}
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span style="font-size:15px;font-weight:800;color:#18182b">Orders</span></div>
+              ${ORDER_STATUSES.some(s=>statusCounts[s.key]>0)?`<span onclick="navigate('manageorders')" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
+            </div>
+            ${ORDER_STATUSES.some(s=>statusCounts[s.key]>0)?`
+            <div style="position:relative;width:100%;height:190px"><canvas id="db-donut" role="img" aria-label="Orders by status">Orders donut</canvas>
+              <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none"><div style="font-size:30px;font-weight:900;color:#18182b;line-height:1">${ORDER_STATUSES.reduce((a,s)=>a+(statusCounts[s.key]||0),0)}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">Total orders</div></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#f4f4fa;border-radius:16px;padding:8px;margin-top:12px">
+              ${ORDER_STATUSES.map(s=>`<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border:1.5px solid #ececf6;border-radius:12px"><span style="width:10px;height:10px;border-radius:50%;background:${s.color};flex-shrink:0"></span><span style="font-size:12px;font-weight:700;color:#5b5b86;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.label}</span><span style="font-size:13px;font-weight:800;color:${s.color}">${statusCounts[s.key]||0}</span></div>`).join('')}
+            </div>
+            `:dbEmpty('🛒','Hurry up, add your first order!','Your order breakdown will light up right here.')}
         </div>
         <!-- Top products -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
@@ -10058,10 +10058,10 @@ function drawDashboardCharts(labels,rev,profit,statusCounts,scColors){
 
   const dc=document.getElementById('db-donut');
   if(dc){
-    const donutData=ORDER_STATUSES.map((s,i)=>({label:s.label,value:statusCounts[s.key]||0,color:scColors[i]})).filter(d=>d.value>0);
+    const donutData=ORDER_STATUSES.map(s=>({label:s.label,value:statusCounts[s.key]||0,color:s.color})).filter(d=>d.value>0);
     if(donutData.length){
-      new Chart(dc,{type:'doughnut',data:{labels:donutData.map(d=>d.label),datasets:[{data:donutData.map(d=>d.value),backgroundColor:donutData.map(d=>d.color),borderWidth:2,borderColor:'#fff',hoverOffset:4}]},
-        options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false}}}});
+    new Chart(dc,{type:'doughnut',data:{labels:donutData.map(d=>d.label),datasets:[{data:donutData.map(d=>d.value),backgroundColor:donutData.map(d=>d.color),borderColor:'#fff',borderWidth:4,borderRadius:10,spacing:2,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'66%',layout:{padding:8},plugins:{legend:{display:false}}}});
     }else{
             emptyMsg(dc, dbEmpty('🛒','Hurry up, add your first order!','Your order breakdown will light up right here.'));
     }
