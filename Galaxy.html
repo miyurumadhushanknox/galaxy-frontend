@@ -237,6 +237,7 @@ tbody tr:hover .row-actions{display:flex}
 #dashboard-root [style*="grid-template-columns:2fr 1fr"]{grid-template-columns:1fr!important}
 #dashboard-root .ord-bottom-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .rev-two{grid-template-columns:1fr!important}
+#dashboard-root .rev-four{grid-template-columns:1fr 1fr!important}
 
   /* Hamburger */
   #mob-menu-btn{display:flex}
@@ -9869,30 +9870,6 @@ function renderDashboardPage(){
     <!-- ═══ LEFT ═══ -->
     <div style="display:flex;flex-direction:column;gap:14px">
 
-      <!-- 4 stat cards -->
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
-        <div class="card" style="margin-bottom:0;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Revenue</div>
-          <div style="font-size:21px;font-weight:900;color:#18182b">${L(periodRev)}</div>
-          ${period==='month'?`<div style="font-size:10px;margin-top:4px;color:${revChange>=0?'#16a34a':'#e8220e'}">${revChange>=0?'↑':'↓'} ${Math.abs(revChange)}% vs last month</div>`:`<div style="font-size:10px;color:#9090b8;margin-top:4px">From delivered orders</div>`}
-        </div>
-        <div class="card" style="margin-bottom:0;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Profit</div>
-          <div style="font-size:21px;font-weight:900;color:#16a34a">${L(periodProfit)}</div>
-          <div style="font-size:10px;color:#9090b8;margin-top:4px">Margin ${periodRev>0?Math.round(periodProfit/periodRev*100):0}%</div>
-        </div>
-        <div class="card" style="margin-bottom:0;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Cancelled</div>
-          <div style="font-size:21px;font-weight:900;color:#e8220e">${statusCounts.cancelled||0}</div>
-          <div style="font-size:10px;color:#9090b8;margin-top:4px">${periodOrders.length>0?Math.round(((statusCounts.cancelled||0)/periodOrders.length)*100):0}% of total orders</div>
-        </div>
-        <div class="card" style="margin-bottom:0;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Returned</div>
-          <div style="font-size:21px;font-weight:900;color:#d97706">${statusCounts.returned||0}</div>
-          <div style="font-size:10px;color:#9090b8;margin-top:4px">${periodOrders.length>0?Math.round(((statusCounts.returned||0)/periodOrders.length)*100):0}% of total orders</div>
-        </div>
-      </div>
-
       <!-- Revenue chart — grows to match the announcement card -->
       <div class="card" style="margin-bottom:0;padding:14px;flex:1;display:flex;flex-direction:column">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px">
@@ -9903,6 +9880,9 @@ function renderDashboardPage(){
           ${[['db-rev-exp','Expected','All active orders'],['db-rev-del','Delivered','Delivered orders only']].map(([id,t,s])=>`<div style="background:#f4f4fa;border-radius:16px;padding:12px;display:flex;flex-direction:column;min-width:0"><div style="font-size:14px;font-weight:800;color:#18182b">${t}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:8px">${s}</div><div style="position:relative;width:100%;flex:1;min-height:200px"><canvas id="${id}" role="img" aria-label="${t} revenue, profit and purchase cost"></canvas></div></div>`).join('')}
         </div>
       </div>
+
+      <!-- 4 totals under the chart -->
+      ${(()=>{const T=dbRevTotals();const card=(t,v,c,s)=>`<div class="card" style="margin-bottom:0;padding:14px"><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">${t}</div><div style="font-size:21px;font-weight:900;color:${c}">${L(v)}</div><div style="font-size:10px;color:#9090b8;margin-top:4px">${s}</div></div>`;return`<div class="rev-four" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">${card('Expected revenue',T.exp.rev,'#18182b','All active orders')}${card('Expected profit',T.exp.profit,'#16a34a','Margin '+(T.exp.rev>0?Math.round(T.exp.profit/T.exp.rev*100):0)+'%')}${card('Delivered revenue',T.del.rev,'#18182b','Delivered orders only')}${card('Delivered profit',T.del.profit,'#16a34a','Margin '+(T.del.rev>0?Math.round(T.del.profit/T.del.rev*100):0)+'%')}</div>`})()}
 
     </div>
 
@@ -10040,6 +10020,27 @@ function renderDashboardPage(){
       setTimeout(()=>{annSliderRender();annSliderStart();},50);
     }
   },80);
+}
+
+function dbRevTotals(){
+  const per=window._dbPeriod||'month';
+  const now=new Date();
+  const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(per==='yesterday'?1:0));
+  const inP=o=>{
+    const p=String(o.date||'').split('.');if(p.length<3)return false;
+    const y=+p[2],m=+p[1],d=+p[0];
+    if(per==='month')return y===now.getFullYear()&&m===now.getMonth()+1;
+    return y===day.getFullYear()&&m===day.getMonth()+1&&d===day.getDate();
+  };
+  const exp={rev:0,profit:0},del={rev:0,profit:0};
+  (orders||[]).forEach(o=>{
+    if(['cancelled','returned','refunded'].includes(o.status))return;
+    if(!inP(o))return;
+    const rev=ordSubtotal(o),pf=ordProfit(o);
+    exp.rev+=rev;exp.profit+=pf;
+    if(o.status==='delivered'){del.rev+=rev;del.profit+=pf;}
+  });
+  return {exp,del};
 }
 
 function drawRevCharts(){
