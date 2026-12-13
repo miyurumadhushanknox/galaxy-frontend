@@ -9991,7 +9991,7 @@ function renderDashboardPage(){
                   <span style="font-size:11px;font-weight:800;color:${isOut?'#e8220e':'#d97706'}">${isOut?'Out':qty+' left'}</span>
                 </div>`;
               }).join('')}
-              ${lowStockItems.length>6?`<button onclick="navigate('reports');setReportTab('stock')" style="margin-top:4px;padding:8px;border:1.5px solid #f0f0f8;border-radius:8px;background:#fff;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">View more (${lowStockItems.length-6})</button>`:''}
+              ${lowStockItems.length>6?`<button onclick="navigate('reports');currentReportTab='stock';renderReportsPage()" style="margin-top:4px;padding:8px;border:1.5px solid #f0f0f8;border-radius:8px;background:#fff;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">View more (${lowStockItems.length-6})</button>`:''}
             </div>`:dbEmpty('🌿','All stock healthy!','Nothing is running low. Your shelves are in great shape.')}
           </div>
       </div>
