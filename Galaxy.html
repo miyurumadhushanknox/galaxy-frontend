@@ -9964,7 +9964,7 @@ function renderDashboardPage(){
         <!-- Recent orders -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Recent orders</div>
-          ${recentOrders.length?`<div class="table-scroll" style="max-height:240px">
+          ${recentOrders.length?`<div class="table-scroll" style="max-height:none">
             <table><thead><tr><th>Order</th><th>Customer</th><th>Amount</th><th>Status</th></tr></thead><tbody>
             ${recentOrders.map((o,i)=>{
               const s=ORDER_STATUSES.find(s=>s.key===o.status);
@@ -9976,7 +9976,7 @@ function renderDashboardPage(){
               </tr>`;
             }).join('')}
             </tbody></table>
-            ${recentOrders.length>6?`<button onclick="const b=this;const o=b.dataset.o==='1';document.querySelectorAll('.dbx-ro').forEach(r=>r.style.display=o?'none':'');b.dataset.o=o?'0':'1';b.textContent=o?'View more (${recentOrders.length-6})':'View less'" style="margin-top:8px;width:100%;padding:8px;border:1.5px solid #f0f0f8;border-radius:8px;background:#fff;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">View more (${recentOrders.length-6})</button>`:''}
+            ${recentOrders.length>6?`<button onclick="navigate('reports')" style="margin-top:8px;width:100%;padding:8px;border:1.5px solid #f0f0f8;border-radius:8px;background:#fff;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">View more (${recentOrders.length-6})</button>`:''}
           </div>`:dbEmpty('✨','Your first order is just a click away','Place an order and it shows up right here.')}
         </div>
         <!-- Stock alerts -->
@@ -9991,7 +9991,7 @@ function renderDashboardPage(){
                   <span style="font-size:11px;font-weight:800;color:${isOut?'#e8220e':'#d97706'}">${isOut?'Out':qty+' left'}</span>
                 </div>`;
               }).join('')}
-              ${lowStockItems.length>6?`<button onclick="const b=this;const o=b.dataset.o==='1';document.querySelectorAll('.dbx-st').forEach(r=>r.style.display=o?'none':'flex');b.dataset.o=o?'0':'1';b.textContent=o?'View more (${lowStockItems.length-6})':'View less'" style="margin-top:4px;padding:8px;border:1.5px solid #f0f0f8;border-radius:8px;background:#fff;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">View more (${lowStockItems.length-6})</button>`:''}
+              ${lowStockItems.length>6?`<button onclick="navigate('reports');setReportTab('stock')" style="margin-top:4px;padding:8px;border:1.5px solid #f0f0f8;border-radius:8px;background:#fff;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">View more (${lowStockItems.length-6})</button>`:''}
             </div>`:dbEmpty('🌿','All stock healthy!','Nothing is running low. Your shelves are in great shape.')}
           </div>
       </div>
