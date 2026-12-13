@@ -9965,7 +9965,7 @@ function renderDashboardPage(){
             <div style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span style="font-size:15px;font-weight:800;color:#18182b">Recent orders</span></div>
             ${recentOrders.length?`<span onclick="navigate('reports')" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
           </div>
-          ${recentOrders.length?`<div style="display:flex;flex-direction:column;${recentOrders.length?`<div style="display:flex;flex-direction:column;gap:0;background:#f4f4fa;border-radius:16px;padding:4px 8px">;border-radius:16px;padding:8px">
+          ${recentOrders.length?`<div style="display:flex;flex-direction:column;gap:0;background:#f4f4fa;border-radius:16px;padding:4px 8px">
             ${recentOrders.map((o,idx)=>{
             const s=ORDER_STATUSES.find(x=>x.key===o.status);
             const nm=(o.customer||'?').trim();
