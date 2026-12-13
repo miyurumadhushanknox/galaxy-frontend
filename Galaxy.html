@@ -250,6 +250,10 @@ tbody tr:hover .row-actions{display:flex}
 .ord-donut-grid>:nth-child(1),.ord-donut-grid>:nth-child(3){display:contents!important}
 #dashboard-root .ord-nine{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
 #dashboard-root .ord-nine .card{padding:10px!important}
+#dashboard-root .ord-top-row>:first-child{flex-direction:row!important;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;padding:4px 2px 20px;margin:-4px -2px -20px;scrollbar-width:none}
+#dashboard-root .ord-top-row>:first-child::-webkit-scrollbar{display:none}
+#dashboard-root .ord-top-row>:first-child>*{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start}
+#dashboard-root .ord-nine::before{content:"Orders";grid-column:1/-1;font-size:19px;font-weight:800;color:#18182b;padding:4px 2px}
 #dashboard-root .ord-top-row{grid-template-columns:1fr!important}
 #dashboard-root .ord-bottom-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .rev-two{grid-template-columns:1fr!important}
