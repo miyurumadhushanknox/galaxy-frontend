@@ -10066,11 +10066,11 @@ function drawRevCharts(){
     const c=document.getElementById(id);if(!c)return;
     if(!(data.rev>0)){const b=c.parentElement;b.style.display='flex';b.innerHTML=dbEmpty('📈',msg,'Numbers will appear here as orders come in.');return;}
     new Chart(c,{type:'bar',
-      data:{labels:['Revenue','Profit','Purchase cost'],datasets:[{data:[data.rev,data.profit,data.cost],backgroundColor:ctx=>{const e=ctx.element,c=[['#ff8a5c','#e8220e'],['#4ade80','#15803d'],['#cfcfee','#8f8fc4']][ctx.dataIndex];if(!e||e.y===undefined||e.base===undefined)return c[1];const g=ctx.chart.ctx.createLinearGradient(0,e.base,0,e.y);g.addColorStop(0,c[1]);g.addColorStop(1,c[0]);return g;},borderRadius:14,borderSkipped:false,maxBarThickness:70,barPercentage:.7,categoryPercentage:.8}]},
+      data:{labels:['Revenue','Profit','Purchase cost'],datasets:[{data:[data.rev,data.profit,data.cost],backgroundColor:['#e8220e','#15803d','#8f8fc4'],borderRadius:14,borderSkipped:false,maxBarThickness:70,barPercentage:.7,categoryPercentage:.8}]},
       options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},animation:{duration:900,easing:'easeOutQuart'},
         plugins:{legend:{display:false},tooltip:{backgroundColor:'#18182b',padding:10,cornerRadius:10,callbacks:{label:ctx=>' '+cur+' '+Math.round(ctx.parsed.y).toLocaleString()}}},
         scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:12,weight:'800'},color:'#5b5b86'}},y:{beginAtZero:true,border:{display:false},grid:{color:'#e6e6f2',borderDash:[4,4]},ticks:{font:{size:10},color:'#9090b8',maxTicksLimit:5,callback:v=>v>=1000?Math.round(v/1000)+'K':v}}}},
-      plugins:[{id:'barVals',afterDatasetsDraw(ch){const x=ch.ctx;ch.getDatasetMeta(0).data.forEach((bar,i)=>{x.save();x.fillStyle='#18182b';x.font='800 12px sans-serif';x.textAlign='center';x.fillText(Math.round(ch.data.datasets[0].data[i]).toLocaleString(),bar.x,bar.y-8);x.restore();});}}]
+      plugins:[{id:'barGrad',beforeDatasetsDraw(ch){const G=[['#ff8a5c','#e8220e'],['#4ade80','#15803d'],['#cfcfee','#8f8fc4']];ch.getDatasetMeta(0).data.forEach((bar,i)=>{if(bar.y===bar.base)return;const g=ch.ctx.createLinearGradient(0,bar.base,0,bar.y);g.addColorStop(0,G[i][1]);g.addColorStop(1,G[i][0]);bar.options.backgroundColor=g;});}},{id:'barVals',afterDatasetsDraw(ch){const x=ch.ctx;ch.getDatasetMeta(0).data.forEach((bar,i)=>{x.save();x.fillStyle='#18182b';x.font='800 12px sans-serif';x.textAlign='center';x.fillText(Math.round(ch.data.datasets[0].data[i]).toLocaleString(),bar.x,bar.y-8);x.restore();});}}]
     });
   };
   draw('db-rev-exp',exp,'No expected revenue yet');
