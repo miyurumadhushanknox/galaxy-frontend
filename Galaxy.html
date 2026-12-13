@@ -243,6 +243,8 @@ tbody tr:hover .row-actions{display:flex}
 .ord-donut-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .ord-donut-grid>:nth-child(2){order:-1;grid-column:1/-1}
 .ord-donut-grid>:nth-child(1),.ord-donut-grid>:nth-child(3){display:contents!important}
+#dashboard-root .ord-nine{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#dashboard-root .ord-nine .card{padding:10px!important}
 #dashboard-root [style*="grid-template-columns:2fr 1fr"]{grid-template-columns:1fr!important}
 #dashboard-root .ord-bottom-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .rev-two{grid-template-columns:1fr!important}
@@ -9924,26 +9926,21 @@ function renderDashboardPage(){
 
       <!-- ROW: Orders donut (left) + Top products (right) -->
       <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px">
-        <!-- Orders donut -->
+        <!-- Orders: left column (donut card + 9 status cards) -->
+        <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-            <div style="display:flex;align-items:center;gap:8px"><span style="width:30px;height:30px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span style="font-size:15px;font-weight:800;color:#18182b">Orders</span></div>
-            ${ORDER_STATUSES.some(s=>statusCounts[s.key]>0)?`<span onclick="navigate('manageorders')" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
+            <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b">Orders</span></div>
+            ${ORDER_STATUSES.some(s=>statusCounts[s.key]>0)?`<span onclick="navigate('manageorders')" style="font-size:13px;font-weight:700;color:#e8220e;padding:6px 10px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
           </div>
-          ${ORDER_STATUSES.some(s=>statusCounts[s.key]>0)?(()=>{
-            const tot=ORDER_STATUSES.reduce((a,s)=>a+(statusCounts[s.key]||0),0)||1;
-            const tile=s=>{const c=statusCounts[s.key]||0;const pc=Math.round(c/tot*100);return`<div style="padding:10px 12px;background:#fff;border:1.5px solid #ececf6;border-radius:12px;min-width:0"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="width:9px;height:9px;border-radius:50%;background:${s.color};flex-shrink:0"></span><span style="font-size:12px;font-weight:700;color:#5b5b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.label}</span></div><div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px"><span style="font-size:20px;font-weight:900;color:#18182b;line-height:1">${c}</span><span style="font-size:12px;font-weight:800;color:${s.color}">${pc}%</span></div><div style="height:5px;border-radius:5px;background:#f0f0f8;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${s.color};border-radius:5px"></div></div></div>`};
-            return`<div style="display:flex;flex-direction:column;gap:10px;background:#f4f4fa;border-radius:16px;padding:10px">
-              <div class="ord-donut-grid" style="display:grid;grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);gap:10px;align-items:center">
-                <div style="display:flex;flex-direction:column;gap:8px">${[0,2,4].map(i=>tile(ORDER_STATUSES[i])).join('')}</div>
-                <div style="cursor:pointer;position:relative;width:220px;height:220px;margin:0 auto" onclick="navigate('manageorders')"><canvas id="db-donut" role="img" aria-label="Orders by status">Orders donut</canvas>
-                  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none"><div style="font-size:32px;font-weight:900;color:#18182b;line-height:1">${ORDER_STATUSES.reduce((a,s)=>a+(statusCounts[s.key]||0),0)}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">Total orders</div></div>
-                </div>
-                <div style="display:flex;flex-direction:column;gap:8px">${[1,3,5].map(i=>tile(ORDER_STATUSES[i])).join('')}</div>
-              </div>
-              <div class="ord-bottom-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">${ORDER_STATUSES.slice(6).map(tile).join('')}</div>
-            </div>`;
-          })():dbEmpty('🛒','Hurry up, add your first order!','Your order breakdown will light up right here.')}
+          ${ORDER_STATUSES.some(s=>statusCounts[s.key]>0)?`<div style="cursor:pointer;position:relative;width:250px;height:250px;margin:0 auto 8px" onclick="navigate('manageorders')"><canvas id="db-donut" role="img" aria-label="Orders by status">Orders donut</canvas>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none"><div style="font-size:34px;font-weight:900;color:#18182b;line-height:1">${ORDER_STATUSES.reduce((a,s)=>a+(statusCounts[s.key]||0),0)}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">Total orders</div></div>
+          </div>`:dbEmpty('🛒','Hurry up, add your first order!','Your order breakdown will light up right here.')}
+        </div>
+        ${ORDER_STATUSES.some(s=>statusCounts[s.key]>0)?(()=>{
+          const tot=ORDER_STATUSES.reduce((a,s)=>a+(statusCounts[s.key]||0),0)||1;
+          return`<div class="ord-nine" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">${ORDER_STATUSES.map(s=>{const c=statusCounts[s.key]||0;const pc=Math.round(c/tot*100);return`<div class="card" style="margin-bottom:0;min-width:0"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="width:9px;height:9px;border-radius:50%;background:${s.color};flex-shrink:0"></span><span style="font-size:12px;font-weight:700;color:#5b5b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.label}</span></div><div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px"><span style="font-size:22px;font-weight:900;color:#18182b;line-height:1">${c}</span><span style="font-size:12px;font-weight:800;color:${s.color}">${pc}%</span></div><div style="height:5px;border-radius:5px;background:#f0f0f8;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${s.color};border-radius:5px"></div></div></div>`}).join('')}</div>`;
+        })():''}
         </div>
         <!-- Top employee -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
@@ -9971,7 +9968,7 @@ function renderDashboardPage(){
         <!-- Recent orders -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-            <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b">Recent orders</span></div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span style="font-size:17px;font-weight:800;color:#18182b">Recent orders</span></div>
           </div>
             ${recentOrders.length?`<div style="display:flex;flex-direction:column;gap:2px">
             ${recentOrders.slice(0,5).map((o,idx)=>{
@@ -9999,7 +9996,7 @@ function renderDashboardPage(){
         <!-- Stock alerts -->
           <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-              <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b">Stock alerts</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span style="font-size:17px;font-weight:800;color:#18182b">Stock alerts</span></div>
             </div>
             ${lowStockItems.length?`<div style="display:flex;flex-direction:column;gap:2px">
             ${[...lowStockItems].sort((a,b)=>Object.values(a.stock).reduce((x,y)=>x+y,0)-Object.values(b.stock).reduce((x,y)=>x+y,0)).slice(0,5).map((p,idx)=>{
@@ -10021,7 +10018,7 @@ function renderDashboardPage(){
         <!-- Top selling products (flat list) -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Top selling products</span></div>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span style="font-size:17px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Top selling products</span></div>
           </div>
           ${topProds.length?`<div style="display:flex;flex-direction:column;gap:2px">
           ${topProds.slice(0,6).map(([name,d],i,arr)=>{
