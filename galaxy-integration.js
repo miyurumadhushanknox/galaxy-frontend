@@ -475,6 +475,21 @@ if (typeof window.renderGeneralPage === 'function') {
     }
   }
 
+  // Auto-refresh dashboard when orders change
+  let _dashSig = '';
+  setInterval(function () {
+    try {
+      const root = document.getElementById('dashboard-root');
+      if (!root || root.offsetParent === null) return;
+      const o = (typeof orders !== 'undefined' && orders) ? orders : [];
+      const sig = o.length + '|' + (o[0] ? (o[0].code || o[0].id) : '');
+      if (sig !== _dashSig) {
+        _dashSig = sig;
+        if (typeof window.renderDashboardPage === 'function') window.renderDashboardPage();
+      }
+    } catch (e) {}
+  }, 1000);
+
   // ══════════════════════════════════════════════════
   // 3. PATCH initApp to load real data after UI init
   // ══════════════════════════════════════════════════
