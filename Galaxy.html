@@ -230,7 +230,8 @@ tbody tr:hover .row-actions{display:flex}
 }
 
 /* Dashboard glass theme */
-#dashboard-root{background:radial-gradient(circle at 15% 10%,rgba(255,200,120,.55),transparent 45%),radial-gradient(circle at 90% 85%,rgba(255,60,20,.45),transparent 50%),linear-gradient(135deg,#ff9a5c 0%,#ff5a30 50%,#e8220e 100%);border-radius:24px;padding:16px}
+.content:has(#dashboard-root){background:radial-gradient(circle at 15% 10%,rgba(255,200,120,.55),transparent 45%),radial-gradient(circle at 90% 85%,rgba(255,60,20,.45),transparent 50%),linear-gradient(135deg,#ff9a5c 0%,#ff5a30 50%,#e8220e 100%)!important}
+#dashboard-root{background:none;padding:0}
 #dashboard-root .card{background:rgba(255,255,255,.74)!important;backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.65)!important;box-shadow:0 8px 28px rgba(120,20,0,.18)!important}
 #dashboard-root [style*="background:#f4f4fa"]{background:rgba(255,255,255,.5)!important}
 
@@ -10074,7 +10075,7 @@ function drawRevCharts(){
       data:{labels:['Revenue','Profit','Purchase cost'],datasets:[{data:[data.rev,data.profit,data.cost],backgroundColor:['#e8220e','#15803d','#8f8fc4'],borderRadius:14,borderSkipped:false,maxBarThickness:70,barPercentage:.7,categoryPercentage:.8}]},
       options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},animation:{duration:900,easing:'easeOutQuart'},
         plugins:{legend:{display:false},tooltip:{backgroundColor:'#18182b',padding:10,cornerRadius:10,callbacks:{label:ctx=>' '+cur+' '+Math.round(ctx.parsed.y).toLocaleString()}}},
-        scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:12,weight:'800'},color:'#5b5b86'}},y:{beginAtZero:true,border:{display:false},grid:{color:'#e6e6f2',borderDash:[4,4]},ticks:{font:{size:10},color:'#9090b8',maxTicksLimit:5,callback:v=>v>=1000?Math.round(v/1000)+'K':v}}}},
+        scales:{x:{grid:{display:false},border:{display:false},ticks:{font:{size:12,weight:'800'},color:'#5b5b86',maxRotation:0,minRotation:0,autoSkip:false}},y:{beginAtZero:true,border:{display:false},grid:{color:'#e6e6f2',borderDash:[4,4]},ticks:{font:{size:10},color:'#9090b8',maxTicksLimit:5,callback:v=>v>=1000?Math.round(v/1000)+'K':v}}}},
       plugins:[{id:'barGrad',beforeDatasetsDraw(ch){const G=[['#ff8a5c','#e8220e'],['#4ade80','#15803d'],['#cfcfee','#8f8fc4']];ch.getDatasetMeta(0).data.forEach((bar,i)=>{if(bar.y===bar.base)return;const g=ch.ctx.createLinearGradient(0,bar.base,0,bar.y);g.addColorStop(0,G[i][1]);g.addColorStop(1,G[i][0]);bar.options.backgroundColor=g;});}},{id:'barVals',afterDatasetsDraw(ch){const x=ch.ctx;ch.getDatasetMeta(0).data.forEach((bar,i)=>{x.save();x.fillStyle='#18182b';x.font='800 12px sans-serif';x.textAlign='center';x.fillText(Math.round(ch.data.datasets[0].data[i]).toLocaleString(),bar.x,bar.y-8);x.restore();});}}]
     });
   };
