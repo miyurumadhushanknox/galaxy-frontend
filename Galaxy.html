@@ -229,6 +229,10 @@ tbody tr:hover .row-actions{display:flex}
   .pf-acc>summary::-webkit-details-marker{display:none}
 }
 
+/* Dashboard glass theme */
+#dashboard-root{background:radial-gradient(circle at 15% 10%,rgba(255,200,120,.55),transparent 45%),radial-gradient(circle at 90% 85%,rgba(255,60,20,.45),transparent 50%),linear-gradient(135deg,#ff9a5c 0%,#ff5a30 50%,#e8220e 100%);border-radius:24px;padding:16px}
+#dashboard-root .card{background:rgba(255,255,255,.74)!important;backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.65)!important;box-shadow:0 8px 28px rgba(120,20,0,.18)!important}
+#dashboard-root [style*="background:#f4f4fa"]{background:rgba(255,255,255,.5)!important}
 
 @media(max-width:768px){
 .ord-donut-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
@@ -238,11 +242,6 @@ tbody tr:hover .row-actions{display:flex}
 #dashboard-root .ord-bottom-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .rev-two{grid-template-columns:1fr!important}
 #dashboard-root .rev-four{grid-template-columns:1fr 1fr!important}
-
-/* Dashboard glass theme */
-#dashboard-root{background:radial-gradient(circle at 15% 10%,rgba(255,200,120,.55),transparent 45%),radial-gradient(circle at 90% 85%,rgba(255,60,20,.45),transparent 50%),linear-gradient(135deg,#ff9a5c 0%,#ff5a30 50%,#e8220e 100%);border-radius:24px;padding:16px}
-#dashboard-root .card{background:rgba(255,255,255,.74)!important;backdrop-filter:blur(16px) saturate(170%);-webkit-backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.65)!important;box-shadow:0 8px 28px rgba(120,20,0,.18)!important}
-#dashboard-root [style*="background:#f4f4fa"]{background:rgba(255,255,255,.5)!important}
 
   /* Hamburger */
   #mob-menu-btn{display:flex}
