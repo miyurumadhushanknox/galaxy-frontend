@@ -9971,7 +9971,7 @@ function renderDashboardPage(){
         <!-- Recent orders -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-            <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span style="font-size:22px;font-weight:800;color:#18182b">Recent orders</span></div>
+            <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b">Recent orders</span></div>
           </div>
             ${recentOrders.length?`<div style="display:flex;flex-direction:column;gap:2px">
             ${recentOrders.slice(0,5).map((o,idx)=>{
@@ -10000,7 +10000,7 @@ function renderDashboardPage(){
         <!-- Stock alerts -->
           <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-              <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span style="font-size:22px;font-weight:800;color:#18182b">Stock alerts</span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b">Stock alerts</span></div>
             </div>
             ${lowStockItems.length?`<div style="display:flex;flex-direction:column;gap:2px">
             ${[...lowStockItems].sort((a,b)=>Object.values(a.stock).reduce((x,y)=>x+y,0)-Object.values(b.stock).reduce((x,y)=>x+y,0)).slice(0,5).map((p,idx)=>{
