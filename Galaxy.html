@@ -9947,7 +9947,7 @@ function renderDashboardPage(){
             return`<div style="display:flex;flex-direction:column;gap:10px;background:#f4f4fa;border-radius:16px;padding:10px">
               <div class="ord-donut-grid" style="display:grid;grid-template-columns:minmax(0,1fr) 220px minmax(0,1fr);gap:10px;align-items:center">
                 <div style="display:flex;flex-direction:column;gap:8px">${[0,2,4].map(i=>tile(ORDER_STATUSES[i])).join('')}</div>
-                <div style="position:relative;width:220px;height:220px;margin:0 auto"><canvas id="db-donut" role="img" aria-label="Orders by status">Orders donut</canvas>
+                <div style="cursor:pointer;position:relative;width:220px;height:220px;margin:0 auto" onclick="navigate('manageorders')"><canvas id="db-donut" role="img" aria-label="Orders by status">Orders donut</canvas>
                   <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none"><div style="font-size:32px;font-weight:900;color:#18182b;line-height:1">${ORDER_STATUSES.reduce((a,s)=>a+(statusCounts[s.key]||0),0)}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">Total orders</div></div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:8px">${[1,3,5].map(i=>tile(ORDER_STATUSES[i])).join('')}</div>
@@ -9958,15 +9958,17 @@ function renderDashboardPage(){
         </div>
         <!-- Top products -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
-          <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Top products</div>
-          ${topProds.length?`<div class="table-scroll" style="max-height:240px">
-            <table><thead><tr><th>Product</th><th>Qty</th><th>Revenue</th></tr></thead><tbody>
-            ${topProds.map(([name,d])=>`<tr>
-              <td style="font-weight:700;font-size:12px">${name}</td>
-              <td style="font-weight:700">${d.qty}</td>
-              <td style="color:#9090b8;font-size:12px">${L(d.rev)}</td>
-            </tr>`).join('')}
-            </tbody></table>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:30px;height:30px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><span style="font-size:17px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Top selling products</span></div>
+            ${topProds.length?`<span onclick="navigate('reports')" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
+          </div>
+          ${topProds.length?`<div style="background:#f4f4fa;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:8px">
+            ${topProds.slice(0,6).map(([name,d],i)=>{const pr=(window.products||[]).find(x=>x.name===name);const im=pr&&((pr.images&&pr.images[0])||pr.image);return`<div style="display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #ececf6;border-radius:12px;padding:8px 10px">
+              <span style="width:22px;height:22px;border-radius:50%;background:${i===0?'#e8220e':'#fff1ed'};color:${i===0?'#fff':'#e8220e'};font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
+              ${im?`<img src="${im}" style="width:46px;height:46px;border-radius:10px;object-fit:cover;flex-shrink:0">`:`<span style="width:46px;height:46px;border-radius:10px;background:#f0f0f8;color:#9090b8;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ini(name)}</span>`}
+              <div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">${d.qty} sold</div></div>
+              <div style="font-size:13px;font-weight:900;color:#18182b;white-space:nowrap">${L(d.rev)}</div>
+            </div>`}).join('')}
           </div>`:dbEmpty('🏆','Your best sellers will shine here','Make a sale and crown your first top product!')}
         </div>
       </div>
