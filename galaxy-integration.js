@@ -495,8 +495,11 @@ if (typeof window.renderGeneralPage === 'function') {
   setInterval(async function () {
     try {
       if (document.hidden) return;
-      if (typeof GalaxyAPI === 'undefined' || !GalaxyAPI.Auth.getToken()) return;
-      const res = await API.OrdersAPI.list({ limit: 50 });
+      const tk = localStorage.getItem('galaxy_token');
+      if (!tk) return;
+      const r = await fetch('https://api.galaxylive.lk/api/orders?limit=50', { headers: { 'Authorization': 'Bearer ' + tk } });
+      if (!r.ok) return;
+      const res = await r.json();
       const list = Array.isArray(res) ? res : (res.orders || []);
       const sig = list.map(function (o) { return (o.code || o.id) + ':' + o.status; }).join('|');
       if (_ordSig === '') { _ordSig = sig; return; }
