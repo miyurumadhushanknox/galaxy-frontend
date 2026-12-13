@@ -495,7 +495,7 @@ if (typeof window.renderGeneralPage === 'function') {
   setInterval(async function () {
     try {
       if (document.hidden) return;
-      if (!window.GalaxyAPI || !GalaxyAPI.Auth.getToken()) return;
+      if (typeof GalaxyAPI === 'undefined' || !GalaxyAPI.Auth.getToken()) return;
       const res = await API.OrdersAPI.list({ limit: 50 });
       const list = Array.isArray(res) ? res : (res.orders || []);
       const sig = list.map(function (o) { return (o.code || o.id) + ':' + o.status; }).join('|');
