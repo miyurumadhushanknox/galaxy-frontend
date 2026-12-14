@@ -240,6 +240,7 @@ tbody tr:hover .row-actions{display:flex}
 #dashboard-root [style*="background:#f4f4fa"]{background:rgba(255,255,255,.5)!important}
 #dashboard-root .ord-top-row>:nth-child(2){align-self:start}
 #dashboard-root .ord-top-row>:nth-child(2)>:first-child{order:9}
+#dashboard-root .card.fail-card{background:linear-gradient(135deg,#f5834a,#e8220e)!important;border-color:rgba(255,255,255,.35)!important}
 #dashboard-root .ord-nine{gap:10px!important}
 #dashboard-root .ord-nine .card{padding:10px 12px!important}
 #dashboard-root .ord-nine .card [style*="font-size:22px"]{font-size:18px!important}
@@ -10057,7 +10058,7 @@ function renderDashboardPage(){
           const mx=Math.max(...days,1);
           const dp=pct(f7,p7);
           const pl={today:'today',yesterday:'yesterday',last7:'last 7 days',month:'this month'}[period]||'';
-          const cardC=`<div class="card" onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="cursor:pointer;margin-bottom:0;padding:16px;background:linear-gradient(135deg,#f5834a,#e8220e);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-width:0">
+          const cardC=`<div class="card fail-card" onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="cursor:pointer;margin-bottom:0;padding:16px;background:linear-gradient(135deg,#f5834a,#e8220e);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-width:0">
             <div style="font-size:15px;font-weight:800;opacity:.9">Failed orders</div>
             <div style="display:flex;align-items:flex-end;gap:6px;height:64px;margin:14px 0">${days.map((v,i)=>`<div style="flex:1;height:${Math.max(6,Math.round(v/mx*64))}px;border-radius:5px;background:${i===6?'#fff':'rgba(255,255,255,.45)'}"></div>`).join('')}</div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">${f7}</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">${pl}</div></div><span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">${dp>=0?'+':''}${dp}%</span></div></div>`;
