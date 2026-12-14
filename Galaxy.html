@@ -10010,7 +10010,7 @@ function renderDashboardPage(){
           ${(()=>{
             const um={};
             orders.forEach(o=>{if(!inRange(o))return;const n=(o.addedBy||'').trim();if(!n)return;if(!um[n])um[n]={cnt:0,val:0};um[n].cnt++;if(!['cancelled','returned','refunded'].includes(o.status))um[n].val+=ordSubtotal(o);});
-            const top=Object.entries(um).sort((a,b)=>b[1].cnt-a[1].cnt||b[1].val-a[1].val).slice(0,5);
+            const top=Object.entries(um).sort((a,b)=>b[1].cnt-a[1].cnt||b[1].val-a[1].val).slice(0,2);
             return`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
               <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b">Top employee</span></div>
               ${top.length?`<span onclick="navigate('reports');currentReportTab='users';renderReportsPage()" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
