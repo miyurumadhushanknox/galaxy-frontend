@@ -5245,6 +5245,10 @@ function getProfile(){
     email:     currentUser.email||'',
     phone:     currentUser.phone||'',
     employeeId: currentUser.employee_id||'',
+    jobTitle: currentUser.job_title||'',
+    department: currentUser.department||'',
+    address: currentUser.address||'',
+    dateOfBirth: currentUser.date_of_birth||'',
     businessName: generalSettings.bizName||'',
     avatar: currentUser.avatar_url||null,
     leaveFrom: '',
@@ -5274,7 +5278,7 @@ function renderProfilePage(){
   const _h=new Date().getHours();
   const greet=_h<5?'Good Night':_h<12?'Good Morning':_h<17?'Good Afternoon':_h<21?'Good Evening':'Good Night';
   const greetName=pr.firstName||currentUser.firstName||(currentUser.name||'').split(' ')[0];
-  const fld=(id,label,val,dis,ph)=>`<label style="display:block;padding:9px 14px 8px;border:1.5px solid ${dis?'#ececf4':'#e4e4f0'};border-radius:14px;background:${dis?'#f6f6fa':'#fff'};cursor:${dis?'not-allowed':'text'};transition:border-color .15s" onfocusin="this.style.borderColor='#e8220e'" onfocusout="this.style.borderColor='${dis?'#ececf4':'#e4e4f0'}'"><span style="display:block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9090b8;margin-bottom:2px">${label}</span><input ${id?'id="'+id+'"':''} value="${val}" placeholder="${ph||''}" ${dis?'disabled':''} style="width:100%;border:none;outline:none;background:transparent;padding:0;font-size:15px;font-weight:800;color:${dis?'#8a8aa5':'#18182b'};font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box"></label>`;
+  const fld=(id,label,val,dis,ph,type)=>`<label style="display:block;padding:9px 14px 8px;border:1.5px solid ${dis?'#ececf4':'#e4e4f0'};border-radius:14px;background:${dis?'#f6f6fa':'#fff'};cursor:${dis?'not-allowed':'text'};transition:border-color .15s" onfocusin="this.style.borderColor='#e8220e'" onfocusout="this.style.borderColor='${dis?'#ececf4':'#e4e4f0'}'"><span style="display:block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9090b8;margin-bottom:2px">${label}</span><input type="${type||'text'}" ${id?'id="'+id+'"':''} value="${val}" placeholder="${ph||''}" ${dis?'disabled':''} style="width:100%;border:none;outline:none;background:transparent;padding:0;font-size:15px;font-weight:800;color:${dis?'#8a8aa5':'#18182b'};font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box"></label>`;
 
   root.innerHTML=`
     <style>#profile-root input::placeholder{color:#cfcfdd;font-weight:700}</style>
@@ -5310,6 +5314,14 @@ function renderProfilePage(){
                 ${fld('pf-employeeid','Employee ID',pr.employeeId||'',false,'Employee ID')}
                 ${fld('pf-phone','Phone (optional)',pr.phone||'',false,'Phone number')}
               </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                ${fld('pf-jobtitle','Job title (optional)',pr.jobTitle||'',false,'e.g. Sales Executive')}
+                ${fld('pf-department','Department (optional)',pr.department||'',false,'e.g. Warehouse')}
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                ${fld('pf-address','Address (optional)',pr.address||'',false,'Street, city')}
+                ${fld('pf-dob','Date of birth (optional)',pr.dateOfBirth||'',false,'','date')}
+              </div>
               <button onclick="saveProfile()" style="width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:14px;font-weight:900;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 8px 20px rgba(232,34,14,.28)">Save changes</button>
             </div>
           </div>
@@ -5333,7 +5345,7 @@ function renderProfilePage(){
             </button>
           </div>
         </div></details>
-        
+
         <!-- User details info card -->
         <details class="pf-acc">
           <summary>Info</summary>
@@ -5400,22 +5412,28 @@ function saveProfile(){
   pr.phone=document.getElementById('pf-phone')?.value.trim()||'';
   pr.employeeId=document.getElementById('pf-employeeid')?.value.trim()||'';
   pr.businessName=document.getElementById('pf-business')?.value.trim()||'';
+  pr.jobTitle=document.getElementById('pf-jobtitle')?.value.trim()||'';
+  pr.department=document.getElementById('pf-department')?.value.trim()||'';
+  pr.address=document.getElementById('pf-address')?.value.trim()||'';
+  pr.dateOfBirth=document.getElementById('pf-dob')?.value||'';
   const fullName=(pr.firstName+' '+pr.lastName).trim();
   currentUser.name=fullName||currentUser.name;
   currentUser.firstName=pr.firstName;
   currentUser.lastName=pr.lastName;
   currentUser.phone=pr.phone;
   currentUser.employee_id=pr.employeeId;
+  currentUser.job_title=pr.jobTitle;currentUser.department=pr.department;currentUser.address=pr.address;currentUser.date_of_birth=pr.dateOfBirth;
   sessionStorage.setItem(window.SESSION_KEY||'galaxy_user',JSON.stringify(currentUser));
   document.getElementById('sb-name').textContent='Hi '+(currentUser.firstName||(currentUser.name||'').split(' ')[0]);
   const avtTxt=document.getElementById('sb-av-txt');
   if(avtTxt)avtTxt.textContent=ini(currentUser.name);
-  window.apiFetch('/users/profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({firstName:pr.firstName,lastName:pr.lastName,phone:pr.phone,employeeId:pr.employeeId})})
+  window.apiFetch('/users/profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({firstName:pr.firstName,lastName:pr.lastName,phone:pr.phone,employeeId:pr.employeeId,jobTitle:pr.jobTitle,department:pr.department,address:pr.address,dateOfBirth:pr.dateOfBirth})})
     .then(function(r){
     if(r.user){
     currentUser.email=r.user.email||currentUser.email;
     currentUser.phone=r.user.phone||currentUser.phone;
     currentUser.employee_id=r.user.employee_id||currentUser.employee_id;
+    currentUser.job_title=r.user.job_title||'';currentUser.department=r.user.department||'';currentUser.address=r.user.address||'';currentUser.date_of_birth=r.user.date_of_birth||'';
     sessionStorage.setItem(window.SESSION_KEY||'galaxy_user',JSON.stringify(currentUser));
     }
     toast('Profile updated!','ok');

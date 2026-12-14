@@ -182,7 +182,11 @@ window.fetch = async function(...args) {
       avatar_url:  data.user.avatar_url || null,
       email:       data.user.email || '',
       phone:       data.user.phone || null,
-      employee_id: data.user.employee_id || null,
+      employee_id: data.user.employee_id || null, 
+      job_title: data.user.job_title || null, 
+      department: data.user.department || null, 
+      address: data.user.address || null, 
+      date_of_birth: data.user.date_of_birth || null,
       firstName:   data.user.firstName || '',
       lastName:    data.user.lastName || '',
       };
