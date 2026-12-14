@@ -10030,7 +10030,7 @@ function renderDashboardPage(){
           const on=Math.round(Math.min(1,cN/Math.max(cN,pN,1))*28);
           let ticks='';
           for(let i=0;i<28;i++){const a=Math.PI-(i/27)*Math.PI,c=Math.cos(a),s=Math.sin(a);ticks+=`<line x1="${(100+62*c).toFixed(1)}" y1="${(100-62*s).toFixed(1)}" x2="${(100+84*c).toFixed(1)}" y2="${(100-84*s).toFixed(1)}" stroke="${i<on?'hsl('+(28-24*i/27).toFixed(0)+',90%,52%)':'rgba(24,24,43,.1)'}" stroke-width="5" stroke-linecap="round"/>`;}
-          const cardA=`<div class="card" style="${cardSt}">${hd('Sales comparison')}
+          const cardA=`<div class="card" onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="${cardSt};cursor:pointer">
             <div style="position:relative;width:100%;max-width:240px;margin:0 auto"><svg viewBox="0 0 200 110" style="width:100%;display:block">${ticks}</svg><div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:30px;font-weight:900;color:#18182b;line-height:1">${cN}</div></div>
             <div style="display:flex;justify-content:center;margin:10px 0 6px">${chip(pct(cN,pN))}</div>
             <div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8">orders vs ${pN} ${qLabel}</div>
@@ -10042,7 +10042,7 @@ function renderDashboardPage(){
           const AL=251.3;let off=0,arcs='';
           [[dl,'#22c55e'],[rt,'#f59e0b'],[cn,'#ef4444'],[rf,'#8b5cf6']].forEach(([n,c])=>{if(!n||!fin)return;const len=n/fin*AL;arcs+=`<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${AL}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len;});
           const mini=(n,t,c)=>`<div style="text-align:center;min-width:0"><div style="font-size:18px;font-weight:900;color:${c}">${n}</div><div style="font-size:11px;font-weight:700;color:#9090b8">${t}</div></div>`;
-          const cardB=`<div class="card" style="${cardSt}">${hd('Order success rate')}
+          const cardB=`<div class="card" onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="${cardSt};cursor:pointer">
             <div style="position:relative;width:100%;max-width:240px;margin:0 auto"><svg viewBox="0 0 200 110" style="width:100%;display:block"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(24,24,43,.08)" stroke-width="16"/>${arcs}</svg><div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:30px;font-weight:900;color:#18182b;line-height:1">${rate}%</div></div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px">${mini(rt,'Returned','#f59e0b')}${mini(cn,'Cancelled','#ef4444')}${mini(rf,'Refunded','#8b5cf6')}</div>
             <div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8;margin-top:8px">${fin} finished orders · ${prog} still in progress</div></div>`;
@@ -10056,7 +10056,7 @@ function renderDashboardPage(){
           const mx=Math.max(...days,1);
           const dp=pct(f7,p7);
           const pl={today:'today',yesterday:'yesterday',last7:'last 7 days',month:'this month'}[period]||'';
-          const cardC=`<div style="margin-bottom:0;padding:16px;border-radius:16px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-width:0;box-shadow:0 8px 22px rgba(79,70,229,.25)">
+          const cardC=`<div onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="cursor:pointer;margin-bottom:0;padding:16px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-width:0;box-shadow:0 8px 22px rgba(79,70,229,.25)">
             <div style="font-size:15px;font-weight:800;opacity:.9">Failed orders</div>
             <div style="display:flex;align-items:flex-end;gap:6px;height:64px;margin:14px 0">${days.map((v,i)=>`<div style="flex:1;height:${Math.max(6,Math.round(v/mx*64))}px;border-radius:5px;background:${i===6?'#fde047':'rgba(255,255,255,.55)'}"></div>`).join('')}</div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">${f7}</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">${pl}</div></div><span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">${dp>=0?'+':''}${dp}%</span></div></div>`;
@@ -10064,7 +10064,7 @@ function renderDashboardPage(){
           const cm={};cur.forEach(o=>{if(bad(o))return;const c=(o.city||'').trim();if(!c)return;cm[c]=(cm[c]||0)+ordSubtotal(o);});
           const cities=Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,5);
           const cmx=cities.length?(cities[0][1]||1):1;
-          const cardD=`<div class="card" style="${cardSt}">${hd('Sales by city')}
+          const cardD=`<div class="card" onclick="navigate('reports');currentReportTab='customers';renderReportsPage()" style="${cardSt};cursor:pointer">${hd('Sales by city')}
             ${cities.length?cities.map(([c,v])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c}</span><span style="flex-shrink:0">${L(v)}</span></div><div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:${Math.max(4,Math.round(v/cmx*100))}%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div></div>`).join(''):dbEmpty('📍','No city sales yet','Sales by city will show here.')}</div>`;
           return`<div class="ins-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${cardA}${cardB}</div>
           <div class="ins-row" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px">${cardC}${cardD}</div>`;
