@@ -5403,15 +5403,16 @@ function pfMobileSetup(root,pr){
   grid.parentNode.insertBefore(home,grid);grid.parentNode.insertBefore(bar,grid);
   grid.style.display='none';
   const titles={edit:'Edit Profile',reset:'Password Reset',info:'Info',leave:'Request a Leave'};
+  const _top=()=>{let e=root;while(e){if(e.scrollHeight>e.clientHeight+2){const o=getComputedStyle(e).overflowY;if(o==='auto'||o==='scroll')e.scrollTop=0;}e=e.parentElement;}window.scrollTo(0,0);};
   window.pfOpen=function(k){
     home.style.display='none';bar.style.display='flex';bar.querySelector('span').textContent=titles[k];
     grid.style.display='block';
     left.style.display=k==='edit'?(leftD||'flex'):'none';
     right.style.display=k==='edit'?'none':(rightD||'flex');
     parts.forEach((p,i)=>{p.style.display=keys[i]===k?orig[i]:'none';});
-    root.scrollIntoView();
+    _top();
   };
-  window.pfBack=function(){bar.style.display='none';grid.style.display='none';home.style.display='';root.scrollIntoView();};
+  window.pfBack=function(){bar.style.display='none';grid.style.display='none';home.style.display='';_top();};
   {const _a=left.querySelector('#pf-avatar')||left.querySelector('.profile-avatar'),_r=_a&&_a.parentElement;if(_a)_a.style.setProperty('display','none','important');if(_r)_r.style.setProperty('display','none','important');const _c=left.querySelector('.card');if(_c)_c.style.setProperty('padding-top','24px','important');}
 }
 
