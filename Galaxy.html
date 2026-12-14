@@ -5373,9 +5373,43 @@ function renderProfilePage(){
   `;
   if(window.innerWidth>768){root.querySelectorAll('details.pf-acc').forEach(d=>{d.open=true;d.classList.add('card');const s=d.querySelector('summary');if(s)s.classList.add('card-title');});}
   if(window.innerWidth>768){const _L=root.querySelector('[data-pf-left]');if(_L){const _h2=window.innerHeight-root.getBoundingClientRect().top-24;_L.style.minHeight=Math.max(_h2,0)+'px';}}
+  if(window.innerWidth<=768){pfMobileSetup(root,pr);}
 }
 
 
+function pfMobileSetup(root,pr){
+  const left=root.querySelector('[data-pf-left]'),right=root.querySelector('[data-pf-right]');
+  if(!left||!right)return;
+  const grid=left.parentElement,parts=[...right.children];
+  const keys=['reset','info','leave'],orig=parts.map(p=>p.style.display),leftD=left.style.display,rightD=right.style.display;
+  const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  parts.forEach(p=>{const s=p.querySelector('summary');if(s)s.style.display='none';if(p.tagName==='DETAILS')p.open=true;});
+  const lt=parts[2]&&parts[2].querySelector('.card-title');if(lt)lt.style.display='none';
+  let avH='';const av=root.querySelector('#pf-avatar');
+  if(av){const c=av.cloneNode(true);c.removeAttribute('id');c.removeAttribute('onclick');c.style.cssText+=';width:88px;height:88px;border:3px solid #fff;margin:0 auto;box-shadow:0 6px 18px rgba(232,34,14,.18)';avH=c.outerHTML;}
+  const nm=((pr.firstName||currentUser.firstName||'')+' '+(pr.lastName||currentUser.lastName||'')).trim()||currentUser.name||'';
+  const sub=[pr.jobTitle,pr.department].filter(Boolean).join(' · ')||((currentUser.role||'').charAt(0).toUpperCase()+(currentUser.role||'').slice(1));
+  const ic=(d)=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#18182b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const chev='<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#9090b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>';
+  const row=(k,label,icon,badge)=>`<div onclick="pfOpen('${k}')" style="display:flex;align-items:center;gap:14px;padding:16px;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(24,24,43,.06);cursor:pointer;font-size:15px;font-weight:800;color:#18182b"><span style="display:flex">${icon}</span><span style="flex:1">${label}${badge||''}</span>${chev}</div>`;
+  const soon='<span style="margin-left:8px;padding:2px 8px;border-radius:20px;background:#e3f6ea;color:#16a34a;font-size:10px;font-weight:800">Coming soon</span>';
+  const home=document.createElement('div');home.id='pf-m-home';
+  home.innerHTML=`<div style="background:#fff;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 4px 16px rgba(24,24,43,.06);margin-bottom:16px">${avH}<div style="font-size:20px;font-weight:900;color:#18182b;margin-top:12px">${esc(nm)}</div><div style="font-size:13px;font-weight:600;color:#8a8aa5;margin-top:4px;word-break:break-all">${esc(pr.email||currentUser.email)}</div><div style="font-size:12px;font-weight:600;color:#b0b0c8;margin-top:4px">${esc(sub)}</div><button onclick="pfOpen('edit')" style="margin-top:16px;padding:11px 28px;border:none;border-radius:30px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:14px;font-weight:900;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 8px 20px rgba(232,34,14,.28)">Edit Profile</button></div><div style="display:grid;gap:10px">${row('reset','Password Reset',ic('<rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'))}${row('info','Info',ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/>'))}${row('leave','Request a Leave',ic('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),soon)}</div>`;
+  const bar=document.createElement('div');bar.id='pf-m-bar';bar.style.cssText='display:none;align-items:center;gap:12px;margin-bottom:14px';
+  bar.innerHTML='<button onclick="pfBack()" style="width:40px;height:40px;border-radius:50%;border:none;background:#fff;box-shadow:0 2px 10px rgba(24,24,43,.08);cursor:pointer;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="#18182b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button><span style="font-size:20px;font-weight:900;color:#18182b"></span>';
+  grid.parentNode.insertBefore(home,grid);grid.parentNode.insertBefore(bar,grid);
+  grid.style.display='none';
+  const titles={edit:'Edit Profile',reset:'Password Reset',info:'Info',leave:'Request a Leave'};
+  window.pfOpen=function(k){
+    home.style.display='none';bar.style.display='flex';bar.querySelector('span').textContent=titles[k];
+    grid.style.display='block';
+    left.style.display=k==='edit'?(leftD||'flex'):'none';
+    right.style.display=k==='edit'?'none':(rightD||'flex');
+    parts.forEach((p,i)=>{p.style.display=keys[i]===k?orig[i]:'none';});
+    root.scrollIntoView();
+  };
+  window.pfBack=function(){bar.style.display='none';grid.style.display='none';home.style.display='';root.scrollIntoView();};
+}
 
 function saveProfile(){
   if(!currentUser)return;
