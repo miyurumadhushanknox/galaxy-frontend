@@ -5416,6 +5416,15 @@ function pfMobileSetup(root,pr){
   {const _a=left.querySelector('#pf-avatar')||left.querySelector('.profile-avatar'),_r=_a&&_a.parentElement;if(_a)_a.style.setProperty('display','none','important');if(_r)_r.style.setProperty('display','none','important');const _c=left.querySelector('.card');if(_c)_c.style.setProperty('padding-top','24px','important');}
 }
 
+let _pfWasMobile=window.innerWidth<=768;
+window.addEventListener('resize',()=>{
+  const m=window.innerWidth<=768;
+  if(m===_pfWasMobile)return;
+  _pfWasMobile=m;
+  const r=document.getElementById('profile-root');
+  if(r&&r.offsetParent!==null&&r.innerHTML.trim())renderProfilePage();
+});
+
 function saveProfile(){
   if(!currentUser)return;
   const pr=getProfile();
