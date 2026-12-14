@@ -5274,7 +5274,7 @@ function renderProfilePage(){
     delivery:  ['You can view and update status in Manage Orders'],
     staff:     ['Place orders','View orders'],
   };
-  const features=(roleFeatures[currentUser.role]||['Place orders']).map(f=>`<div style="font-size:13px;color:#555;padding:2px 0">${f}</div>`).join('');
+  const features=(roleFeatures[currentUser.role]||['Place orders']).map(f=>`<div style="font-size:15px;font-weight:800;color:#8a8aa5;padding:1px 0">${f}</div>`).join('');
   const _h=new Date().getHours();
   const greet=_h<5?'Good Night':_h<12?'Good Morning':_h<17?'Good Afternoon':_h<21?'Good Evening':'Good Night';
   const greetName=pr.firstName||currentUser.firstName||(currentUser.name||'').split(' ')[0];
@@ -5332,17 +5332,12 @@ function renderProfilePage(){
         <details class="pf-acc">
           <summary>Password Reset</summary>
           <div class="pf-acc-body">
-          <div style="display:flex;align-items:center;gap:12px">
-            <div style="position:relative;flex:1">
-              <svg style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#ccc;pointer-events:none" viewBox="0 0 14 16" fill="none"><rect x="2" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-              <input type="email" id="pf-reset-email" value="${pr.email}" placeholder="Email for reset link" disabled style="width:100%;padding:10px 12px 10px 32px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#999;background:#f5f5f5;outline:none;cursor:not-allowed">
+            <div style="display:grid;gap:12px">
+              ${fld('pf-reset-email','Reset link will be sent to',pr.email||'',true,'Email')}
+              <button onclick="sendPasswordReset()" style="width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:14px;font-weight:900;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 8px 20px rgba(232,34,14,.28);display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 14 16" fill="none" style="width:12px;height:13px"><rect x="2" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Send reset link</button>
             </div>
-            <button onclick="sendPasswordReset()" style="padding:10px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;display:flex;align-items:center;gap:6px">
-              <svg viewBox="0 0 14 16" fill="none" style="width:12px;height:13px"><rect x="2" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-              Send reset link
-            </button>
           </div>
-        </div></details>
+        </details>
 
         <!-- User details info card -->
         <details class="pf-acc">
@@ -5359,34 +5354,20 @@ function renderProfilePage(){
         </div></details>
 
         <!-- Request a leave (coming soon) -->
-        <details class="pf-acc" style="flex:1">
-          <summary>Request a Leave <span style="margin-left:8px;padding:2px 8px;border-radius:20px;background:#e3f6ea;color:#16a34a;font-size:10px;font-weight:800;text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 14 16" fill="none" style="width:9px;height:10px"><rect x="2" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M4 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Coming soon</span></summary>
-          <div class="pf-acc-body" inert style="opacity:.5;pointer-events:none;user-select:none">
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
-            <div>
-              <label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:6px">From</label>
-              <div style="position:relative">
-                <svg style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:#ccc;pointer-events:none" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 6h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-                <input id="pf-leave-from" type="date" value="${pr.leaveFrom}" style="width:100%;padding:10px 12px 10px 32px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">
-              </div>
+        <div class="card" style="flex:1;display:flex;flex-direction:column">
+          <div class="card-title" style="margin-bottom:14px">Request a Leave <span style="margin-left:8px;padding:2px 8px;border-radius:20px;background:#e3f6ea;color:#16a34a;font-size:10px;font-weight:800;text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 14 16" fill="none" style="width:9px;height:10px"><rect x="2" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M4 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Coming soon</span></div>
+          <div inert style="flex:1;display:flex;flex-direction:column;gap:12px;opacity:.5;pointer-events:none;user-select:none">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+              ${fld('pf-leave-from','From',pr.leaveFrom||'',false,'','date')}
+              ${fld('pf-leave-to','To',pr.leaveTo||'',false,'','date')}
             </div>
-            <div>
-              <label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:6px">To</label>
-              <div style="position:relative">
-                <svg style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:#ccc;pointer-events:none" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 6h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-                <input id="pf-leave-to" type="date" value="${pr.leaveTo}" style="width:100%;padding:10px 12px 10px 32px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">
-              </div>
-            </div>
+            <label style="display:flex;flex-direction:column;flex:1;padding:9px 14px 8px;border:1.5px solid #e4e4f0;border-radius:14px;background:#fff">
+              <span style="display:block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9090b8;margin-bottom:2px">Reason</span>
+              <textarea id="pf-leave-reason" placeholder="Reason for leave..." style="flex:1;min-height:90px;width:100%;border:none;outline:none;background:transparent;resize:none;padding:0;font-size:15px;font-weight:800;color:#18182b;font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box">${pr.leaveReason||''}</textarea>
+            </label>
+            <button onclick="submitLeave()" style="width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:14px;font-weight:900;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 8px 20px rgba(232,34,14,.28)">Submit</button>
           </div>
-          <div style="margin-bottom:14px">
-            <label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:6px">Reason</label>
-            <div style="position:relative">
-              <svg style="position:absolute;left:11px;top:13px;width:13px;height:13px;color:#ccc;pointer-events:none" viewBox="0 0 16 16" fill="none"><path d="M2 2h12v10H9l-3 2v-2H2V2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-              <textarea id="pf-leave-reason" rows="4" placeholder="Reason for leave..." style="width:100%;padding:10px 12px 10px 32px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none;resize:vertical;line-height:1.5" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">${pr.leaveReason}</textarea>
-            </div>
-          </div>
-          <button onclick="submitLeave()" style="width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Submit</button>
-        </div></details>
+        </div>
       </div>
     </div>
   `;
