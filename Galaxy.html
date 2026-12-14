@@ -287,6 +287,7 @@ tbody tr:hover .row-actions{display:flex}
 #dashboard-root .ord-bottom-row{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .rev-two{grid-template-columns:1fr!important}
 #dashboard-root .rev-four{grid-template-columns:1fr 1fr!important}
+#dashboard-root .ins-row{grid-template-columns:1fr!important}
 
   /* Hamburger */
   #mob-menu-btn{display:flex}
@@ -9983,6 +9984,7 @@ function renderDashboardPage(){
           return`<div class="ord-nine" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px"><div class="ord-nine-head" style="display:none;grid-column:1/-1;align-items:center;justify-content:space-between;margin-bottom:6px"><div style="display:flex;align-items:center;gap:10px"><span style="color:#e8220e;display:flex"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b">Orders</span></div><span onclick="navigate('manageorders')" style="font-size:13px;font-weight:700;color:#e8220e;padding:6px 10px;cursor:pointer;white-space:nowrap">View all →</span></div>${ORDER_STATUSES.map(s=>{const c=statusCounts[s.key]||0;const pc=Math.round(c/tot*100);return`<div class="card" onclick="navigate('manageorders')" style="margin-bottom:0;min-width:0;cursor:pointer"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span style="width:9px;height:9px;border-radius:50%;background:${s.color};flex-shrink:0"></span><span style="font-size:12px;font-weight:700;color:#5b5b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.label}</span></div><div style="display:flex;align-items:baseline;justify-content:space-between;gap:6px"><span style="font-size:22px;font-weight:900;color:#18182b;line-height:1">${c}</span><span style="font-size:12px;font-weight:800;color:${s.color}">${pc}%</span></div><div style="height:5px;border-radius:5px;background:#f0f0f8;margin-top:8px;overflow:hidden"><div style="height:100%;width:${pc}%;background:${s.color};border-radius:5px"></div></div></div>`}).join('')}</div>`;
         })():''}
         </div>
+        <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
         <!-- Top employee -->
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           ${(()=>{
@@ -9990,18 +9992,76 @@ function renderDashboardPage(){
             orders.forEach(o=>{const n=(o.addedBy||'').trim();if(!n)return;if(!um[n])um[n]={cnt:0,val:0};um[n].cnt++;if(!['cancelled','returned','refunded'].includes(o.status))um[n].val+=ordSubtotal(o);});
             const top=Object.entries(um).sort((a,b)=>b[1].cnt-a[1].cnt||b[1].val-a[1].val).slice(0,5);
             return`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span style="font-size:22px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Top employee</span></div>
-            ${top.length?`<span onclick="navigate('reports');currentReportTab='users';renderReportsPage()" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;flex-shrink:0">View all →</span>`:''}
-          </div>
-          ${top.length?`<div style="display:flex;flex-direction:column;gap:2px">
-            ${top.map(([name,d],i,arr)=>{const bd=[{bb:'#e8220e',bc:'#fff'},{bb:'#ff7a45',bc:'#fff'},{bb:'#ffb08a',bc:'#fff'}][i]||{bb:'#fff1ed',bc:'#e8220e'};return`<div onclick="navigate('reports');currentReportTab='users';renderReportsPage()" style="cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 4px;${i<arr.length-1?'border-bottom:1.5px solid rgba(24,24,43,.13);':''}">
-              <span style="width:24px;height:24px;border-radius:50%;background:${bd.bb};color:${bd.bc};font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
-              <span style="width:46px;height:46px;border-radius:12px;background:#fff1ed;color:#e8220e;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${ini(name)}</span>
-              <div style="min-width:0;flex:1"><div style="font-size:14px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</div><div style="font-size:12px;font-weight:700;color:#9090b8;margin-top:2px">${d.cnt} order${d.cnt===1?'':'s'} added</div></div>
-              <div style="text-align:right;white-space:nowrap;flex-shrink:0"><div style="font-size:15px;font-weight:800;color:#18182b">${L(d.val)}</div></div>
-            </div>`}).join('')}
-          </div>`:dbEmpty('🏅','Your top employee will show here','Orders added by your team will be ranked right here.')}`;
+              <div style="display:flex;align-items:center;gap:10px;min-width:0"><span style="color:#e8220e;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span style="font-size:19px;font-weight:800;color:#18182b">Top employee</span></div>
+              ${top.length?`<span onclick="navigate('reports');currentReportTab='users';renderReportsPage()" style="font-size:12px;font-weight:800;color:#e8220e;background:#fff1ed;padding:7px 14px;border-radius:20px;cursor:pointer;white-space:nowrap">View all →</span>`:''}
+            </div>
+            ${top.length?`<div style="display:flex;flex-direction:column;gap:2px">${top.map(([name,d],i)=>`<div onclick="navigate('reports');currentReportTab='users';renderReportsPage()" style="cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 4px;${i<top.length-1?'border-bottom:1.5px solid rgba(24,24,43,.13);':''}">
+              <div style="width:24px;height:24px;border-radius:50%;background:${['#d83a28','#f08a4b','#f5b58a'][i]||'#fff1ed'};color:${i<3?'#fff':'#e8220e'};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0">${i+1}</div>
+              <div style="width:46px;height:46px;border-radius:12px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0">${ini(name)}</div>
+              <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</div><div style="font-size:12px;font-weight:700;color:#9090b8">${d.cnt} orders added</div></div>
+              <div style="font-size:15px;font-weight:800;color:#18182b;text-align:right;flex-shrink:0">${L(d.val)}</div></div>`).join('')}</div>`:dbEmpty('🏅','Your top employee will show here','Orders added by your team will be ranked right here.')}`;
           })()}
+        </div>
+        ${(()=>{
+          const BAD=['cancelled','returned','refunded'];
+          const odOf=o=>{const v=Object.values(o).find(x=>typeof x==='string'&&/^\d{1,2}\.\d{1,2}\.\d{4}/.test(x));if(!v)return null;const m=v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);return new Date(+m[3],+m[2]-1,+m[1],12);};
+          const eod=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59);
+          const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+          const now=new Date();const td=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+          let cF,cT,qF,qT,qLabel;
+          if(period==='today'){cF=td;cT=eod(td);qF=addD(td,-1);qT=eod(qF);qLabel='yesterday';}
+          else if(period==='yesterday'){cF=addD(td,-1);cT=eod(cF);qF=addD(td,-2);qT=eod(qF);qLabel='the day before';}
+          else if(period==='last7'){cF=addD(td,-6);cT=eod(td);qF=addD(td,-13);qT=eod(addD(td,-7));qLabel='previous 7 days';}
+          else{const ld=new Date(td.getFullYear(),td.getMonth(),0).getDate();cF=new Date(td.getFullYear(),td.getMonth(),1);cT=eod(td);qF=new Date(td.getFullYear(),td.getMonth()-1,1);qT=eod(new Date(td.getFullYear(),td.getMonth()-1,Math.min(td.getDate(),ld)));qLabel='last month';}
+          const inR=(o,a,b)=>{const d=odOf(o);return !!d&&d>=a&&d<=b;};
+          const act=(a,b)=>orders.filter(o=>inR(o,a,b));
+          const cur=act(cF,cT),prv=act(qF,qT);
+          const rev=l=>l.filter(o=>!BAD.includes(o.status)).reduce((s,o)=>s+ordSubtotal(o),0);
+          const cN=cur.length,pN=prv.length,cR=rev(cur),pR=rev(prv);
+          const pct=(a,b)=>b?Math.round((a-b)/b*100):(a?100:0);
+          const chip=v=>`<span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:${v>=0?'#e8f8ee':'#fdeaea'};color:${v>=0?'#16a34a':'#dc2626'}">${v>=0?'+':''}${v}%</span>`;
+          const hd=t=>`<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">${t}</div>`;
+          const cardSt='margin-bottom:0;padding:14px;display:flex;flex-direction:column;min-width:0';
+          /* A: Sales comparison */
+          const on=Math.round(Math.min(1,cN/Math.max(cN,pN,1))*28);
+          let ticks='';
+          for(let i=0;i<28;i++){const a=Math.PI-(i/27)*Math.PI,c=Math.cos(a),s=Math.sin(a);ticks+=`<line x1="${(100+62*c).toFixed(1)}" y1="${(100-62*s).toFixed(1)}" x2="${(100+84*c).toFixed(1)}" y2="${(100-84*s).toFixed(1)}" stroke="${i<on?'hsl('+(28-24*i/27).toFixed(0)+',90%,52%)':'rgba(24,24,43,.1)'}" stroke-width="5" stroke-linecap="round"/>`;}
+          const cardA=`<div class="card" style="${cardSt}">${hd('Sales comparison')}
+            <div style="position:relative;width:100%;max-width:240px;margin:0 auto"><svg viewBox="0 0 200 110" style="width:100%;display:block">${ticks}</svg><div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:30px;font-weight:900;color:#18182b;line-height:1">${cN}</div></div>
+            <div style="display:flex;justify-content:center;margin:10px 0 6px">${chip(pct(cN,pN))}</div>
+            <div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8">orders vs ${pN} ${qLabel}</div>
+            <div style="text-align:center;font-size:13px;font-weight:800;color:#18182b;margin-top:4px">${L(cR)} <span style="color:#9090b8;font-weight:700">vs ${L(pR)}</span></div></div>`;
+          /* B: Order success rate */
+          const cnt=k=>cur.filter(o=>o.status===k).length;
+          const dl=cnt('delivered'),rt=cnt('returned'),cn=cnt('cancelled'),rf=cnt('refunded');
+          const fin=dl+rt+cn+rf,prog=cN-fin,rate=fin?Math.round(dl/fin*100):0;
+          const AL=251.3;let off=0,arcs='';
+          [[dl,'#22c55e'],[rt,'#f59e0b'],[cn,'#ef4444'],[rf,'#8b5cf6']].forEach(([n,c])=>{if(!n||!fin)return;const len=n/fin*AL;arcs+=`<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${AL}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len;});
+          const mini=(n,t,c)=>`<div style="text-align:center;min-width:0"><div style="font-size:18px;font-weight:900;color:${c}">${n}</div><div style="font-size:11px;font-weight:700;color:#9090b8">${t}</div></div>`;
+          const cardB=`<div class="card" style="${cardSt}">${hd('Order success rate')}
+            <div style="position:relative;width:100%;max-width:240px;margin:0 auto"><svg viewBox="0 0 200 110" style="width:100%;display:block"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(24,24,43,.08)" stroke-width="16"/>${arcs}</svg><div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:30px;font-weight:900;color:#18182b;line-height:1">${rate}%</div></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px">${mini(rt,'Returned','#f59e0b')}${mini(cn,'Cancelled','#ef4444')}${mini(rf,'Refunded','#8b5cf6')}</div>
+            <div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8;margin-top:8px">${fin} finished orders · ${prog} still in progress</div></div>`;
+          /* C: Failed orders tile */
+          const bad=o=>BAD.includes(o.status);
+          const days=[];for(let i=6;i>=0;i--){const d=addD(td,-i);days.push(orders.filter(o=>bad(o)&&inR(o,d,eod(d))).length);}
+          const f7=days.reduce((a,b)=>a+b,0);
+          const p7=orders.filter(o=>bad(o)&&inR(o,addD(td,-13),eod(addD(td,-7)))).length;
+          const mx=Math.max(...days,1);
+          const dp=pct(f7,p7);
+          const cardC=`<div style="margin-bottom:0;padding:16px;border-radius:16px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-width:0;box-shadow:0 8px 22px rgba(79,70,229,.25)">
+            <div style="font-size:15px;font-weight:800;opacity:.9">Failed orders</div>
+            <div style="display:flex;align-items:flex-end;gap:6px;height:64px;margin:14px 0">${days.map((v,i)=>`<div style="flex:1;height:${Math.max(6,Math.round(v/mx*64))}px;border-radius:5px;background:${i===6?'#fde047':'rgba(255,255,255,.55)'}"></div>`).join('')}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">${f7}</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">last 7 days</div></div><span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">${dp>=0?'+':''}${dp}%</span></div></div>`;
+          /* D: Sales by city */
+          const cm={};cur.forEach(o=>{if(bad(o))return;const c=(o.city||'').trim();if(!c)return;cm[c]=(cm[c]||0)+ordSubtotal(o);});
+          const cities=Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,5);
+          const cmx=cities.length?(cities[0][1]||1):1;
+          const cardD=`<div class="card" style="${cardSt}">${hd('Sales by city')}
+            ${cities.length?cities.map(([c,v])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c}</span><span style="flex-shrink:0">${L(v)}</span></div><div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:${Math.max(4,Math.round(v/cmx*100))}%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div></div>`).join(''):dbEmpty('📍','No city sales yet','Sales by city will show here.')}</div>`;
+          return`<div class="ins-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${cardA}${cardB}</div>
+          <div class="ins-row" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px">${cardC}${cardD}</div>`;
+        })()}
         </div>
       </div>
       <!-- ROW: Recent orders (left) + Stock alerts (right) -->
