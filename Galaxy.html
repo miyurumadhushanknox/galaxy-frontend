@@ -5412,7 +5412,7 @@ function pfMobileSetup(root,pr){
     root.scrollIntoView();
   };
   window.pfBack=function(){bar.style.display='none';grid.style.display='none';home.style.display='';root.scrollIntoView();};
-  {const _a=left.querySelector('#pf-avatar'),_r=_a&&_a.parentElement;if(_r)_r.style.display='none';const _c=left.querySelector('.card');if(_c)_c.style.paddingTop='24px';}
+  {const _a=left.querySelector('#pf-avatar')||left.querySelector('.profile-avatar'),_r=_a&&_a.parentElement;if(_a)_a.style.setProperty('display','none','important');if(_r)_r.style.setProperty('display','none','important');const _c=left.querySelector('.card');if(_c)_c.style.setProperty('padding-top','24px','important');}
 }
 
 function saveProfile(){
