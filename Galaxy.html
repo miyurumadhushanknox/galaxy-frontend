@@ -244,6 +244,8 @@ tbody tr:hover .row-actions{display:flex}
 #dashboard-root .ord-nine .card [style*="font-size:22px"]{font-size:18px!important}
 #dashboard-root .ord-nine .card span[style*="font-size:12px"]{font-size:11px!important}
 
+@media(min-width:769px){.ord-top-row>:first-child>:first-child{flex:1;display:flex;flex-direction:column}.ord-top-row>:first-child>:first-child>:last-child{margin:auto}.ord-nine{flex:1;grid-auto-rows:1fr}.ord-nine .card{display:flex;flex-direction:column;justify-content:center}}
+
 @media(max-width:768px){
 .ord-donut-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .ord-donut-grid>:nth-child(2){order:-1;grid-column:1/-1}
@@ -288,6 +290,8 @@ tbody tr:hover .row-actions{display:flex}
 .rev-two{grid-template-columns:1fr!important}
 #dashboard-root .rev-four{grid-template-columns:1fr 1fr!important}
 #dashboard-root .ins-row{grid-template-columns:1fr!important}
+
+
 
   /* Hamburger */
   #mob-menu-btn{display:flex}
@@ -10044,15 +10048,18 @@ function renderDashboardPage(){
             <div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8;margin-top:8px">${fin} finished orders · ${prog} still in progress</div></div>`;
           /* C: Failed orders tile */
           const bad=o=>BAD.includes(o.status);
-          const days=[];for(let i=6;i>=0;i--){const d=addD(td,-i);days.push(orders.filter(o=>bad(o)&&inR(o,d,eod(d))).length);}
-          const f7=days.reduce((a,b)=>a+b,0);
-          const p7=orders.filter(o=>bad(o)&&inR(o,addD(td,-13),eod(addD(td,-7)))).length;
+          const single=(period==='today'||period==='yesterday');
+          const bF=single?addD(cF,-6):cF;
+          const tot=Math.round((new Date(cT.getFullYear(),cT.getMonth(),cT.getDate())-bF)/86400000)+1;
+          const days=[];for(let i=0;i<7;i++){const s=Math.floor(i*tot/7),e=Math.floor((i+1)*tot/7)-1;days.push(e<s?0:orders.filter(o=>bad(o)&&inR(o,addD(bF,s),eod(addD(bF,e)))).length);}
+          const f7=cur.filter(bad).length,p7=prv.filter(bad).length;
           const mx=Math.max(...days,1);
           const dp=pct(f7,p7);
+          const pl={today:'today',yesterday:'yesterday',last7:'last 7 days',month:'this month'}[period]||'';
           const cardC=`<div style="margin-bottom:0;padding:16px;border-radius:16px;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-width:0;box-shadow:0 8px 22px rgba(79,70,229,.25)">
             <div style="font-size:15px;font-weight:800;opacity:.9">Failed orders</div>
             <div style="display:flex;align-items:flex-end;gap:6px;height:64px;margin:14px 0">${days.map((v,i)=>`<div style="flex:1;height:${Math.max(6,Math.round(v/mx*64))}px;border-radius:5px;background:${i===6?'#fde047':'rgba(255,255,255,.55)'}"></div>`).join('')}</div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">${f7}</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">last 7 days</div></div><span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">${dp>=0?'+':''}${dp}%</span></div></div>`;
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">${f7}</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">${pl}</div></div><span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">${dp>=0?'+':''}${dp}%</span></div></div>`;
           /* D: Sales by city */
           const cm={};cur.forEach(o=>{if(bad(o))return;const c=(o.city||'').trim();if(!c)return;cm[c]=(cm[c]||0)+ordSubtotal(o);});
           const cities=Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,5);
