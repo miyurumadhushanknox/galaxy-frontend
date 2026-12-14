@@ -5265,8 +5265,8 @@ function renderProfilePage(){
   const ini_=n=>n.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
   const uid='#U'+String(currentUser.id).padStart(4,'0');
   const roleFeatures={
-    owner:     ['All features — full access'],
-    admin:     ['All features — full access'],
+    owner:     ['All features (Full access)'],
+    admin:     ['All features (2nd layer access)'],
     manager:   ['View & edit products','Place & manage orders','Warehouses','View reports'],
     accountant:['View reports','Finance management','View orders'],
     sales:     ['Place orders','View own orders','View product stock','View own commission'],
@@ -5274,14 +5274,14 @@ function renderProfilePage(){
     delivery:  ['You can view and update status in Manage Orders'],
     staff:     ['Place orders','View orders'],
   };
-  const features=(roleFeatures[currentUser.role]||['Place orders']).map(f=>`<div style="font-size:15px;font-weight:800;color:#8a8aa5;padding:1px 0">${f}</div>`).join('');
+  const features=(roleFeatures[currentUser.role]||['Place orders']).map(f=>`<div style="font-size:14px;font-weight:600;color:#8a8aa5;padding:1px 0">${f}</div>`).join('');
   const _h=new Date().getHours();
   const greet=_h<5?'Good Night':_h<12?'Good Morning':_h<17?'Good Afternoon':_h<21?'Good Evening':'Good Night';
   const greetName=pr.firstName||currentUser.firstName||(currentUser.name||'').split(' ')[0];
   const fld=(id,label,val,dis,ph,type)=>`<label style="display:block;padding:9px 14px 8px;border:1.5px solid ${dis?'#ececf4':'#e4e4f0'};border-radius:14px;background:${dis?'#f6f6fa':'#fff'};cursor:${dis?'not-allowed':'text'};transition:border-color .15s" onfocusin="this.style.borderColor='#e8220e'" onfocusout="this.style.borderColor='${dis?'#ececf4':'#e4e4f0'}'"><span style="display:block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9090b8;margin-bottom:2px">${label}</span><input type="${type||'text'}" ${id?'id="'+id+'"':''} value="${val}" placeholder="${ph||''}" ${dis?'disabled':''} style="width:100%;border:none;outline:none;background:transparent;padding:0;font-size:15px;font-weight:800;color:${dis?'#8a8aa5':'#18182b'};font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box"></label>`;
 
   root.innerHTML=`
-    <style>#profile-root input::placeholder{color:#cfcfdd;font-weight:700}@media(min-width:769px){#profile-root [data-pf-right]{padding-top:80px}}</style>
+    <style>#profile-root input::placeholder{color:#cfcfdd;font-weight:500}#profile-root label input,#profile-root label textarea{font-size:14px!important;font-weight:600!important}@media(min-width:769px){#profile-root [data-pf-right]{padding-top:80px}}</style>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch">
 
       <!-- ═ LEFT ═ -->
