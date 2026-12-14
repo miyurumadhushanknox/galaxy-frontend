@@ -10187,14 +10187,30 @@ function dbRevTotals(){
     return y===day.getFullYear()&&m===day.getMonth()+1&&d===day.getDate();
   };
   const exp={rev:0,profit:0},del={rev:0,profit:0};
-  (orders||[]).forEach(o=>{
+    (orders||[]).forEach(o=>{
     if(['cancelled','returned','refunded'].includes(o.status))return;
-    if(!inP(o))return;
     const rev=ordSubtotal(o),pf=ordProfit(o);
-    exp.rev+=rev;exp.profit+=pf;
-    if(o.status==='delivered'){del.rev+=rev;del.profit+=pf;}
+    if(inP(o)){exp.rev+=rev;exp.profit+=pf;}
+    if(dbDelIn(o,per)){del.rev+=rev;del.profit+=pf;}
   });
   return {exp,del};
+}
+
+function dbDelDate(o){
+  const h=(o&&o._raw&&o._raw.status_history)||[];
+  for(let i=h.length-1;i>=0;i--){if(h[i]&&h[i].status==='delivered'&&h[i].at)return new Date(h[i].at);}
+  return null;
+}
+function dbDelIn(o,per){
+  if(!o||o.status!=='delivered')return false;
+  let d=dbDelDate(o);
+  if(!d){const p=String(o.date||'').split('.');if(p.length<3)return false;d=new Date(+p[2],+p[1]-1,+p[0]);}
+  const now=new Date(),t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const dd=new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  if(per==='month')return dd.getFullYear()===t.getFullYear()&&dd.getMonth()===t.getMonth();
+  if(per==='last7'){const s=new Date(t);s.setDate(s.getDate()-6);return dd>=s&&dd<=t;}
+  const y=new Date(t);if(per==='yesterday')y.setDate(y.getDate()-1);
+  return dd.getTime()===y.getTime();
 }
 
 function drawRevCharts(){
@@ -10210,12 +10226,11 @@ function drawRevCharts(){
     return y===day.getFullYear()&&m===day.getMonth()+1&&d===day.getDate();
   };
   const exp={rev:0,profit:0,cost:0},del={rev:0,profit:0,cost:0};
-  (orders||[]).forEach(o=>{
+    (orders||[]).forEach(o=>{
     if(['cancelled','returned','refunded'].includes(o.status))return;
-    if(!inPeriod(o))return;
     const rev=ordSubtotal(o),pf=ordProfit(o),cost=(o.items||[]).reduce((a,i)=>a+(i.pp||0)*i.qty,0);
-    exp.rev+=rev;exp.profit+=pf;exp.cost+=cost;
-    if(o.status==='delivered'){del.rev+=rev;del.profit+=pf;del.cost+=cost;}
+    if(inPeriod(o)){exp.rev+=rev;exp.profit+=pf;exp.cost+=cost;}
+    if(dbDelIn(o,per)){del.rev+=rev;del.profit+=pf;del.cost+=cost;}
   });
   const cur=(generalSettings.currency||'LKR');
   const draw=(id,data,msg)=>{
