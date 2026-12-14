@@ -2358,7 +2358,7 @@ function applyUser(f){
   setTimeout(applyPermissions, 50);
   currentUser=f;
   // Update topbar user button
-  const sbName=document.getElementById("sb-name"); if(sbName)sbName.textContent=f.name;
+  const sbName=document.getElementById("sb-name"); if(sbName)sbName.textContent='Hi '+(f.firstName||(f.name||'').split(' ')[0]);
   const sbRole=document.getElementById("sb-role"); if(sbRole)sbRole.textContent=f.role.charAt(0).toUpperCase()+f.role.slice(1);
   const sbAvTxt=document.getElementById("sb-av-txt"); if(sbAvTxt)sbAvTxt.textContent=ini(f.name);
   // Restore avatar if saved
@@ -5431,7 +5431,7 @@ function saveProfile(){
   currentUser.phone=pr.phone;
   currentUser.employee_id=pr.employeeId;
   sessionStorage.setItem(window.SESSION_KEY||'galaxy_user',JSON.stringify(currentUser));
-  document.getElementById('sb-name').textContent=currentUser.name;
+  document.getElementById('sb-name').textContent='Hi '+(currentUser.firstName||(currentUser.name||'').split(' ')[0]);
   const avtTxt=document.getElementById('sb-av-txt');
   if(avtTxt)avtTxt.textContent=ini(currentUser.name);
   window.apiFetch('/users/profile',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({firstName:pr.firstName,lastName:pr.lastName,phone:pr.phone,employeeId:pr.employeeId})})
