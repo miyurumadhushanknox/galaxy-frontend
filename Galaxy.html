@@ -5314,12 +5314,10 @@ function renderProfilePage(){
                 ${fld('pf-employeeid','Employee ID',pr.employeeId||'',false,'Employee ID')}
                 ${fld('pf-phone','Phone (optional)',pr.phone||'',false,'Phone number')}
               </div>
+              ${fld('pf-jobtitle','Job title (optional)',pr.jobTitle||'',false,'e.g. Sales Executive')}
+              ${fld('pf-address','Address (optional)',pr.address||'',false,'Street, city')}
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-                ${fld('pf-jobtitle','Job title (optional)',pr.jobTitle||'',false,'e.g. Sales Executive')}
                 ${fld('pf-department','Department (optional)',pr.department||'',false,'e.g. Warehouse')}
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-                ${fld('pf-address','Address (optional)',pr.address||'',false,'Street, city')}
                 ${fld('pf-dob','Date of birth (optional)',pr.dateOfBirth||'',false,'','date')}
               </div>
               <button onclick="saveProfile()" style="width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:14px;font-weight:900;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;box-shadow:0 8px 20px rgba(232,34,14,.28)">Save changes</button>
