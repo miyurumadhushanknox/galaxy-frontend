@@ -5281,8 +5281,8 @@ function renderProfilePage(){
   const fld=(id,label,val,dis,ph,type)=>`<label style="display:block;padding:9px 14px 8px;border:1.5px solid ${dis?'#ececf4':'#e4e4f0'};border-radius:14px;background:${dis?'#f6f6fa':'#fff'};cursor:${dis?'not-allowed':'text'};transition:border-color .15s" onfocusin="this.style.borderColor='#e8220e'" onfocusout="this.style.borderColor='${dis?'#ececf4':'#e4e4f0'}'"><span style="display:block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9090b8;margin-bottom:2px">${label}</span><input type="${type||'text'}" ${id?'id="'+id+'"':''} value="${val}" placeholder="${ph||''}" ${dis?'disabled':''} style="width:100%;border:none;outline:none;background:transparent;padding:0;font-size:15px;font-weight:800;color:${dis?'#8a8aa5':'#18182b'};font-family:'Plus Jakarta Sans',sans-serif;box-sizing:border-box"></label>`;
 
   root.innerHTML=`
-    <style>#profile-root input::placeholder{color:#cfcfdd;font-weight:700}</style>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
+    <style>#profile-root input::placeholder{color:#cfcfdd;font-weight:700}@media(min-width:769px){#profile-root [data-pf-right]{padding-top:80px}}</style>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:stretch">
 
       <!-- ═ LEFT ═ -->
       <div data-pf-left style="display:flex;flex-direction:column">
@@ -5327,7 +5327,7 @@ function renderProfilePage(){
       </div>
 
       <!-- ═ RIGHT ═ -->
-      <div>
+      <div data-pf-right style="display:flex;flex-direction:column">
         <!-- Password Reset -->
         <details class="pf-acc">
           <summary>Password Reset</summary>
@@ -5335,7 +5335,7 @@ function renderProfilePage(){
           <div style="display:flex;align-items:center;gap:12px">
             <div style="position:relative;flex:1">
               <svg style="position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#ccc;pointer-events:none" viewBox="0 0 14 16" fill="none"><rect x="2" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
-              <input type="email" id="pf-reset-email" value="${pr.email}" placeholder="Email for reset link" style="width:100%;padding:10px 12px 10px 32px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">
+              <input type="email" id="pf-reset-email" value="${pr.email}" placeholder="Email for reset link" disabled style="width:100%;padding:10px 12px 10px 32px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#999;background:#f5f5f5;outline:none;cursor:not-allowed">
             </div>
             <button onclick="sendPasswordReset()" style="padding:10px 16px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;white-space:nowrap;display:flex;align-items:center;gap:6px">
               <svg viewBox="0 0 14 16" fill="none" style="width:12px;height:13px"><rect x="2" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M4 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
@@ -5348,25 +5348,19 @@ function renderProfilePage(){
         <details class="pf-acc">
           <summary>Info</summary>
           <div class="pf-acc-body">
-          <div style="display:flex;flex-direction:column;gap:0">
-            <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f6">
-              <span style="font-size:12px;font-weight:700;color:#9090b8">Role</span>
-              <span style="font-size:13px;font-weight:700;color:#18182b;text-transform:capitalize">${currentUser.role}</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f6">
-              <span style="font-size:12px;font-weight:700;color:#9090b8">User ID</span>
-              <span style="font-size:13px;font-weight:700;color:#e8220e">${uid}</span>
-            </div>
-            <div style="padding:10px 0">
-              <span style="font-size:12px;font-weight:700;color:#9090b8;display:block;margin-bottom:8px">User features</span>
+            <div style="display:grid;gap:12px">
+            ${fld('','Role',(currentUser.role||'').charAt(0).toUpperCase()+(currentUser.role||'').slice(1),true,'')}
+            ${fld('','User ID',uid,true,'')}
+            <div style="padding:9px 14px 8px;border:1.5px solid #ececf4;border-radius:14px;background:#f6f6fa">
+              <span style="display:block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9090b8;margin-bottom:4px">User features</span>
               ${features}
             </div>
           </div>
         </div></details>
 
         <!-- Request a leave (coming soon) -->
-        <details class="pf-acc">
-          <summary>Request a Leave <span style="margin-left:8px;padding:2px 8px;border-radius:20px;background:#f1f1f7;color:#9090b8;font-size:10px;font-weight:800;text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 14 16" fill="none" style="width:9px;height:10px"><rect x="2" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M4 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Coming soon</span></summary>
+        <details class="pf-acc" style="flex:1">
+          <summary>Request a Leave <span style="margin-left:8px;padding:2px 8px;border-radius:20px;background:#e3f6ea;color:#16a34a;font-size:10px;font-weight:800;text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:4px"><svg viewBox="0 0 14 16" fill="none" style="width:9px;height:10px"><rect x="2" y="7" width="10" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/><path d="M4 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Coming soon</span></summary>
           <div class="pf-acc-body" inert style="opacity:.5;pointer-events:none;user-select:none">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
             <div>
