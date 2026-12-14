@@ -5277,24 +5277,22 @@ function renderProfilePage(){
 
       <!-- ═ LEFT ═ -->
       <div>
-        <!-- Profile card -->
-        <div class="card" style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;margin-bottom:20px">
-          <div class="profile-avatar" onclick="document.getElementById('avatar-input').click()" id="prof-avatar" style="margin-bottom:8px">
-            ${pr.avatar ? `<img src="${pr.avatar}" id="prof-av-img">` : `<span id="prof-av-txt">${ini_(currentUser.name)}</span>`}
-            <div class="profile-avatar-overlay">
-              <svg viewBox="0 0 20 20" fill="none" style="width:22px;height:22px;color:#fff"><path d="M4 16l4-4 3 3 5-7 4 8H4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="3" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5"/></svg>
+        <!-- Profile + Personal details (one card) -->
+        <div class="card" style="margin-bottom:20px">
+          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding-bottom:20px;margin-bottom:18px;border-bottom:1px solid #f0f0f6">
+            <div class="profile-avatar" onclick="document.getElementById('avatar-input').click()" id="prof-avatar" style="margin-bottom:8px">
+              ${pr.avatar ? `<img src="${pr.avatar}" id="prof-av-img">` : `<span id="prof-av-txt">${ini_(currentUser.name)}</span>`}
+              <div class="profile-avatar-overlay">
+                <svg viewBox="0 0 20 20" fill="none" style="width:22px;height:22px;color:#fff"><path d="M4 16l4-4 3 3 5-7 4 8H4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="7" cy="7" r="2" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="3" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.5"/></svg>
+              </div>
             </div>
+            <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+            <div style="font-size:20px;font-weight:900;color:#18182b">${currentUser.name}</div>
+            <span style="padding:3px 12px;border-radius:20px;background:#fdeceb;color:#e8220e;font-size:11px;font-weight:800;text-transform:capitalize">${currentUser.role}</span>
+            <button onclick="document.getElementById('avatar-input').click()" style="margin-top:10px;padding:8px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Change photo</button>
           </div>
-          <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
-          <div style="font-size:20px;font-weight:900;color:#18182b">${currentUser.name}</div>
-          <span style="padding:3px 12px;border-radius:20px;background:#fdeceb;color:#e8220e;font-size:11px;font-weight:800;text-transform:capitalize">${currentUser.role}</span>
-          <button onclick="document.getElementById('avatar-input').click()" style="margin-top:10px;padding:8px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Change photo</button>
-        </div>
 
-        <!-- User Details form -->
-        <details class="pf-acc">
-          <summary>Personal Details</summary>
-          <div class="pf-acc-body">
+          <div style="font-size:11px;font-weight:800;letter-spacing:.08em;color:#e8220e;margin-bottom:14px">PERSONAL DETAILS</div>
           <div style="margin-bottom:12px">
             <label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:6px">Username</label>
             <div style="position:relative">
@@ -5333,7 +5331,7 @@ function renderProfilePage(){
             </div>
           </div>
           <button onclick="saveProfile()" style="width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Save changes</button>
-        </div></details>
+        </div>
 
         <!-- Password Reset -->
         <details class="pf-acc">
