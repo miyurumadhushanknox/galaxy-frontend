@@ -5285,9 +5285,9 @@ function renderProfilePage(){
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start">
 
       <!-- ═ LEFT ═ -->
-      <div>
+      <div data-pf-left style="display:flex;flex-direction:column">
         <!-- Profile header + Personal details -->
-        <div style="margin-bottom:20px">
+        <div style="flex:1;display:flex;flex-direction:column">
           <div style="display:flex;justify-content:center;position:relative;z-index:2;margin-bottom:-80px">
             <div class="profile-avatar" onclick="document.getElementById('avatar-input').click()" id="prof-avatar" style="width:160px;height:160px;flex-shrink:0;border:5px solid #fff;box-shadow:0 10px 28px rgba(232,34,14,.22)">
               ${pr.avatar ? `<img src="${pr.avatar}" id="prof-av-img">` : `<span id="prof-av-txt">${ini_(currentUser.name)}</span>`}
@@ -5298,12 +5298,12 @@ function renderProfilePage(){
           </div>
           <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
 
-          <div class="card" style="padding:96px 24px 24px;text-align:center">
+          <div class="card" style="flex:1;display:flex;flex-direction:column;padding:96px 24px 24px;text-align:center">
             <div style="font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;color:#e8220e">${greet}</div>
             <div style="font-size:40px;font-weight:900;color:#18182b;line-height:1.05;letter-spacing:-.025em;margin-top:6px">Hi ${greetName}</div>
             <span style="display:inline-block;margin:12px 0 22px;padding:4px 18px;border-radius:20px;background:#fdeceb;color:#e8220e;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase">${currentUser.role}</span>
 
-            <div style="display:grid;gap:12px;text-align:left">
+              <div style="flex:1;align-content:space-between;display:grid;gap:12px;text-align:left">
               ${fld('','Username',currentUser.username||'',true,'')}
               ${fld('pf-email','Email',pr.email||'',true,'Email')}
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
@@ -5399,6 +5399,7 @@ function renderProfilePage(){
     </div>
   `;
   if(window.innerWidth>768){root.querySelectorAll('details.pf-acc').forEach(d=>{d.open=true;d.classList.add('card');const s=d.querySelector('summary');if(s)s.classList.add('card-title');});}
+  if(window.innerWidth>768){const _L=root.querySelector('[data-pf-left]');if(_L){const _h2=window.innerHeight-root.getBoundingClientRect().top-24;_L.style.minHeight=Math.max(_h2,0)+'px';}}
 }
 
 
