@@ -9859,9 +9859,9 @@ function renderDashboardPage(){
     pTo   = new Date(y.getFullYear(),y.getMonth(),y.getDate(),23,59,59);
     pLabel = 'Yesterday';
   } else if(period==='last7'){
-  const s7 = new Date(now); s7.setDate(s7.getDate()-6);
+  const s7 = new Date(now); s7.setDate(s7.getDate()-7);
   pFrom = new Date(s7.getFullYear(),s7.getMonth(),s7.getDate());
-  pTo   = new Date(now.getFullYear(),now.getMonth(),now.getDate(),23,59,59);
+  pTo   = new Date(now.getFullYear(),now.getMonth(),now.getDate()-1,23,59,59);
   pLabel = 'Last 7 days';
   } else {
   pFrom = new Date(now.getFullYear(),now.getMonth(),1);
@@ -10031,7 +10031,7 @@ function renderDashboardPage(){
           let cF,cT,qF,qT,qLabel;
           if(period==='today'){cF=td;cT=eod(td);qF=addD(td,-1);qT=eod(qF);qLabel='yesterday';}
           else if(period==='yesterday'){cF=addD(td,-1);cT=eod(cF);qF=addD(td,-2);qT=eod(qF);qLabel='the day before';}
-          else if(period==='last7'){cF=addD(td,-6);cT=eod(td);qF=addD(td,-13);qT=eod(addD(td,-7));qLabel='previous 7 days';}
+          else if(period==='last7'){cF=addD(td,-7);cT=eod(addD(td,-1));qF=addD(td,-14);qT=eod(addD(td,-8));qLabel='previous 7 days';}
           else{const ld=new Date(td.getFullYear(),td.getMonth(),0).getDate();cF=new Date(td.getFullYear(),td.getMonth(),1);cT=eod(td);qF=new Date(td.getFullYear(),td.getMonth()-1,1);qT=eod(new Date(td.getFullYear(),td.getMonth()-1,Math.min(td.getDate(),ld)));qLabel='last month';}
           const inR=(o,a,b)=>{const d=odOf(o);return !!d&&d>=a&&d<=b;};
           const act=(a,b)=>orders.filter(o=>inR(o,a,b));
@@ -10183,7 +10183,7 @@ function dbRevTotals(){
     const p=String(o.date||'').split('.');if(p.length<3)return false;
     const y=+p[2],m=+p[1],d=+p[0];
     if(per==='month')return y===now.getFullYear()&&m===now.getMonth()+1;
-    if(per==='last7'){const dt=new Date(y,m-1,d);const st=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);const en=new Date(now.getFullYear(),now.getMonth(),now.getDate());return dt>=st&&dt<=en;}
+    if(per==='last7'){const dt=new Date(y,m-1,d);const st=new Date(now.getFullYear(),now.getMonth(),now.getDate()-7);const en=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);return dt>=st&&dt<=en;}
     return y===day.getFullYear()&&m===day.getMonth()+1&&d===day.getDate();
   };
   const exp={rev:0,profit:0},del={rev:0,profit:0};
@@ -10208,7 +10208,7 @@ function dbDelIn(o,per){
   const now=new Date(),t=new Date(now.getFullYear(),now.getMonth(),now.getDate());
   const dd=new Date(d.getFullYear(),d.getMonth(),d.getDate());
   if(per==='month')return dd.getFullYear()===t.getFullYear()&&dd.getMonth()===t.getMonth();
-  if(per==='last7'){const s=new Date(t);s.setDate(s.getDate()-6);return dd>=s&&dd<=t;}
+  if(per==='last7'){const s=new Date(t);s.setDate(s.getDate()-7);const e=new Date(t);e.setDate(e.getDate()-1);return dd>=s&&dd<=e;}
   const y=new Date(t);if(per==='yesterday')y.setDate(y.getDate()-1);
   return dd.getTime()===y.getTime();
 }
@@ -10222,7 +10222,7 @@ function drawRevCharts(){
     const p=String(o.date||'').split('.');if(p.length<3)return false;
     const y=+p[2],m=+p[1],d=+p[0];
     if(per==='month')return y===now.getFullYear()&&m===now.getMonth()+1;
-    if(per==='last7'){const dt=new Date(y,m-1,d);const st=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);const en=new Date(now.getFullYear(),now.getMonth(),now.getDate());return dt>=st&&dt<=en;}
+    if(per==='last7'){const dt=new Date(y,m-1,d);const st=new Date(now.getFullYear(),now.getMonth(),now.getDate()-7);const en=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);return dt>=st&&dt<=en;}
     return y===day.getFullYear()&&m===day.getMonth()+1&&d===day.getDate();
   };
   const exp={rev:0,profit:0,cost:0},del={rev:0,profit:0,cost:0};
