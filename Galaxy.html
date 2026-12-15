@@ -10194,7 +10194,52 @@ function renderDashboardPage(){
   },80);
 }
 
+// ---- Dashboard totals from the database (same function as Manage Orders) ----
+function dbSumRange(){
+  const per=window._dbPeriod||'month';
+  const t=new Date();
+  const sod=(d)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),0,0,0,0);
+  const eod=(d)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),23,59,59,999);
+  let from,to;
+  if(per==='today'){from=sod(t);to=eod(t);}
+  else if(per==='yesterday'){const y=new Date(t);y.setDate(y.getDate()-1);from=sod(y);to=eod(y);}
+  else if(per==='last7'){const s=new Date(t);s.setDate(s.getDate()-7);const e=new Date(t);e.setDate(e.getDate()-1);from=sod(s);to=eod(e);}
+  else{from=new Date(t.getFullYear(),t.getMonth(),1,0,0,0,0);to=eod(t);}
+  return {per,from,to};
+}
+function dbSumGet(){
+  const r=dbSumRange();
+  const key=r.per+'|'+currentUser.role+'|'+(currentUser.role==='sales'?currentUser.name.trim():'')+'|'+r.from.toDateString();
+  const S=window._dbSum;
+  if(S&&S.key===key&&!S.failed){
+    if(Date.now()-S.at>10000)dbSumLoad(key,r);
+    return S;
+  }
+  if(!(S&&S.key===key&&S.failed&&Date.now()-S.at<30000))dbSumLoad(key,r);
+  return null;
+}
+async function dbSumLoad(key,r){
+  if(window._dbSumBusy)return;
+  window._dbSumBusy=true;
+  try{
+    const p=new URLSearchParams();
+    p.set('from',r.from.toISOString());
+    p.set('to',r.to.toISOString());
+    if(currentUser.role==='sales')p.set('addedBy',currentUser.name.trim());
+    const res=await window.GalaxyAPI.OrdersAPI.summary('?'+p.toString());
+    const o=window._dbSum;
+    const changed=!o||o.key!==key||o.expectedRevenue!==res.expectedRevenue||o.revenue!==res.revenue||o.profit!==res.profit||o.expectedProfit!==res.expectedProfit;
+    window._dbSum=Object.assign({key:key,at:Date.now()},res);
+    window._dbSumBusy=false;
+    if(changed&&document.getElementById('db-rev-exp'))renderDashboardPage();
+  }catch(e){
+    console.error('dbSumLoad failed:',e);
+    window._dbSum={key:key,at:Date.now(),failed:true};
+  }finally{window._dbSumBusy=false;}
+}
+
 function dbRevTotals(){
+  const _s=dbSumGet();if(_s)return {exp:{rev:_s.expectedRevenue,profit:_s.expectedProfit},del:{rev:_s.revenue,profit:_s.profit}};
   const per=window._dbPeriod||'month';
   const now=new Date();
   const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(per==='yesterday'?1:0));
@@ -10247,10 +10292,11 @@ function drawRevCharts(){
   const exp={rev:0,profit:0,cost:0},del={rev:0,profit:0,cost:0};
     (orders||[]).forEach(o=>{
     if(['cancelled','returned','refunded'].includes(o.status))return;
-    const rev=ordSubtotal(o),pf=ordProfit(o),cost=(o.items||[]).reduce((a,i)=>a+(i.pp||0)*i.qty,0);
+    const rev=o.items.reduce((a,i)=>a+i.sp*i.qty,0)-(o._raw?.discount_amount||0),pf=ordProfit(o),cost=(o.items||[]).reduce((a,i)=>a+(i.pp||0)*i.qty,0);
     if(inPeriod(o)){exp.rev+=rev;exp.profit+=pf;exp.cost+=cost;}
     if(dbDelIn(o,per)){del.rev+=rev;del.profit+=pf;del.cost+=cost;}
   });
+  const _s=dbSumGet();if(_s){exp.rev=_s.expectedRevenue;exp.profit=_s.expectedProfit;exp.cost=_s.expectedRevenue-_s.expectedProfit;del.rev=_s.revenue;del.profit=_s.profit;del.cost=_s.revenue-_s.profit;}
   const cur=(generalSettings.currency||'LKR');
   const draw=(id,data,msg)=>{
     const c=document.getElementById(id);if(!c)return;
