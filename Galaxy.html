@@ -9918,7 +9918,7 @@ function renderDashboardPage(){
   // stock
   const lowStockItems = products.filter(p=>{const q=Object.values(p.stock).reduce((a,b)=>a+b,0);return p.low&&q<=p.low;});
   const outOfStock    = products.filter(p=>Object.values(p.stock).reduce((a,b)=>a+b,0)===0);
-  const activeUsers   = systemUsers.filter(u=>u.status).length;
+  const activeUsers   = (window.systemUsers||[]).filter(u=>u.status).length;
 
   // chart data: last 30 days
   const last30={};
