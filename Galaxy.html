@@ -10254,7 +10254,7 @@ function drawRevCharts(){
   const cur=(generalSettings.currency||'LKR');
   const draw=(id,data,msg)=>{
     const c=document.getElementById(id);if(!c)return;
-    if(!(data.rev>0)){const b=c.parentElement;b.style.display='flex';b.innerHTML=dbEmpty('📈',msg,'Numbers will appear here as orders come in.');return;}
+    if(!data.rev&&!data.profit&&!data.cost){const b=c.parentElement;b.style.display='flex';b.innerHTML=dbEmpty('📈',msg,'Numbers will appear here as orders come in.');return;}
     new Chart(c,{type:'bar',
       data:{labels:['Revenue','Profit','Purchase cost'],datasets:[{data:[data.rev,data.profit,data.cost],backgroundColor:['#e8220e','#15803d','#8f8fc4'],borderRadius:14,borderSkipped:false,maxBarThickness:70,barPercentage:.7,categoryPercentage:.8}]},
       options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},animation:{duration:900,easing:'easeOutQuart'},
