@@ -835,7 +835,7 @@ setTimeout(function() {
       try { orders = window.orders; } catch(e) {}
 
       API.showToast('Order placed! ' + (res.order?.order_code || res.order_code || ''), 'success');
-      if (typeof loadRealData === 'function') loadRealData();
+      Object.keys(_fetchCache).forEach(k => delete _fetchCache[k]); if (typeof loadRealData === 'function') loadRealData();
 
       setTimeout(() => {
         if (typeof window.initOrder === 'function') window.initOrder();
