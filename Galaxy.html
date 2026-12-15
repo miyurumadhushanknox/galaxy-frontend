@@ -704,7 +704,7 @@ tbody tr:hover .row-actions{display:flex}
   window.addEventListener('resize',()=>{resize();init();});
   resize(); init(); draw();
   window._stopGalaxy=()=>{if(animId)cancelAnimationFrame(animId);};
-  window._startGalaxy=()=>{if(animId)cancelAnimationFrame(animId);resize();init();};
+  window._startGalaxy=()=>{if(animId)cancelAnimationFrame(animId);resize();init();draw();};
 })();
 </script>
 
