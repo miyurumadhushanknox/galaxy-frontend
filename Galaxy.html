@@ -4179,7 +4179,7 @@ function renderOrdersPage(){
       ${window._canAddOrder !== false ? `<button class="btn-add" onclick="navigate('placeorder')"><svg viewBox="0 0 16 16" fill="none" style="width:13px;height:13px"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Add Order</button>` : ''}
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <input class="search-input" type="text" id="mo-search" placeholder="Search orders…" value="${moSearch}" oninput="moSearch=this.value;renderOrdersPage();oSrv()">
+        <input class="search-input" type="text" id="mo-search" placeholder="Search orders…" value="${moSearch}" oninput="moSearch=this.value;renderOrdersPage()">
       </div>
       ${moStatusFilter!=='all'?`<button onclick="moStatusFilter='all';renderOrdersPage()" style="padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:10px;background:#fff;color:#e8220e;font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">✕ ${ORDER_STATUSES.find(s=>s.key===moStatusFilter)?.label}</button>`:''}
     </div>
