@@ -1006,6 +1006,12 @@ setTimeout(function() {
               lowStockThreshold:    gs.lowStockThreshold,
               emailAlerts:          gs.emailAlerts,
               orderAlerts:          gs.orderAlerts,
+              processingFee: gs.processingFee, 
+              processingFeeType: gs.processingFeeType, 
+              processingFeeEnabled: gs.processingFeeEnabled, 
+              taxVat: gs.taxVat, 
+              taxVatType: gs.taxVatType, 
+              taxVatEnabled: gs.taxVatEnabled,
             }),
             GalaxyAPI.SettingsAPI.updateBusiness({
               name:     gs.bizName,
