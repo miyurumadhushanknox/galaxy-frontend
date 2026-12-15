@@ -1439,7 +1439,7 @@ list.querySelectorAll('input[onchange*="setQty"]').forEach(function(input) {
   // +/- buttons in same row
   row.querySelectorAll('button').forEach(function(b) {
     var t = b.textContent.trim();
-    if (t === '-') { b.onclick = null; b.addEventListener('click', function() { window.changeQty(pid, -1); }); }
+    if (t === '-' || t === '\u2013' || t === '\u2212') { b.onclick = null; b.addEventListener('click', function() { window.changeQty(pid, -1); }); }
     if (t === '+') { b.onclick = null; b.addEventListener('click', function() { window.changeQty(pid, 1); }); }
   });
   // × close button (outer wrapper's first button)
