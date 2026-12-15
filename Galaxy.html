@@ -2376,7 +2376,7 @@ function showApp(f){applyUser(f);applyBizName();applyBizName();document.getEleme
 window.showApp=showApp;
 window.applyUser=applyUser;
 // doLogin is handled by galaxy-integration.js
-function doLogout(){sessionStorage.removeItem(SESSION_KEY);currentUser=null;document.getElementById("l-user").value="";document.getElementById("l-pass").value="";document.getElementById("app-shell").style.display="none";document.getElementById("login-screen").style.display="flex";}
+function doLogout(){sessionStorage.removeItem(SESSION_KEY);currentUser=null;document.getElementById("l-user").value="";document.getElementById("l-pass").value="";document.getElementById("app-shell").style.display="none";document.getElementById("login-screen").style.display="flex";location.reload();}
 
 window.addEventListener("DOMContentLoaded",()=>{
   const saved=sessionStorage.getItem(SESSION_KEY);
