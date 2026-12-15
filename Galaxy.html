@@ -8223,7 +8223,7 @@ function saveUser(){
         closeUserPanel();renderUsersPage();
       }).catch(e=>toast('Update failed','err'));
   } else {
-    fetch(`${base}/users`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({firstName:first,lastName:last,email,username:uname,password:pass,role,commission})})
+    fetch(`${base}/users`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({firstName:first,lastName:last,email,username:uname,password:pass,role,status,commission})})
       .then(r=>r.json()).then(u=>{
       if(u.error){toast(u.error,'err');return;}
         const newUser={id:u.id,firstName:first,lastName:last,email,username:uname,password:'',role,status:u.status!==false,lastLogin:'Never',commission};
