@@ -653,9 +653,9 @@ setTimeout(function() {
         (window.warehouses || []).forEach(w => {
           const el = document.getElementById('wh-' + w.id); if (el) el.value = '0';
         });
-        window.images = [window.PLACEHOLDER || ''];
+        images = [PLACEHOLDER]; window.selectedImages = [];
         if (typeof window.renderImages === 'function') window.renderImages();
-        window.codeManual = false;
+        codeManual = false;
         if (typeof window.autoCalc    === 'function') window.autoCalc();
         if (typeof window.showNote    === 'function') window.showNote('red', []);
         window.navigate('itemstock');
