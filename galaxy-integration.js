@@ -840,6 +840,7 @@ setTimeout(function() {
       setTimeout(() => {
         if (typeof window.initOrder === 'function') window.initOrder();
         if (typeof window.renderOrdersPage === 'function') window.renderOrdersPage();
+        Object.keys(_fetchCache).forEach(k => delete _fetchCache[k]); if (typeof loadRealData === 'function') loadRealData();
         window.navigate('manageorders');
       }, 1200);
     } catch (err) {
