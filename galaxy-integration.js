@@ -671,7 +671,7 @@ setTimeout(function() {
    * Patch toggleOn to call real API
    */
   const _origToggleOn = window.toggleOn;
-  window.toggleOn = async function (id) {
+  setTimeout(function () { window.toggleOn = async function (id) {
     const p = (window.products || []).find(x => x.id === id);
     if (!p) return;
     const newStatus = !p.on;
@@ -684,7 +684,7 @@ setTimeout(function() {
       if (typeof window.renderProducts === 'function') window.renderProducts();
       API.showToast('Could not update status.', 'error');
     }
-  };
+    }; }, 500);
 
   /**
    * Patch deleteSelected to call real API
