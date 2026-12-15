@@ -8068,7 +8068,7 @@ function renderUsersPage(){
         </table>
       </div>
       <div class="table-footer">
-        <div class="total-label">Total: <strong>${systemUsers.length}</strong> users &nbsp;·&nbsp; Active: <strong>${systemUsers.filter(u=>u.status).length}</strong> &nbsp;·&nbsp; Inactive: <strong>${systemUsers.filter(u=>!u.status).length}</strong></div>
+        <div class="total-label">Total: <strong>${(window.systemUsers||[]).length}</strong> users &nbsp;·&nbsp; Active: <strong>${(window.systemUsers||[]).filter(u=>u.status).length}</strong> &nbsp;·&nbsp; Inactive: <strong>${(window.systemUsers||[]).filter(u=>!u.status).length}</strong></div>
       </div>
     </div>
 
