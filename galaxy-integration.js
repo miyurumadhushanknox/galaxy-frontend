@@ -1363,7 +1363,7 @@ setTimeout(function() {
     try { orders = window.orders; } catch(e) {}
 
     API.showToast('Order placed! ' + (res.order?.order_code || res.order_code || ''), 'success');
-
+    Object.keys(_fetchCache).forEach(k => delete _fetchCache[k]); if (typeof loadRealData === 'function') loadRealData();
     const orderCode = res.order?.order_code || res.order_code || '';
     const total = payload.items_total || 0;
     window._lastPayload = payload;
