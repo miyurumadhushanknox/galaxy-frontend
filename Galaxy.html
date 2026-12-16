@@ -9953,7 +9953,7 @@ function renderDashboardPage(){
   <!-- Period buttons -->
   <div style="display:flex;gap:8px;margin-bottom:14px;align-items:center">
     ${['today','yesterday','last7','month'].map(p=>`
-      <button onclick="window._dbPeriod='${p}';renderDashboardPage()" style="padding:6px 14px;border-radius:8px;border:1.5px solid ${window._dbPeriod===p?'#e8220e':'#e4e4f0'};background:${window._dbPeriod===p?'#fff8f6':'#fff'};color:${window._dbPeriod===p?'#e8220e':'#9090b8'};font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">
+      <button onclick="dbPickPeriod('${p}')" style="padding:6px 14px;border-radius:8px;border:1.5px solid ${window._dbPeriod===p?'#e8220e':'#e4e4f0'};background:${window._dbPeriod===p?'#fff8f6':'#fff'};color:${window._dbPeriod===p?'#e8220e':'#9090b8'};font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">
         ${p==='today'?'Today':p==='yesterday'?'Yesterday':p==='last7'?'Last 7 days':'This month'}
       </button>`).join('')}
   </div>
@@ -10218,7 +10218,7 @@ function dbSumGet(){
   if(!(S&&S.key===key&&S.failed&&Date.now()-S.at<30000))dbSumLoad(key,r);
   return null;
 }
-async function dbSumLoad(key,r){
+async function dbSumLoad(key,r,noRender){
   if(window._dbSumBusy)return;
   window._dbSumBusy=true;
   try{
@@ -10231,11 +10231,20 @@ async function dbSumLoad(key,r){
     const changed=!o||o.key!==key||JSON.stringify(o.data)!==JSON.stringify(res);
     window._dbSum={key:key,at:Date.now(),data:res,expectedRevenue:res.trend.exp.rev,expectedProfit:res.trend.exp.profit,revenue:res.trend.del.rev,profit:res.trend.del.profit};
     window._dbSumBusy=false;
-    if(changed&&document.getElementById('db-rev-exp'))renderDashboardPage();
+    if(changed&&!noRender&&document.getElementById('db-rev-exp'))renderDashboardPage();
   }catch(e){
     console.error('dbSumLoad failed:',e);
     window._dbSum={key:key,at:Date.now(),failed:true};
   }finally{window._dbSumBusy=false;}
+}
+
+async function dbPickPeriod(p){
+  window._dbPeriod=p;
+  const r=dbSumRange();
+  // same key as dbSumGet()
+  const key=r.per+'|'+currentUser.role+'|'+(currentUser.role==='sales'?currentUser.name.trim():'')+'|'+r.from.toDateString();
+  await dbSumLoad(key,r,true);
+  renderDashboardPage();
 }
 
 function dbRevTotals(){
