@@ -398,7 +398,7 @@ tbody tr:hover .row-actions{display:flex}
 .sidebar-nav{flex:1;overflow-y:auto}
 </style>
   <script src="api.js"></script>
-  <script src="galaxy-integration.js?v=87"></script>
+  <script src="galaxy-integration.js?v=88"></script>
   <link rel="stylesheet" href="mobile.css?v=1">
   <link rel="icon" type="image/svg+xml" href="Logo.svg">
 </head>
@@ -9864,6 +9864,11 @@ function renderDashboardPage(){
   // ── Period state ──
   if(!window._dbPeriod) window._dbPeriod = 'month';
   const period = window._dbPeriod;
+  const _early = dbSumGet();
+  if(!window._galaxyReady || _early === null){
+    root.innerHTML = '<div id="db-loading" style="display:flex;align-items:center;justify-content:center;height:60vh;color:#9090b8;font-size:14px;font-weight:600">Loading dashboard…</div>';
+    return;
+  }
 
   // ── Date range by period ──
   const now = new Date();
@@ -10251,7 +10256,7 @@ async function dbSumLoad(key,r,noRender){
     const changed=!o||o.key!==key||JSON.stringify(o.data)!==JSON.stringify(res);
     window._dbSum={key:key,at:Date.now(),data:res,expectedRevenue:res.trend.exp.rev,expectedProfit:res.trend.exp.profit,revenue:res.trend.del.rev,profit:res.trend.del.profit};
     window._dbSumBusy=false;
-    if(changed&&!noRender&&document.getElementById('db-rev-exp'))renderDashboardPage();
+    if(changed&&!noRender&&(document.getElementById('db-rev-exp')||document.getElementById('db-loading')))renderDashboardPage();
   }catch(e){
     console.error('dbSumLoad failed:',e);
     window._dbSum={key:key,at:Date.now(),failed:true};

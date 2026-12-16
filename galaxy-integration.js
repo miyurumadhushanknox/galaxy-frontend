@@ -484,9 +484,10 @@ if (typeof window.renderGeneralPage === 'function') {
   setInterval(function () {
     try {
       const root = document.getElementById('dashboard-root');
-      if (!root || root.offsetParent === null) return;
+      if (!window._galaxyReady || !root || root.offsetParent === null) return;
       const o = (typeof orders !== 'undefined' && orders) ? orders : [];
       const sig = o.length + '|' + (o[0] ? (o[0].code || o[0].id) : '');
+      if (_dashSig === '') { _dashSig = sig; return; }
       if (sig !== _dashSig) {
         _dashSig = sig;
         if (typeof window.renderDashboardPage === 'function') window.renderDashboardPage();
@@ -531,6 +532,7 @@ if (typeof window.renderGeneralPage === 'function') {
   var loader = document.getElementById('_galaxy_loader');
   if (loader) loader.remove();
   setTimeout(function() {
+  window._galaxyReady = true;
   if (typeof window.renderDashboardPage === 'function') window.renderDashboardPage();
   }, 300);
 });
