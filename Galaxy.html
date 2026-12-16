@@ -9775,6 +9775,7 @@ function dbEmpty(emoji,title,sub){
 function renderDashboardPage(){
   const root = document.getElementById('dashboard-root');
   if(!root) return;
+  try{if(localStorage.getItem('galaxy_debug'))console.log('[dash-render]',Math.round(performance.now())+'ms',(new Error().stack||'').split('\n').slice(2,5).join(' <- '));}catch(e){}
 
   annLoadImages();
   annShowBanner();
