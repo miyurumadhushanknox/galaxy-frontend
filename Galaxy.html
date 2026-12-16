@@ -9942,7 +9942,7 @@ function renderDashboardPage(){
   if(!prodMap[i.name])prodMap[i.name]={qty:0,rev:0,profit:0};
   prodMap[i.name].qty+=i.qty;prodMap[i.name].rev+=i.sp*i.qty;prodMap[i.name].profit+=(i.sp-i.pp)*i.qty;
   }));
-  const topProds=Object.entries(prodMap).sort((a,b)=>b[1].qty-a[1].qty).slice(0,5);
+  const _tpd=dbSumGet();const topProds=(_tpd&&_tpd.data&&_tpd.data.top_prods)?_tpd.data.top_prods.map(x=>[x.name,{qty:x.qty,rev:x.rev,profit:x.profit,img:x.img}]):Object.entries(prodMap).sort((a,b)=>b[1].qty-a[1].qty).slice(0,5);
 
   // recent orders
   const recentOrders=[...orders].slice(0,6);
@@ -10179,7 +10179,7 @@ function renderDashboardPage(){
           ${topProds.length?`<div style="display:flex;flex-direction:column;gap:2px">
           ${topProds.slice(0,6).map(([name,d],i,arr)=>{
             const pr=(window.products||[]).find(x=>x.name===name);
-            const im=pr&&((pr.images&&pr.images[0])||pr.image);
+            const im=(pr&&((pr.images&&pr.images[0])||pr.image))||d.img;
             const bd=[{bb:'#e8220e',bc:'#fff'},{bb:'#ff7a45',bc:'#fff'},{bb:'#ffb08a',bc:'#fff'}][i]||{bb:'#fff1ed',bc:'#e8220e'};
             return`<div onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="cursor:pointer;display:flex;align-items:center;gap:14px;padding:14px 4px;${i<arr.length-1?'border-bottom:1.5px solid rgba(24,24,43,.13);':''}">
               <span style="width:24px;height:24px;border-radius:50%;background:${bd.bb};color:${bd.bc};font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">${i+1}</span>
