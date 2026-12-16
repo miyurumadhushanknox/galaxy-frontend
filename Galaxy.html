@@ -9917,7 +9917,7 @@ function renderDashboardPage(){
   {const _s=dbSumGet();if(_s&&_s.data&&_s.data.status){ORDER_STATUSES.forEach(s=>{statusCounts[s.key]=_s.data.status[s.key]||0;});}}
 
   // stock
-  const lowStockItems = products.filter(p=>{const q=Object.values(p.stock).reduce((a,b)=>a+b,0);return p.low&&q<=p.low;});
+  const _sa=dbSumGet();const lowStockItems=(_sa&&_sa.data&&_sa.data.stock_alerts)?_sa.data.stock_alerts.map(x=>({name:x.name,code:x.code,images:x.img?[x.img]:[],stock:{t:x.qty}})):products.filter(p=>{const q=Object.values(p.stock).reduce((a,b)=>a+b,0);return p.low&&q<=p.low;});
   const outOfStock    = products.filter(p=>Object.values(p.stock).reduce((a,b)=>a+b,0)===0);
   const activeUsers   = (window.systemUsers||[]).filter(u=>u.status).length;
 
