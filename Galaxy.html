@@ -9541,6 +9541,7 @@ let annLoaded = false;
 async function annLoadImages(){
   if(annLoaded) return;
   annLoaded = true;
+  setTimeout(function(){ if(!window._annDone){ window._annDone = true; if(document.getElementById('db-loading')) renderDashboardPage(); } }, 4000);
   try{
     const r = await fetch('https://api.galaxylive.lk/api/dashboard/announcement',{
       headers:{'Authorization':'Bearer '+localStorage.getItem('galaxy_token')}
@@ -9549,9 +9550,9 @@ async function annLoadImages(){
     const d = await r.json();
     ANN_SLIDES = d.images || [];
     annSlideIdx = 0;
-    renderDashboardPage();
+    window._annDone = true; renderDashboardPage();
     annSliderStart();
-  }catch(e){ annLoaded = false; }
+  }catch(e){ annLoaded = false; window._annDone = true; if(document.getElementById('db-loading')) renderDashboardPage(); }
 }
 
 let annBars = [];
@@ -9865,7 +9866,7 @@ function renderDashboardPage(){
   if(!window._dbPeriod) window._dbPeriod = 'month';
   const period = window._dbPeriod;
   const _early = dbSumGet();
-  if(!window._galaxyReady || _early === null){
+    if(!window._galaxyReady || !window._annDone || _early === null){
     root.innerHTML = '<div id="db-loading" style="display:flex;align-items:center;justify-content:center;height:60vh;color:#9090b8;font-size:14px;font-weight:600">Loading dashboard…</div>';
     return;
   }
