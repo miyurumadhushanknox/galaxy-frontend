@@ -473,9 +473,11 @@ if (typeof window.renderGeneralPage === 'function') {
       } catch(e) {}
 
       console.log('✅ Galaxy: real data loaded');
+      window._galaxyReady = true; if (typeof window.renderDashboardPage === 'function' && document.getElementById('db-loading')) window.renderDashboardPage();
     } catch (err) {
       console.error('Galaxy data load error:', err);
       API.showToast('Could not load data from server. Using offline mode.', 'error');
+      window._galaxyReady = true; if (typeof window.renderDashboardPage === 'function' && document.getElementById('db-loading')) window.renderDashboardPage();
     }
   }
 
