@@ -2432,7 +2432,7 @@ function navigate(page){
   if(page==="billing")renderBillingPage();
   if(page==="general")renderGeneralPage();
   if(page==="reports"){currentReportTab="orders";renderReportsPage();}
-  if(page==="dashboard")renderDashboardPage();
+  if(page==="dashboard"){window._dbPeriod="month";renderDashboardPage();}
   if(page==="help")renderHelpPage();
   if(page==="users")renderUsersPage();
 }
