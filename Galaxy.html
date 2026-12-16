@@ -9871,6 +9871,10 @@ function renderDashboardPage(){
     root.innerHTML = '<div id="db-loading" style="display:flex;align-items:center;justify-content:center;height:60vh;color:#9090b8;font-size:14px;font-weight:600">Loading dashboard…</div>';
     return;
   }
+  const _rol = (typeof orders !== 'undefined' && orders) ? orders : [];
+  const _rk = period + '|' + (_early && _early.at) + '|' + _rol.length + '|' + ((_rol[0] || {}).code || '') + '|' + (typeof generalSettings !== 'undefined' ? generalSettings.currency : '');
+  if(window._dbRenderKey === _rk && document.getElementById('db-rev-exp')) return;
+  window._dbRenderKey = _rk;
 
   // ── Date range by period ──
   const now = new Date();
