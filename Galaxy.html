@@ -239,7 +239,6 @@ tbody tr:hover .row-actions{display:flex}
 #dashboard-root [style*="padding:6px 10px"]:hover{background:rgba(232,34,14,.11);transform:translateY(-2px) scale(1.05);box-shadow:0 6px 14px rgba(232,34,14,.2)}
 #dashboard-root [style*="background:#f4f4fa"]{background:rgba(255,255,255,.5)!important}
 #dashboard-root .ord-top-row>:nth-child(2){align-self:start}
-#dashboard-root .ord-top-row>:nth-child(2)>:first-child{order:9}
 #dashboard-root .card.fail-card{background:linear-gradient(135deg,#f5834a,#e8220e)!important;border-color:rgba(255,255,255,.35)!important}
 #dashboard-root .ord-nine{gap:10px!important}
 #dashboard-root .ord-nine .card{padding:10px 12px!important}
@@ -10025,7 +10024,7 @@ function renderDashboardPage(){
         })():''}
         </div>
         <div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-        <!-- Top employee -->
+        ${(()=>{window._topEmpCard=`
         <div class="card" style="margin-bottom:0;padding:14px;display:flex;flex-direction:column">
           ${(()=>{
             const um={};
@@ -10041,7 +10040,7 @@ function renderDashboardPage(){
               <div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${name}</div><div style="font-size:12px;font-weight:700;color:#9090b8">${d.cnt} orders added</div></div>
               <div style="font-size:15px;font-weight:800;color:#18182b;text-align:right;flex-shrink:0">${L(d.val)}</div></div>`).join('')}</div>`:dbEmpty('🏅','Your top employee will show here','Orders added by your team will be ranked right here.')}`;
           })()}
-        </div>
+        </div>`;return '';})()}
         ${(()=>{
           const BAD=['cancelled','returned','refunded'];
           const odOf=o=>{const v=Object.values(o).find(x=>typeof x==='string'&&/^\d{1,2}\.\d{1,2}\.\d{4}/.test(x));if(!v)return null;const m=v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);return new Date(+m[3],+m[2]-1,+m[1],12);};
@@ -10102,12 +10101,19 @@ function renderDashboardPage(){
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">${f7}</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">${pl}</div></div><span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">${dp>=0?'+':''}${dp}%</span></div></div>`;
           /* D: Sales by city */
           const cm={};cur.forEach(o=>{if(bad(o))return;const c=(o.city||'').trim();if(!c)return;cm[c]=(cm[c]||0)+ordSubtotal(o);});
-          const cities=(_dd&&_dd.cities)?_dd.cities.map(x=>[x.city,x.rev]):Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,5);
+          const cities=(_dd&&_dd.cities)?_dd.cities.map(x=>[x.city,x.rev,x.n]):Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,5);
           const cmx=cities.length?(cities[0][1]||1):1;
           const cardD=`<div class="card" onclick="navigate('reports');currentReportTab='customers';renderReportsPage()" style="${cardSt};cursor:pointer">${hd('Sales by city')}
-            ${cities.length?cities.map(([c,v])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c}</span><span style="flex-shrink:0">${L(v)}</span></div><div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:${Math.max(4,Math.round(v/cmx*100))}%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div></div>`).join(''):dbEmpty('📍','No city sales yet','Sales by city will show here.')}</div>`;
+          ${cities.length?cities.map(([c,v,n])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c}${n?` <span style="font-size:11px;font-weight:700;color:#9090b8">· ${n} order${n===1?'':'s'}</span>`:''}</span><span style="flex-shrink:0">${L(v)}</span></div><div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:${Math.max(4,Math.round(v/cmx*100))}%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div></div>`).join(''):dbEmpty('📍','No city sales yet','Sales by city will show here.')}</div>`;
+          const cardE=window._topEmpCard||'';
+          const cn2={};cur.forEach(o=>{if(bad(o))return;const c=(o.city||'').trim();if(!c)return;cn2[c]=(cn2[c]||0)+1;});
+          const citiesN=(_dd&&_dd.cities_n)?_dd.cities_n.map(x=>[x.city,x.n,x.rev]):Object.entries(cn2).sort((a,b)=>b[1]-a[1]).slice(0,5);
+          const nmx=citiesN.length?(citiesN[0][1]||1):1;
+          const cardF=`<div class="card" onclick="navigate('reports');currentReportTab='customers';renderReportsPage()" style="${cardSt};cursor:pointer">${hd('Orders by city')}
+          ${citiesN.length?citiesN.map(([c,n,v])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c}</span><span style="flex-shrink:0">${n} order${n===1?'':'s'}</span></div><div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:${Math.max(4,Math.round(n/nmx*100))}%;background:linear-gradient(90deg,#7c9cf5,#1a56db)"></div></div></div>`).join(''):dbEmpty('📍','No city orders yet','Orders by city will show here.')}</div>`;
           return`<div class="ins-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${cardA}${cardB}</div>
-          <div class="ins-row" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px">${cardC}${cardD}</div>`;
+          <div class="ins-row" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px">${cardC}${cardE}</div>
+          <div class="ins-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${cardD}${cardF}</div>`;
         })()}
         </div>
       </div>
