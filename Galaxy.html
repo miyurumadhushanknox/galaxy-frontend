@@ -248,6 +248,7 @@ tbody tr:hover .row-actions{display:flex}
 @media(min-width:769px){.ord-top-row>:first-child>:first-child{flex:1;display:flex;flex-direction:column}.ord-top-row>:first-child>:first-child>:last-child{margin:auto}.ord-nine{flex:1;grid-auto-rows:1fr}.ord-nine .card{display:flex;flex-direction:column;justify-content:center}}
 
 @media(max-width:768px){
+#dashboard-root .ins-row2,#dashboard-root .ins-row3{grid-template-columns:minmax(0,1fr)!important}
 .ord-donut-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .ord-donut-grid>:nth-child(2){order:-1;grid-column:1/-1}
 .ord-donut-grid>:nth-child(1),.ord-donut-grid>:nth-child(3){display:contents!important}
@@ -10112,8 +10113,8 @@ function renderDashboardPage(){
           const cardF=`<div class="card" onclick="navigate('reports');currentReportTab='customers';renderReportsPage()" style="${cardSt};cursor:pointer">${hd('Orders by city')}
           ${citiesN.length?citiesN.map(([c,n,v])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c}</span><span style="flex-shrink:0">${n} order${n===1?'':'s'}</span></div><div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:${Math.max(4,Math.round(n/nmx*100))}%;background:linear-gradient(90deg,#7c9cf5,#1a56db)"></div></div></div>`).join(''):dbEmpty('📍','No city orders yet','Orders by city will show here.')}</div>`;
           return`<div class="ins-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${cardA}${cardB}</div>
-          <div class="ins-row" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px">${cardC}${cardE}</div>
-          <div class="ins-row" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${cardD}${cardF}</div>`;
+          <div class="ins-row ins-row2" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px">${cardC}${cardE}</div>
+          <div class="ins-row ins-row3" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${cardD}${cardF}</div>`;
         })()}
         </div>
       </div>
