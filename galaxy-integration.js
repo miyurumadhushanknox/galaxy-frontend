@@ -535,7 +535,6 @@ if (typeof window.renderGeneralPage === 'function') {
   if (loader) loader.remove();
   setTimeout(function() {
   window._galaxyReady = true;
-  if (typeof window.renderDashboardPage === 'function') window.renderDashboardPage();
   }, 300);
 });
 // Fallback: remove loader after 8 seconds no matter what
