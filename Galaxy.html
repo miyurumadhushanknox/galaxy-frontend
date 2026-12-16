@@ -10226,10 +10226,10 @@ async function dbSumLoad(key,r){
     p.set('from',r.from.toISOString());
     p.set('to',r.to.toISOString());
     if(currentUser.role==='sales')p.set('addedBy',currentUser.name.trim());
-    const res=await window.GalaxyAPI.OrdersAPI.summary('?'+p.toString());
+    const res=await window.GalaxyAPI.OrdersAPI.dashboard('?'+p.toString());
     const o=window._dbSum;
-    const changed=!o||o.key!==key||o.expectedRevenue!==res.expectedRevenue||o.revenue!==res.revenue||o.profit!==res.profit||o.expectedProfit!==res.expectedProfit;
-    window._dbSum=Object.assign({key:key,at:Date.now()},res);
+    const changed=!o||o.key!==key||JSON.stringify(o.data)!==JSON.stringify(res);
+    window._dbSum={key:key,at:Date.now(),data:res,expectedRevenue:res.trend.exp.rev,expectedProfit:res.trend.exp.profit,revenue:res.trend.del.rev,profit:res.trend.del.profit};
     window._dbSumBusy=false;
     if(changed&&document.getElementById('db-rev-exp'))renderDashboardPage();
   }catch(e){
