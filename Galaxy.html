@@ -10057,7 +10057,8 @@ function renderDashboardPage(){
           const act=(a,b)=>orders.filter(o=>inR(o,a,b));
           const cur=act(cF,cT),prv=act(qF,qT);
           const rev=l=>l.filter(o=>!BAD.includes(o.status)).reduce((s,o)=>s+ordSubtotal(o),0);
-          const cN=cur.length,pN=prv.length,cR=rev(cur),pR=rev(prv);
+          const _dm=dbSumGet(),_dd=_dm&&_dm.data,_dp=_dd&&_dd.prev,_dst=_dd&&_dd.status;
+          const cN=_dst?Object.values(_dst).reduce((a,b)=>a+b,0):cur.length,pN=_dp?_dp.count:prv.length,cR=_dd?_dd.trend.exp.rev:rev(cur),pR=_dp?_dp.rev:rev(prv);
           const pct=(a,b)=>b?Math.round((a-b)/b*100):(a?100:0);
           const chip=v=>`<span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:${v>=0?'#e8f8ee':'#fdeaea'};color:${v>=0?'#16a34a':'#dc2626'}">${v>=0?'+':''}${v}%</span>`;
           const hd=t=>`<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">${t}</div>`;
@@ -10088,8 +10089,10 @@ function renderDashboardPage(){
           const single=(period==='today'||period==='yesterday');
           const bF=single?addD(cF,-6):cF;
           const tot=Math.round((new Date(cT.getFullYear(),cT.getMonth(),cT.getDate())-bF)/86400000)+1;
-          const days=[];for(let i=0;i<7;i++){const s=Math.floor(i*tot/7),e=Math.floor((i+1)*tot/7)-1;days.push(e<s?0:orders.filter(o=>bad(o)&&inR(o,addD(bF,s),eod(addD(bF,e)))).length);}
-          const f7=cur.filter(bad).length,p7=prv.filter(bad).length;
+          const _bd=_dd&&_dd.bad_days;
+          const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+          const days=[];for(let i=0;i<7;i++){const s=Math.floor(i*tot/7),e=Math.floor((i+1)*tot/7)-1;if(e<s){days.push(0);continue;}if(_bd){let c=0;for(let k=s;k<=e;k++)c+=(_bd[dkey(addD(bF,k))]||0);days.push(c);}else days.push(orders.filter(o=>bad(o)&&inR(o,addD(bF,s),eod(addD(bF,e)))).length);}
+          const f7=_dst?(_dst.cancelled||0)+(_dst.returned||0)+(_dst.refunded||0):cur.filter(bad).length,p7=_dp?_dp.bad:prv.filter(bad).length;
           const mx=Math.max(...days,1);
           const dp=pct(f7,p7);
           const pl={today:'today',yesterday:'yesterday',last7:'last 7 days',month:'this month'}[period]||'';
@@ -10207,7 +10210,13 @@ function dbSumRange(){
   else if(per==='yesterday'){const y=new Date(t);y.setDate(y.getDate()-1);from=sod(y);to=eod(y);}
   else if(per==='last7'){const s=new Date(t);s.setDate(s.getDate()-7);const e=new Date(t);e.setDate(e.getDate()-1);from=sod(s);to=eod(e);}
   else{from=new Date(t.getFullYear(),t.getMonth(),1,0,0,0,0);to=eod(t);}
-  return {per,from,to};
+  let pf,pt;
+  if(per==='today'){pf=sod(new Date(t.getFullYear(),t.getMonth(),t.getDate()-1));pt=eod(pf);}
+  else if(per==='yesterday'){pf=sod(new Date(t.getFullYear(),t.getMonth(),t.getDate()-2));pt=eod(pf);}
+  else if(per==='last7'){pf=sod(new Date(t.getFullYear(),t.getMonth(),t.getDate()-14));pt=eod(new Date(t.getFullYear(),t.getMonth(),t.getDate()-8));}
+  else{const ld=new Date(t.getFullYear(),t.getMonth(),0).getDate();pf=new Date(t.getFullYear(),t.getMonth()-1,1,0,0,0,0);pt=eod(new Date(t.getFullYear(),t.getMonth()-1,Math.min(t.getDate(),ld)));}
+  const bf=(per==='today'||per==='yesterday')?sod(new Date(from.getFullYear(),from.getMonth(),from.getDate()-6)):from;
+  return {per,from,to,pf,pt,bf};
 }
 function dbSumGet(){
   const r=dbSumRange();
@@ -10228,6 +10237,7 @@ async function dbSumLoad(key,r,noRender){
     p.set('from',r.from.toISOString());
     p.set('to',r.to.toISOString());
     if(currentUser.role==='sales')p.set('addedBy',currentUser.name.trim());
+    p.set('prevFrom',r.pf.toISOString());p.set('prevTo',r.pt.toISOString());p.set('badFrom',r.bf.toISOString());p.set('tz',Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC');
     const res=await window.GalaxyAPI.OrdersAPI.dashboard('?'+p.toString());
     const o=window._dbSum;
     const changed=!o||o.key!==key||JSON.stringify(o.data)!==JSON.stringify(res);
