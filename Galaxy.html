@@ -10102,7 +10102,7 @@ function renderDashboardPage(){
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">${f7}</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">${pl}</div></div><span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">${dp>=0?'+':''}${dp}%</span></div></div>`;
           /* D: Sales by city */
           const cm={};cur.forEach(o=>{if(bad(o))return;const c=(o.city||'').trim();if(!c)return;cm[c]=(cm[c]||0)+ordSubtotal(o);});
-          const cities=Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,5);
+          const cities=(_dd&&_dd.cities)?_dd.cities.map(x=>[x.city,x.rev]):Object.entries(cm).sort((a,b)=>b[1]-a[1]).slice(0,5);
           const cmx=cities.length?(cities[0][1]||1):1;
           const cardD=`<div class="card" onclick="navigate('reports');currentReportTab='customers';renderReportsPage()" style="${cardSt};cursor:pointer">${hd('Sales by city')}
             ${cities.length?cities.map(([c,v])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c}</span><span style="flex-shrink:0">${L(v)}</span></div><div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:${Math.max(4,Math.round(v/cmx*100))}%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div></div>`).join(''):dbEmpty('📍','No city sales yet','Sales by city will show here.')}</div>`;
