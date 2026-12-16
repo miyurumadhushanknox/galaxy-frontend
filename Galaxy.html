@@ -9914,6 +9914,7 @@ function renderDashboardPage(){
   const statusCounts={};
   ORDER_STATUSES.forEach(s=>statusCounts[s.key]=0);
   periodOrders.forEach(o=>{if(statusCounts[o.status]!==undefined)statusCounts[o.status]++;});
+  {const _s=dbSumGet();if(_s&&_s.data&&_s.data.status){ORDER_STATUSES.forEach(s=>{statusCounts[s.key]=_s.data.status[s.key]||0;});}}
 
   // stock
   const lowStockItems = products.filter(p=>{const q=Object.values(p.stock).reduce((a,b)=>a+b,0);return p.low&&q<=p.low;});
@@ -10071,9 +10072,10 @@ function renderDashboardPage(){
             <div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8">orders vs ${pN} ${qLabel}</div>
             <div style="text-align:center;font-size:13px;font-weight:800;color:#18182b;margin-top:4px">${L(cR)} <span style="color:#9090b8;font-weight:700">vs ${L(pR)}</span></div></div>`;
           /* B: Order success rate */
-          const cnt=k=>cur.filter(o=>o.status===k).length;
+          const _ss=dbSumGet(),_sc=_ss&&_ss.data&&_ss.data.status;
+          const cnt=k=>_sc?(_sc[k]||0):cur.filter(o=>o.status===k).length;
           const dl=cnt('delivered'),rt=cnt('returned'),cn=cnt('cancelled'),rf=cnt('refunded');
-          const fin=dl+rt+cn+rf,prog=cN-fin,rate=fin?Math.round(dl/fin*100):0;
+          const fin=dl+rt+cn+rf,prog=(_sc?Object.values(_sc).reduce((a,b)=>a+b,0):cN)-fin,rate=fin?Math.round(dl/fin*100):0;
           const AL=251.3;let off=0,arcs='';
           [[dl,'#22c55e'],[rt,'#f59e0b'],[cn,'#ef4444'],[rf,'#8b5cf6']].forEach(([n,c])=>{if(!n||!fin)return;const len=n/fin*AL;arcs+=`<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${AL}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len;});
           const mini=(n,t,c)=>`<div style="text-align:center;min-width:0"><div style="font-size:18px;font-weight:900;color:${c}">${n}</div><div style="font-size:11px;font-weight:700;color:#9090b8">${t}</div></div>`;
