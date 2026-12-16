@@ -9945,7 +9945,7 @@ function renderDashboardPage(){
   const _tpd=dbSumGet();const topProds=(_tpd&&_tpd.data&&_tpd.data.top_prods)?_tpd.data.top_prods.map(x=>[x.name,{qty:x.qty,rev:x.rev,profit:x.profit,img:x.img}]):Object.entries(prodMap).sort((a,b)=>b[1].qty-a[1].qty).slice(0,5);
 
   // recent orders
-  const recentOrders=[...orders].slice(0,6);
+  const _ro=dbSumGet();const recentOrders=(_ro&&_ro.data&&_ro.data.recent_orders)?_ro.data.recent_orders.map(r=>({status:r.status,customer:r.customer,city:r.city,_total:r.total,items:Array.from({length:Math.max(r.n_items,1)},(_,k)=>k===0?{name:r.name,code:r.code,image:r.img,qty:r.qty}:{qty:0})})):[...orders].slice(0,6);
 
   // colours
   const scColors=['#ff5a30','#1a56db','#ff9a7a','#16a34a','#d97706','#9090b8','#c0c0d8'];
@@ -10143,7 +10143,7 @@ function renderDashboardPage(){
                 <div style="font-size:12px;font-weight:700;color:#5b5b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${nm}</div>
                 <div style="font-size:11px;color:#9090b8;font-weight:600">${o.city||'—'}</div>
               </div>
-              <div style="text-align:right;width:112px;flex-shrink:0"><div style="font-size:15px;font-weight:800;color:#18182b;margin-bottom:4px">${L(ordSubtotal(o))}</div><span style="padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800;background:${s?.bg||'#f8f8fc'};color:${s?.color||'#9090b8'}">${s?.label||o.status}</span></div>
+              <div style="text-align:right;width:112px;flex-shrink:0"><div style="font-size:15px;font-weight:800;color:#18182b;margin-bottom:4px">${L(o._total!==undefined?o._total:ordSubtotal(o))}</div><span style="padding:3px 10px;border-radius:20px;font-size:10px;font-weight:800;background:${s?.bg||'#f8f8fc'};color:${s?.color||'#9090b8'}">${s?.label||o.status}</span></div>
             </div>`;
           }).join('')}
           </div>`:dbEmpty('✨','Your first order is just a click away','Place an order and it shows up right here.')}
