@@ -7390,10 +7390,11 @@ function rptFailInner(){
   const prog=tot-fin, rate=fin?Math.round(dl/fin*100):0;
   const hd=function(t){return '<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">'+t+'</div>';};
   const cardSt='margin-bottom:0;padding:14px;display:flex;flex-direction:column;min-width:0';
+  const SCOL=function(k){const q=(typeof ORDER_STATUSES!=='undefined'?ORDER_STATUSES.find(function(x){return x.key===k;}):null)||{};return q.color||'#9090b8';};
 
   // 1) Order success rate (same gauge as the Dashboard)
   const AL=251.3; let off=0, arcs='';
-  [[dl,'#22c55e'],[rt,'#f59e0b'],[cn,'#ef4444'],[rf,'#8b5cf6']].forEach(function(a){
+    [[dl,SCOL('delivered')],[rt,SCOL('returned')],[cn,SCOL('cancelled')],[rf,SCOL('refunded')]].forEach(function(a){
     const x=a[0], c=a[1];
     if(!x||!fin) return;
     const len=x/fin*AL;
@@ -7403,7 +7404,7 @@ function rptFailInner(){
   const mini=function(v,t,c){return '<div style="text-align:center;min-width:0"><div style="font-size:18px;font-weight:900;color:'+c+'">'+v+'</div><div style="font-size:11px;font-weight:700;color:#9090b8">'+t+'</div></div>';};
   const cardB='<div class="card" style="'+cardSt+'">'+hd('Order success rate')
     +'<div style="position:relative;width:100%;max-width:240px;margin:0 auto"><svg viewBox="0 0 200 110" style="width:100%;display:block"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(24,24,43,.08)" stroke-width="16"/>'+arcs+'</svg><div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:30px;font-weight:900;color:#18182b;line-height:1">'+rate+'%</div></div>'
-    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px">'+mini(rt,'Returned','#f59e0b')+mini(cn,'Cancelled','#ef4444')+mini(rf,'Refunded','#8b5cf6')+'</div>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px">'+mini(rt,'Returned',SCOL('returned'))+mini(cn,'Cancelled',SCOL('cancelled'))+mini(rf,'Refunded',SCOL('refunded'))+'</div>'
     +'<div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8;margin-top:8px">'+fin+' finished orders · '+prog+' still in progress</div></div>';
 
   // 2) Failed orders (same card as the Dashboard)
@@ -7453,7 +7454,7 @@ function rptFailInner(){
   const cellSt='font-size:12px;font-weight:700;color:#5b5b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
   const list=rows.map(function(r){
     const s=(typeof ORDER_STATUSES!=='undefined'?ORDER_STATUSES.find(function(x){return x.key===r.status;}):null)||{};
-    const sc=({cancelled:'#ef4444',returned:'#f59e0b',refunded:'#8b5cf6'})[r.status]||s.color||'#e8220e';
+    const sc=s.color||'#e8220e';
     const nm=r.first_name||'—', ni=Number(r.n_items)||0, img=prodImg(r.first_name);
     const pic=img?'<img src="'+rptEsc(img)+'" style="width:100%;height:100%;object-fit:cover">':rptEsc(nm.charAt(0).toUpperCase());
     const dv=r.had_delivery
@@ -7492,11 +7493,11 @@ function rptFailInner(){
   const lossCard='<div class="card" style="margin-bottom:14px;padding:14px"><div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">Business loss</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:12px">'
     +'<div style="flex:1.2;min-width:180px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#f5834a,#e8220e);color:#fff"><div style="font-size:11px;font-weight:800;opacity:.85;letter-spacing:.05em;text-transform:uppercase">Total loss</div><div style="font-size:26px;font-weight:900;margin-top:4px">'+L(lt)+'</div><div style="font-size:11px;font-weight:700;opacity:.85;margin-top:2px">'+failed+' failed orders</div></div>'
-    +lbox('Cancelled loss',lv('cancelled'),'#ef4444',cn,'delivery charge only')
-    +lbox('Returned loss',lv('returned'),'#f59e0b',rt,'delivery charge')
-    +lbox('Refunded loss',lv('refunded'),'#8b5cf6',rf,'money refunded + delivery')
+    +lbox('Cancelled loss',lv('cancelled'),SCOL('cancelled'),cn,'delivery charge only')
+    +lbox('Returned loss',lv('returned'),SCOL('returned'),rt,'delivery charge')
+    +lbox('Refunded loss',lv('refunded'),SCOL('refunded'),rf,'money refunded + delivery')
     +'</div>'
-    +'<div style="display:flex;height:8px;border-radius:8px;overflow:hidden;background:rgba(24,24,43,.08);margin-top:12px">'+seg(lv('cancelled'),'#ef4444')+seg(lv('returned'),'#f59e0b')+seg(lv('refunded'),'#8b5cf6')+'</div>'
+    +'<div style="display:flex;height:8px;border-radius:8px;overflow:hidden;background:rgba(24,24,43,.08);margin-top:12px">'+seg(lv('cancelled'),SCOL('cancelled'))+seg(lv('returned'),SCOL('returned'))+seg(lv('refunded'),SCOL('refunded'))+'</div>'
     +'<div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:8px">Orders that never went to the delivery company have no delivery loss. Refunded orders count the money given back to the customer plus the delivery charge.</div></div>';
 
   return title
