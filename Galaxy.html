@@ -7350,15 +7350,15 @@ async function rptFailExport(kind){
     const tzn=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
     const fmt=function(iso){try{return new Date(iso).toLocaleDateString('en-GB',{timeZone:tzn}).replace(/\//g,'.');}catch(e){return '';}};
     const lab=function(k){const s=(typeof ORDER_STATUSES!=='undefined')?ORDER_STATUSES.find(function(x){return x.key===k;}):null;return s?s.label:k;};
-    const data=[['Order','Date','Status','Reason','Customer','Phone','City','Address','Products','Qty','Order total','Given to delivery','Delivery charge','Payment','Delivery','Added by']];
+    const data=[['Order','Order placed','Failed on','Status','Reason','Customer','Phone','2nd phone','Email','City','Address','Products','Qty','Order total','Given to delivery','Delivery charge','Payment','Delivery','Added by','Special note']];
     all.forEach(function(r){
-    data.push([r.order_code||'',fmt(r.created_at),lab(r.status),r.cancel_reason||'',r.customer_name||'',r.customer_phone||'',r.customer_city||'',r.customer_address||'',r.products||'',Number(r.qty)||0,Number(r.total)||0,r.had_delivery?'Yes':'No',r.had_delivery?-(Number(r.delivery_price)||0):0,r.payment_method_name||'',r.delivery_method||'',r.added_by_name||'']);
+    data.push([r.order_code||'',fmt(r.created_at),fmt(r.failed_at||r.created_at),lab(r.status),r.cancel_reason||'',r.customer_name||'',r.customer_phone||'',r.customer_phone2||'',r.customer_email||'',r.customer_city||'',r.customer_address||'',r.products||'',Number(r.qty)||0,Number(r.total)||0,r.had_delivery?'Yes':'No',r.had_delivery?-(Number(r.delivery_price)||0):0,r.payment_method_name||'',r.delivery_method||'',r.added_by_name||'',r.note||'']);
     });
-    const name='galaxy-failed-orders-'+new Date().toISOString().slice(0,10);
+    const name='Cancelled, returned & refunded ('+(reportDateFilter?fmt(reportDateFilter.from)+' - '+fmt(reportDateFilter.to):'all time')+')';
     if(kind==='xlsx'){
       await rptLoadXlsx();
       const ws=XLSX.utils.aoa_to_sheet(data);
-      ws['!cols']=[{wch:12},{wch:12},{wch:11},{wch:28},{wch:22},{wch:15},{wch:14},{wch:34},{wch:40},{wch:6},{wch:13},{wch:16},{wch:14},{wch:16}];
+      ws['!cols']=[{wch:12},{wch:12},{wch:12},{wch:11},{wch:28},{wch:22},{wch:15},{wch:15},{wch:26},{wch:14},{wch:34},{wch:40},{wch:6},{wch:13},{wch:16},{wch:14},{wch:16},{wch:14},{wch:16},{wch:30}];
       const wb=XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb,ws,'Failed orders');
       XLSX.writeFile(wb,name+'.xlsx');
