@@ -7299,9 +7299,9 @@ async function rptFailExport(kind){
     const tzn=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
     const fmt=function(iso){try{return new Date(iso).toLocaleDateString('en-GB',{timeZone:tzn}).replace(/\//g,'.');}catch(e){return '';}};
     const lab=function(k){const s=(typeof ORDER_STATUSES!=='undefined')?ORDER_STATUSES.find(function(x){return x.key===k;}):null;return s?s.label:k;};
-    const data=[['Order','Date','Status','Reason','Customer','Phone','City','Address','Products','Qty','Order total','Payment','Delivery','Added by']];
+    const data=[['Order','Date','Status','Reason','Customer','Phone','City','Address','Products','Qty','Order total','Given to delivery','Delivery charge','Payment','Delivery','Added by']];
     all.forEach(function(r){
-      data.push([r.order_code||'',fmt(r.created_at),lab(r.status),r.cancel_reason||'',r.customer_name||'',r.customer_phone||'',r.customer_city||'',r.customer_address||'',r.products||'',Number(r.qty)||0,Number(r.total)||0,r.payment_method_name||'',r.delivery_method||'',r.added_by_name||'']);
+    data.push([r.order_code||'',fmt(r.created_at),lab(r.status),r.cancel_reason||'',r.customer_name||'',r.customer_phone||'',r.customer_city||'',r.customer_address||'',r.products||'',Number(r.qty)||0,Number(r.total)||0,r.had_delivery?'Yes':'No',r.had_delivery?-(Number(r.delivery_price)||0):0,r.payment_method_name||'',r.delivery_method||'',r.added_by_name||'']);
     });
     const name='galaxy-failed-orders-'+new Date().toISOString().slice(0,10);
     if(kind==='xlsx'){
@@ -7399,20 +7399,29 @@ function rptFailInner(){
   const tzn=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
   const fmt=function(iso){try{return new Date(iso).toLocaleDateString('en-GB',{timeZone:tzn}).replace(/\//g,'.');}catch(e){return '';}};
   const prodImg=function(nm){try{const p=(typeof products!=='undefined'?products:[]).find(function(q){return q.name===nm;});return (p&&p.images&&p.images[0])?p.images[0]:'';}catch(e){return '';}};
+  const cols='minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.5fr) 104px 118px 108px 112px';
+  const cellSt='font-size:12px;font-weight:700;color:#5b5b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
   const list=rows.map(function(r){
     const s=(typeof ORDER_STATUSES!=='undefined'?ORDER_STATUSES.find(function(x){return x.key===r.status;}):null)||{};
     const nm=r.first_name||'—', ni=Number(r.n_items)||0, img=prodImg(r.first_name);
     const pic=img?'<img src="'+rptEsc(img)+'" style="width:100%;height:100%;object-fit:cover">':rptEsc(nm.charAt(0).toUpperCase());
-    return '<div style="display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid rgba(24,24,43,.07)">'
+    const dv=r.had_delivery
+      ?'<span style="font-size:13px;font-weight:800;color:#e8220e">-'+L(r.delivery_price||0)+'</span>'
+      :'<span style="font-size:11px;font-weight:700;color:#9090b8">No delivery</span>';
+    return '<div style="display:grid;grid-template-columns:'+cols+';gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(24,24,43,.07)">'
+      +'<div style="display:flex;align-items:center;gap:12px;min-width:0">'
       +'<div style="width:46px;height:46px;border-radius:12px;overflow:hidden;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0">'+pic+'</div>'
-      +'<div style="flex:1;min-width:0">'
+      +'<div style="min-width:0;flex:1">'
       +'<div style="display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:800;color:#18182b"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(nm)+(ni>1?' <span style="color:#9090b8;font-size:11px;font-weight:700">+'+(ni-1)+' more</span>':'')+'</span><span style="color:#e8220e;font-size:12px;flex-shrink:0">× '+(Number(r.qty)||0)+'</span></div>'
-      +'<div style="font-size:12px;font-weight:700;color:#5b5b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(r.customer_name||'—')+(r.customer_phone?' · '+rptEsc(r.customer_phone):'')+'</div>'
-      +'<div style="font-size:11px;font-weight:600;color:#9090b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(r.customer_city||'—')+(r.cancel_reason?' · Reason: '+rptEsc(r.cancel_reason):'')+'</div></div>'
-      +'<div style="text-align:right;width:130px;flex-shrink:0"><div style="font-size:15px;font-weight:800;color:#18182b;margin-bottom:4px">'+L(r.total||0)+'</div>'
-      +'<span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;background:'+(s.bg||'#fff8f6')+';color:'+(s.color||'#e8220e')+'">'+rptEsc(s.label||r.status)+'</span>'
-      +'<div style="font-size:10px;font-weight:700;color:#9090b8;margin-top:4px">'+rptEsc(r.order_code||'')+' · '+fmt(r.created_at)+'</div></div></div>';
+      +'<div style="'+cellSt+'">'+rptEsc(r.customer_name||'—')+(r.customer_phone?' · '+rptEsc(r.customer_phone):'')+'</div></div></div>'
+      +'<div style="'+cellSt+'">'+rptEsc(r.customer_city||'—')+'</div>'
+      +'<div style="'+cellSt+'" title="'+rptEsc(r.cancel_reason||'')+'">'+rptEsc(r.cancel_reason||'—')+'</div>'
+      +'<div><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;background:'+(s.bg||'#fff8f6')+';color:'+(s.color||'#e8220e')+'">'+rptEsc(s.label||r.status)+'</span></div>'
+      +'<div>'+dv+'</div>'
+      +'<div style="font-size:14px;font-weight:800;color:#18182b">'+L(r.total||0)+'</div>'
+      +'<div style="font-size:10px;font-weight:700;color:#9090b8;line-height:1.5">'+rptEsc(r.order_code||'')+'<br>'+fmt(r.created_at)+'</div></div>';
   }).join('');
+  const head='<div style="display:grid;grid-template-columns:'+cols+';gap:12px;padding:6px 4px;font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid rgba(24,24,43,.1)"><div>Product / customer</div><div>City</div><div>Reason</div><div>Status</div><div>Delivery charge</div><div>Order total</div><div>Order / date</div></div>';
   const foot=rows.length<total
     ?'<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px"><span style="font-size:11px;font-weight:700;color:#9090b8">Showing '+rows.length+' of '+total+'</span><button onclick="rptFailMore()" style="padding:6px 14px;border:1.5px solid #e8220e;border-radius:8px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:700;cursor:pointer;font-family:\'Plus Jakarta Sans\',sans-serif">'+(S.busy?'Loading…':'Load more')+'</button></div>'
     :(total?'<div style="text-align:center;font-size:11px;font-weight:700;color:#9090b8;margin-top:10px">Showing all '+total+'</div>':'');
@@ -7422,7 +7431,7 @@ function rptFailInner(){
     +'<div onclick="rptFailExport(\'xlsx\')" style="'+itemSt+'">Excel (.xlsx)</div>'
     +'<div onclick="rptFailExport(\'csv\')" style="'+itemSt+';border-top:1px solid rgba(24,24,43,.07)">CSV (.csv)</div></div></div>';
   const table='<div class="card" style="margin-bottom:0;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:19px;font-weight:800;color:#18182b">Products and reasons</div>'+exportBtn+'</div>'
-    +'<div style="max-height:420px;overflow-y:auto;padding-right:4px">'+(list||'<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">No cancelled, returned or refunded orders in this range</div>')+'</div>'+foot+'</div>';
+    +'<div style="max-height:420px;overflow:auto"><div style="min-width:860px">'+head+(list||'<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">No cancelled, returned or refunded orders in this range</div>')+'</div></div>'+foot+'</div>';
 
   return title
     +'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px">'+cardB+cardC+cardD+'</div>'
