@@ -5670,10 +5670,12 @@ const _origApplyStatusChange = applyStatusChange;
 applyStatusChange = function(){
   const id=document.getElementById('sc-order-id')?.value;
   const s=document.getElementById('sc-status-select')?.value;
+  const reason=SC_REASON_STATUSES.includes(s)?(document.getElementById('sc-reason')?.value||'').trim():'';
+  if(SC_REASON_STATUSES.includes(s)&&!reason){ _origApplyStatusChange.apply(this, arguments); return; }
     _origApplyStatusChange.apply(this, arguments);
     if(id&&s){
       const token=localStorage.getItem('galaxy_token');
-      fetch(`https://api.galaxylive.lk/api/orders/${id}/status`,{method:'PUT',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({status:s})}).catch(e=>console.error('Status save failed',e));
+      fetch(`https://api.galaxylive.lk/api/orders/${id}/status`,{method:'PUT',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({status:s,reason:reason})}).catch(e=>console.error('Status save failed',e));
       const st=ORDER_STATUSES.find(x=>x.key===s);
       if(s==='cancelled') addAlert('cancelled','Order Cancelled','Order '+id+' was cancelled');
       else if(s==='returned') addAlert('returned','Order Returned','Order '+id+' has been returned');
