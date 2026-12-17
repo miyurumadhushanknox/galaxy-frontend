@@ -7396,6 +7396,28 @@ async function rptFailExport(kind){
   window._rptFailExporting=false;
 }
 
+function rptInfo(txt,c){
+  const col=c||'#9090b8';
+  return '<span onclick="rptInfoToggle(this,event)" data-t="'+rptEsc(txt)+'" style="display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:7px;border-radius:50%;border:1.5px solid '+col+';color:'+col+';font-size:10px;font-weight:800;font-style:italic;cursor:pointer;vertical-align:middle;font-family:Georgia,serif;line-height:1;user-select:none">i</span>';
+}
+function rptInfoToggle(el,ev){
+  if(ev) ev.stopPropagation();
+  const old=document.getElementById('rpt-info-pop');
+  const same=old&&old._src===el;
+  if(old) old.remove();
+  if(same) return;
+  const r=el.getBoundingClientRect();
+  const p=document.createElement('div');
+  p.id='rpt-info-pop'; p._src=el;
+  p.textContent=el.getAttribute('data-t')||'';
+  const w=Math.min(260,window.innerWidth-24);
+  const left=Math.max(12,Math.min(r.left-12,window.innerWidth-w-12));
+  p.style.cssText='position:fixed;z-index:9999;top:'+(r.bottom+8)+'px;left:'+left+'px;width:'+w+'px;padding:10px 12px;background:#18182b;color:#fff;border-radius:10px;font-size:12px;font-weight:600;line-height:1.45;box-shadow:0 8px 24px rgba(24,24,43,.25);font-family:"Plus Jakarta Sans",sans-serif;text-transform:none;letter-spacing:0';
+  document.body.appendChild(p);
+}
+document.addEventListener('click',function(){ const o=document.getElementById('rpt-info-pop'); if(o) o.remove(); });
+document.addEventListener('scroll',function(){ const o=document.getElementById('rpt-info-pop'); if(o) o.remove(); },true);
+
 function rptFailInner(){
   const S=window._rptFail;
   const title='<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:12px">Cancelled, returned &amp; refunded</div>';
@@ -7424,7 +7446,7 @@ function rptFailInner(){
     off+=len;
   });
   const mini=function(v,t,c){return '<div style="text-align:center;min-width:0"><div style="font-size:18px;font-weight:900;color:'+c+'">'+v+'</div><div style="font-size:11px;font-weight:700;color:#9090b8">'+t+'</div></div>';};
-  const cardB='<div class="card" style="'+cardSt+'">'+hd('Order success rate')
+  const cardB='<div class="card" style="'+cardSt+'">'+hd('Order success rate'+rptInfo('Share of finished orders that were delivered. Finished means delivered, returned, cancelled or refunded. Orders still in progress are not counted.'))
     +'<div style="position:relative;width:100%;max-width:240px;margin:0 auto"><svg viewBox="0 0 200 110" style="width:100%;display:block"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(24,24,43,.08)" stroke-width="16"/>'+arcs+'</svg><div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:30px;font-weight:900;color:#18182b;line-height:1">'+rate+'%</div></div>'
     +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px">'+mini(rt,'Returned',SCOL('returned'))+mini(cn,'Cancelled',SCOL('cancelled'))+mini(rf,'Refunded',SCOL('refunded'))+'</div>'
     +'<div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8;margin-top:8px">'+fin+' finished orders · '+prog+' still in progress</div></div>';
@@ -7450,14 +7472,14 @@ function rptFailInner(){
   const dp=f?(pf?Math.round((failed-pf)/pf*100):(failed?100:0)):null;
   const pl=f?((typeof drLabel!=='undefined'&&drLabel&&drLabel!=='Custom')?String(drLabel).toLowerCase():'selected range'):'all time';
   const cardC='<div class="card fail-card" style="margin-bottom:0;padding:16px;background:linear-gradient(135deg,#f5834a,#e8220e);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-width:0">'
-    +'<div style="font-size:19px;font-weight:800;opacity:.9">Failed orders</div>'
+    +'<div style="font-size:19px;font-weight:800;opacity:.9">Failed orders'+rptInfo('Number of orders that were cancelled, returned or refunded in the selected date range. The percentage compares it with the previous period of the same length.','#fff')+'</div>'
     +'<div style="display:flex;align-items:flex-end;gap:6px;height:64px;margin:14px 0">'+bars.map(function(v,i){return '<div style="flex:1;height:'+Math.max(6,Math.round(v/mx*64))+'px;border-radius:5px;background:'+(i===6?'#fff':'rgba(255,255,255,.45)')+'"></div>';}).join('')+'</div>'
     +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">'+failed+'</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">'+pl+'</div></div>'
     +(dp===null?'':'<span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">'+(dp>=0?'+':'')+dp+'%</span>')+'</div></div>';
 
   // 3) Failure rate by product (fair for big sellers: failed orders / all orders of that product)
   const P=d.products||[];
-  const cardD='<div class="card" style="'+cardSt+'">'+hd('Failure rate by product')
+  const cardD='<div class="card" style="'+cardSt+'">'+hd('Failure rate by product'+rptInfo('Products with the highest share of failed orders (cancelled, returned or refunded) compared with all orders of that product in the selected range. Only products with at least 5 orders are shown.'))
     +'<div style="max-height:310px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:6px">'
     +(P.length?P.map(function(x){
         const o=Number(x.orders)||0, t=Number(x.total)||0, pc=Number(x.rate)||0;
@@ -7504,7 +7526,7 @@ function rptFailInner(){
     +'<div onclick="rptFailExport(\'xlsx\')" style="'+itemSt+'">Excel (.xlsx)</div>'
     +'<div onclick="rptFailExport(\'csv\')" style="'+itemSt+';border-top:1px solid rgba(24,24,43,.07)">CSV (.csv)</div></div></div>';
   const searchBox='<input id="rpt-fail-q" autocomplete="off" type="text" value="'+rptEsc(window._rptFailQ||'')+'" placeholder="Search order, customer, phone, product, reason…" oninput="rptFailSearch(this.value)" style="flex:1;min-width:140px;max-width:340px;padding:8px 12px;border:1.5px solid rgba(24,24,43,.12);border-radius:10px;font-size:12px;font-weight:600;color:#18182b;background:#fff;outline:none;font-family:\'Plus Jakarta Sans\',sans-serif">';
-  const table='<div class="card" style="margin-bottom:0;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap"><div style="font-size:19px;font-weight:800;color:#18182b">Products and reasons</div><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;min-width:0">'+searchBox+exportBtn+'</div></div>'
+  const table='<div class="card" style="margin-bottom:0;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap"><div style="font-size:19px;font-weight:800;color:#18182b">Products and reasons'+rptInfo('Every cancelled, returned and refunded order in the selected range, newest first, with the reason and the delivery charge lost. Use the search box to find an order and View to see all the details.')+'</div><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;min-width:0">'+searchBox+exportBtn+'</div></div>'
     +'<div id="rpt-fail-scroll" onscroll="rptFailScroll(this)" style="height:480px;overflow:auto"><div style="min-width:940px">'+head+(list||'<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">'+(S.busy?'Loading…':'No cancelled, returned or refunded orders in this range')+'</div>')+foot+'</div></div></div>';
 
   // 5) Business loss (cancelled / returned / refunded, all from the database)
@@ -7513,7 +7535,7 @@ function rptFailInner(){
   const lt=lv('total');
   const lbox=function(t,v,c,cnt,note){return '<div style="flex:1;min-width:150px;padding:12px 14px;border-radius:14px;background:'+c+'14;border:1px solid '+c+'33"><div style="font-size:11px;font-weight:800;color:'+c+';letter-spacing:.05em;text-transform:uppercase">'+t+'</div><div style="font-size:22px;font-weight:900;color:#18182b;margin-top:4px">'+L(v)+'</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">'+cnt+' orders · '+note+'</div></div>';};
   const seg=function(v,c){return (v>0&&lt>0)?'<div style="width:'+(v/lt*100).toFixed(1)+'%;background:'+c+'"></div>':'';};
-  const lossCard='<div class="card" style="margin-bottom:14px;padding:14px"><div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">Business loss</div>'
+  const lossCard='<div class="card" style="margin-bottom:14px;padding:14px"><div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">Business loss'+rptInfo('Money lost on failed orders in the selected range. Cancelled and returned orders lose only the delivery charge, and only if the order was given to the delivery company. Refunded orders lose the money refunded plus the delivery charge.')+'</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:12px">'
     +'<div style="flex:1.2;min-width:180px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#f5834a,#e8220e);color:#fff"><div style="font-size:11px;font-weight:800;opacity:.85;letter-spacing:.05em;text-transform:uppercase">Total loss</div><div style="font-size:26px;font-weight:900;margin-top:4px">'+L(lt)+'</div><div style="font-size:11px;font-weight:700;opacity:.85;margin-top:2px">'+failed+' failed orders</div></div>'
     +lbox('Cancelled loss',lv('cancelled'),SCOL('cancelled'),cn,'delivery charge only')
@@ -10359,7 +10381,7 @@ function renderDashboardPage(){
           const AL=251.3;let off=0,arcs='';
           [[dl,SCOL('delivered')],[rt,SCOL('returned')],[cn,SCOL('cancelled')],[rf,SCOL('refunded')]].forEach(([n,c])=>{if(!n||!fin)return;const len=n/fin*AL;arcs+=`<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${AL}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len;});
           const mini=(n,t,c)=>`<div style="text-align:center;min-width:0"><div style="font-size:18px;font-weight:900;color:${c}">${n}</div><div style="font-size:11px;font-weight:700;color:#9090b8">${t}</div></div>`;
-          const cardB=`<div class="card" onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="${cardSt};cursor:pointer">${hd('Order success rate')}
+          const cardB=`<div class="card" onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="${cardSt};cursor:pointer">${hd('Order success rate'+rptInfo('Share of finished orders that were delivered. Finished means delivered, returned, cancelled or refunded. Orders still in progress are not counted.'))}
             <div style="position:relative;width:100%;max-width:240px;margin:0 auto"><svg viewBox="0 0 200 110" style="width:100%;display:block"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(24,24,43,.08)" stroke-width="16"/>${arcs}</svg><div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:30px;font-weight:900;color:#18182b;line-height:1">${rate}%</div></div>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px">${mini(rt,'Returned',SCOL('returned'))}${mini(cn,'Cancelled',SCOL('cancelled'))}${mini(rf,'Refunded',SCOL('refunded'))}</div>
             <div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8;margin-top:8px">${fin} finished orders · ${prog} still in progress</div></div>`;
@@ -10376,7 +10398,7 @@ function renderDashboardPage(){
           const dp=pct(f7,p7);
           const pl={today:'today',yesterday:'yesterday',last7:'last 7 days',month:'this month'}[period]||'';
           const cardC=`<div class="card fail-card" onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="cursor:pointer;margin-bottom:0;padding:16px;background:linear-gradient(135deg,#f5834a,#e8220e);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-width:0">
-            <div style="font-size:15px;font-weight:800;opacity:.9">Failed orders</div>
+            <div style="font-size:15px;font-weight:800;opacity:.9">Failed orders${rptInfo('Number of orders that were cancelled, returned or refunded in the selected date range. The percentage compares it with the previous period of the same length.','#fff')}</div>
             <div style="display:flex;align-items:flex-end;gap:6px;height:64px;margin:14px 0">${days.map((v,i)=>`<div style="flex:1;height:${Math.max(6,Math.round(v/mx*64))}px;border-radius:5px;background:${i===6?'#fff':'rgba(255,255,255,.45)'}"></div>`).join('')}</div>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">${f7}</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">${pl}</div></div><span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">${dp>=0?'+':''}${dp}%</span></div></div>`;
           /* D: Sales by city */
