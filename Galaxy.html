@@ -7398,7 +7398,8 @@ async function rptFailExport(kind){
 function rptFailInner(){
   const S=window._rptFail;
   const title='<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:12px">Cancelled, returned &amp; refunded</div>';
-  if(!S||S.key!==rptFailParams(0)||!S.data){
+  const pk=rptFailParams(0), kb=pk.replace(/&?search=[^&]*/,'');
+  if(!S||!S.data||(S.key!==pk&&S.base!==kb)){
     return title+'<div class="card" style="margin-bottom:0;padding:30px;text-align:center;color:#9090b8;font-size:13px;font-weight:600">'
       +((S&&S.err)?'Could not load this report. <span onclick="rptFailRetry()" style="color:#e8220e;cursor:pointer;font-weight:800">Retry</span>':'Loading…')+'</div>';
   }
