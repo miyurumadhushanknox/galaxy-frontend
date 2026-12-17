@@ -7555,6 +7555,142 @@ function setReportTab(t){
   currentReportTab = t;
   renderReportsPage();
 }
+/* ---------- Reports > Stock tab (all numbers come from the database) ---------- */
+window._rptStockSort=window._rptStockSort||{col:'selVal',dir:-1};
+
+function rptStockParams(offset){
+  const f=reportDateFilter;
+  const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
+  const s=window._rptStockSort;
+  const p=new URLSearchParams();
+  p.set('tz',tz);
+  if(f){ p.set('from',f.from.toISOString()); p.set('to',f.to.toISOString()); }
+  p.set('sort',s.col);
+  p.set('dir',s.dir>0?'asc':'desc');
+  p.set('limit','50');
+  p.set('offset',String(offset||0));
+  return '?'+p.toString();
+}
+
+function rptStockLoad(more){
+  const k=rptStockParams(0);
+  const S=window._rptStock;
+  let st;
+  if(more){
+    if(!S||S.key!==k||S.busy||!S.data) return;
+    S.busy=true; S.more=true; st=S;
+    rptStockPaint();
+  } else {
+    if(S&&S.key===k&&(S.busy||(S.data&&Date.now()-S.at<30000))) return;
+    const base=k.replace(/&?(sort|dir)=[^&]*/g,'');
+    const keep=(S&&S.data&&S.base===base)?S:null;
+    st={key:k,base:base,data:keep?keep.data:null,hist:keep?keep.hist:[],busy:true,more:false,err:false,at:keep?keep.at:0};
+    window._rptStock=st;
+    if(keep) rptStockPaint();
+  }
+  const off=more?st.hist.length:0;
+  window.GalaxyAPI.OrdersAPI.reportStock(rptStockParams(off)).then(function(res){
+    if(window._rptStock!==st) return;
+    st.busy=false; st.more=false; st.err=false;
+    if(more){ st.hist=st.hist.concat(res.hist||[]); st.data.hist_total=res.hist_total; }
+    else { st.data=res; st.hist=res.hist||[]; st.at=Date.now(); }
+    rptStockPaint();
+  }).catch(function(){
+    if(window._rptStock!==st) return;
+    st.busy=false; st.more=false; st.err=true;
+    rptStockPaint();
+  });
+}
+
+function rptStockPaint(){
+  const el=document.getElementById('rpt-stock'); if(!el) return;
+  const sc=document.getElementById('rpt-stock-hist'); const top=sc?sc.scrollTop:0;
+  el.innerHTML=rptStockInner();
+  const sc2=document.getElementById('rpt-stock-hist'); if(sc2) sc2.scrollTop=top;
+}
+function rptStockHTML(){ return rptStockInner(); }
+function rptStockKick(){ setTimeout(rptStockLoad,0); return ''; }
+function rptStockRetry(){ window._rptStock=null; rptStockLoad(); rptStockPaint(); }
+function rptStockSort(col){
+  const s=window._rptStockSort;
+  if(s.col===col) s.dir=-s.dir; else { s.col=col; s.dir=(col==='name'||col==='code')?1:-1; }
+  rptStockLoad(); rptStockPaint();
+}
+function rptStockScroll(el){
+  const S=window._rptStock;
+  if(!S||S.busy||!S.data) return;
+  if((S.hist||[]).length>=(Number(S.data.hist_total)||0)) return;
+  if(el.scrollTop+el.clientHeight>=el.scrollHeight-80) rptStockLoad(true);
+}
+
+function rptStockInner(){
+  const S=window._rptStock;
+  const k=rptStockParams(0);
+  const kb=k.replace(/&?(sort|dir)=[^&]*/g,'');
+  if(!S||!S.data||(S.key!==k&&S.base!==kb)){
+    return '<div class="card" style="margin-bottom:0;padding:30px;text-align:center;color:#9090b8;font-size:13px;font-weight:600">'
+      +((S&&S.err)?'Could not load this report. <span onclick="rptStockRetry()" style="color:#e8220e;cursor:pointer;font-weight:800">Retry</span>':'Loading…')+'</div>';
+  }
+  const d=S.data, T=d.totals||{};
+  const num=function(v){return Number(v)||0;};
+  const esc=rptEsc;
+  const todayStr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+  const sub='<div style="font-size:10px;color:#9090b8;margin-top:2px">as of '+todayStr+'</div>';
+  const card=function(t,v,sz,col){return '<div class="card" style="margin-bottom:0;padding:14px"><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">'+t+'</div><div style="font-size:'+sz+'px;font-weight:900;color:'+col+'">'+v+'</div>'+sub+'</div>';};
+  const ttl=function(t){return '<div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">'+t+'</div>';};
+
+  const cards='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">'
+    +card('Total products',num(T.products),22,'#18182b')
+    +card('Stock purchase value',L(num(T.purchase)),19,'#18182b')
+    +card('Stock selling value',L(num(T.selling)),19,'#e8220e')
+    +card('Low stock items',num(T.low),22,'#e8220e')+'</div>';
+
+  const sortS=window._rptStockSort;
+  const cols=[['name','Product'],['code','SKU'],['qty','Qty on hand'],['pp','Purchase price'],['sp','Selling price'],['purVal','Purchase value'],['selVal','Selling value'],['profit','Potential profit']];
+  const ths=cols.map(function(c){return '<th onclick="rptStockSort(\''+c[0]+'\')" style="cursor:pointer;user-select:none;white-space:nowrap">'+c[1]+' <span style="opacity:.45;font-size:9px">'+(sortS.col===c[0]?(sortS.dir>0?'↑':'↓'):'↕')+'</span></th>';}).join('');
+  const prow=(d.rows||[]).map(function(r){
+    return '<tr><td style="font-weight:700;font-size:12px">'+esc(r.name)+'</td>'
+      +'<td style="color:#9090b8;font-size:11px">'+esc(r.code||'—')+'</td>'
+      +'<td style="font-weight:700">'+num(r.qty)+'</td>'
+      +'<td style="color:#9090b8">'+L(num(r.pp))+'</td>'
+      +'<td style="color:#9090b8">'+L(num(r.sp))+'</td>'
+      +'<td style="font-weight:700">'+L(num(r.pur_val))+'</td>'
+      +'<td style="font-weight:700;color:#e8220e">'+L(num(r.sel_val))+'</td>'
+      +'<td style="font-weight:700;color:#16a34a">'+L(num(r.profit))+'</td></tr>';
+  }).join('')||'<tr><td colspan="8" style="text-align:center;color:#c0c0d8;padding:24px">No stock</td></tr>';
+  const prodCard='<div class="card" style="margin-bottom:14px;padding:14px">'+ttl('Stock value by product')
+    +'<div class="table-scroll" style="max-height:240px"><table><thead><tr>'+ths+'</tr></thead><tbody>'+prow+'</tbody></table></div></div>';
+
+  const lowRows=(d.low||[]).map(function(r){
+    return '<tr><td style="font-weight:700;font-size:12px">'+esc(r.name)+'</td><td style="color:#e8220e;font-size:11px">'+esc(r.code||'—')+'</td><td style="color:#e8220e;font-weight:900">'+num(r.qty)+'</td><td style="color:#9090b8">'+num(r.reorder)+'</td></tr>';
+  }).join('')||'<tr><td colspan="4" style="text-align:center;color:#c0c0d8;padding:24px">All stock healthy!</td></tr>';
+  const deadRows=(d.dead||[]).map(function(r){
+    return '<tr><td style="font-weight:700;font-size:12px">'+esc(r.name)+'</td><td style="color:#9090b8;font-size:11px">'+esc(r.code||'—')+'</td><td style="font-weight:700">'+num(r.qty)+'</td><td style="color:#9090b8">'+L(num(r.cost))+'</td></tr>';
+  }).join('')||'<tr><td colspan="4" style="text-align:center;color:#c0c0d8;padding:24px">All products have sales!</td></tr>';
+  const twoCol='<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">'
+    +'<div class="card" style="margin-bottom:0;padding:14px">'+ttl('Low stock products')+'<div class="table-scroll" style="max-height:220px"><table><thead><tr><th>Product</th><th>SKU</th><th>Stock</th><th>Reorder pt.</th></tr></thead><tbody>'+lowRows+'</tbody></table></div></div>'
+    +'<div class="card" style="margin-bottom:0;padding:14px">'+ttl('Dead stock (never sold)')+'<div class="table-scroll" style="max-height:220px"><table><thead><tr><th>Product</th><th>SKU</th><th>Units</th><th>Cost value</th></tr></thead><tbody>'+deadRows+'</tbody></table></div></div></div>';
+
+  const hist=S.hist||[];
+  const typeCol=function(t){return t==='refill'?['#fff8f6','#e8220e']:t==='transfer'?['#e8f0fe','#1a56db']:['#f8f8fc','#18182b'];};
+  const hrows=hist.map(function(e){
+    const c=typeCol(e.type), q=num(e.qty);
+    return '<tr><td style="color:#9090b8;font-size:12px;white-space:nowrap">'+esc(e.date)+'</td>'
+      +'<td style="color:#9090b8;font-size:11px">'+esc(e.time||'—')+'</td>'
+      +'<td><span style="padding:2px 7px;border-radius:20px;font-size:10px;font-weight:800;background:'+c[0]+';color:'+c[1]+'">'+esc(e.type)+'</span></td>'
+      +'<td style="font-weight:700;font-size:12px">'+esc(e.product||'—')+'</td>'
+      +'<td style="font-weight:700">'+(q>0?'+':'')+q+'</td>'
+      +'<td style="color:#9090b8">'+L(num(e.pp))+'</td>'
+      +'<td style="color:#9090b8">'+L(num(e.sp))+'</td>'
+      +'<td style="color:#9090b8;font-size:12px">'+esc(e.warehouse||'—')+'</td></tr>';
+  }).join('');
+  const empty='<tr><td colspan="8" style="text-align:center;color:#c0c0d8;padding:24px">'+(S.busy?'Loading…':'No stock movements in this range')+'</td></tr>';
+  const foot=(S.busy&&S.more)?'<tr><td colspan="8" style="text-align:center;font-size:11px;font-weight:700;color:#9090b8;padding:10px">Loading more…</td></tr>':'';
+  const histCard='<div class="card" style="padding:14px">'+ttl('Stock movement history')
+    +'<div id="rpt-stock-hist" class="table-scroll" style="max-height:280px" onscroll="rptStockScroll(this)"><table><thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Product</th><th>Qty</th><th>Purchase price</th><th>Selling price</th><th>Warehouse</th></tr></thead><tbody>'+(hrows||empty)+foot+'</tbody></table></div></div>';
+
+  return cards+prodCard+twoCol+histCard;
+}
 
 function renderReportsPage(){
   const root=document.getElementById('reports-root');
@@ -7618,7 +7754,7 @@ function renderReportsPage(){
   const toolbar=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px">
     <div style="display:flex;gap:8px">${tabBar}</div>
     <div style="display:flex;gap:8px;align-items:center">
-    ${(currentReportTab!=='stock')?`
+    ${(true)?`
       <button onclick="rptOpenDate()" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1.5px solid ${reportDateFilter?'#e8220e':'#e4e4f0'};border-radius:9px;background:${reportDateFilter?'#fff8f6':'#fff'};color:${reportDateFilter?'#e8220e':'#18182b'};font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">
         <svg viewBox="0 0 16 16" fill="none" style="width:13px;height:13px"><rect x="1.5" y="2.5" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 6h13M5 1v3M11 1v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
         ${reportDateFilter?(drLabel&&drLabel!=='Custom'?(drLabel+(drFormatDate(reportDateFilter.from)===drFormatDate(reportDateFilter.to)?': '+drFormatDate(reportDateFilter.from):': '+drFormatDate(reportDateFilter.from)+' - '+drFormatDate(reportDateFilter.to))):(drFormatDate(reportDateFilter.from)===drFormatDate(reportDateFilter.to)?drFormatDate(reportDateFilter.from):drFormatDate(reportDateFilter.from)+' - '+drFormatDate(reportDateFilter.to))):'All time'}
@@ -7633,87 +7769,7 @@ function renderReportsPage(){
   let content='';
 
   if(currentReportTab==='stock'){
-    const todayStr = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
-    content=`
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">
-      <div class="card" style="margin-bottom:0;padding:14px"><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Total products</div><div style="font-size:22px;font-weight:900;color:#18182b">${products.length}</div><div style="font-size:10px;color:#9090b8;margin-top:2px">as of ${todayStr}</div></div>
-      <div class="card" style="margin-bottom:0;padding:14px"><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Stock purchase value</div><div style="font-size:19px;font-weight:900;color:#18182b">${L(stockVal.purchase)}</div><div style="font-size:10px;color:#9090b8;margin-top:2px">as of ${todayStr}</div></div>
-      <div class="card" style="margin-bottom:0;padding:14px"><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Stock selling value</div><div style="font-size:19px;font-weight:900;color:#e8220e">${L(stockVal.selling)}</div><div style="font-size:10px;color:#9090b8;margin-top:2px">as of ${todayStr}</div></div>
-      <div class="card" style="margin-bottom:0;padding:14px"><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Low stock items</div><div style="font-size:22px;font-weight:900;color:#e8220e">${lowStock.length}</div><div style="font-size:10px;color:#9090b8;margin-top:2px">as of ${todayStr}</div></div>
-    </div>
-
-    <!-- Stock value by product TABLE (no chart) -->
-    <div class="card" style="margin-bottom:14px;padding:14px">
-      <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Stock value by product</div>
-      <div class="table-scroll" style="max-height:240px">
-        <table><thead><tr>
-          ${[['name','Product'],['code','SKU'],['qty','Qty on hand'],['pp','Purchase price'],['sp','Selling price'],['purVal','Purchase value'],['selVal','Selling value'],['profit','Potential profit']].map(([col,lbl])=>`<th onclick="stockSortBy('${col}')" style="cursor:pointer;user-select:none;white-space:nowrap">${lbl} <span style="opacity:.45;font-size:9px">${_stockSort.col===col?(_stockSort.dir>0?'↑':'↓'):'↕'}</span></th>`).join('')}
-        </tr></thead><tbody>
-        ${(()=>{
-          const rows=products.filter(p=>Object.values(p.stock).reduce((a,b)=>a+b,0)>0).map(p=>{
-            const qty=Object.values(p.stock).reduce((a,b)=>a+b,0);
-            const purVal=(p.pp||0)*qty; const selVal=(p.price||0)*qty; const profit=selVal-purVal;
-            return{p,qty,purVal,selVal,profit};
-          });
-          rows.sort((a,b)=>{
-            const s=_stockSort;
-            const av=s.col==='name'?a.p.name:s.col==='code'?a.p.code:s.col==='qty'?a.qty:s.col==='pp'?a.p.pp:s.col==='sp'?a.p.price:s.col==='purVal'?a.purVal:s.col==='selVal'?a.selVal:a.profit;
-            const bv=s.col==='name'?b.p.name:s.col==='code'?b.p.code:s.col==='qty'?b.qty:s.col==='pp'?b.p.pp:s.col==='sp'?b.p.price:s.col==='purVal'?b.purVal:s.col==='selVal'?b.selVal:b.profit;
-            return typeof av==='string'?av.localeCompare(bv)*s.dir:(av-bv)*s.dir;
-          });
-          return rows.map(({p,qty,purVal,selVal,profit})=>{
-          return`<tr>
-            <td style="font-weight:700;font-size:12px">${p.name}</td>
-            <td style="color:#9090b8;font-size:11px">${p.code||'—'}</td>
-            <td style="font-weight:700">${qty}</td>
-            <td style="color:#9090b8">${L(p.pp||0)}</td>
-            <td style="color:#9090b8">${L(p.price||0)}</td>
-            <td style="font-weight:700">${L(purVal)}</td>
-            <td style="font-weight:700;color:#e8220e">${L(selVal)}</td>
-            <td style="font-weight:700;color:#16a34a">${L(profit)}</td>
-          </tr>`;
-        }).join('')||'<tr><td colspan="8" style="text-align:center;color:#c0c0d8;padding:24px">No stock</td></tr>'})()}
-        </tbody></table>
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
-      <div class="card" style="margin-bottom:0;padding:14px">
-        <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Low stock products</div>
-        <div class="table-scroll" style="max-height:220px">
-          <table><thead><tr><th>Product</th><th>SKU</th><th>Stock</th><th>Reorder pt.</th></tr></thead><tbody>
-          ${lowStock.length?lowStock.map(p=>{const q=Object.values(p.stock).reduce((a,b)=>a+b,0);return`<tr><td style="font-weight:700;font-size:12px">${p.name}</td><td style="color:#e8220e;font-size:11px">${p.code||'—'}</td><td style="color:#e8220e;font-weight:900">${q}</td><td style="color:#9090b8">${p.low}</td></tr>`;}).join(''):'<tr><td colspan="4" style="text-align:center;color:#c0c0d8;padding:24px">All stock healthy!</td></tr>'}
-          </tbody></table>
-        </div>
-      </div>
-      <div class="card" style="margin-bottom:0;padding:14px">
-        <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Dead stock (never sold)</div>
-        <div class="table-scroll" style="max-height:220px">
-          <table><thead><tr><th>Product</th><th>SKU</th><th>Units</th><th>Cost value</th></tr></thead><tbody>
-          ${deadStock.length?deadStock.map(p=>{const q=Object.values(p.stock).reduce((a,b)=>a+b,0);return`<tr><td style="font-weight:700;font-size:12px">${p.name}</td><td style="color:#9090b8;font-size:11px">${p.code||'—'}</td><td style="font-weight:700">${q}</td><td style="color:#9090b8">${L((p.pp||0)*q)}</td></tr>`;}).join(''):'<tr><td colspan="4" style="text-align:center;color:#c0c0d8;padding:24px">All products have sales!</td></tr>'}
-          </tbody></table>
-        </div>
-      </div>
-    </div>
-
-    <!-- Stock movement history -->
-    <div class="card" style="padding:14px">
-      <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Stock movement history</div>
-      <div class="table-scroll" style="max-height:280px">
-        <table><thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Product</th><th>Qty</th><th>Purchase price</th><th>Selling price</th><th>Warehouse</th></tr></thead><tbody>
-        ${stockHistory.length?[...stockHistory].reverse().map(e=>`<tr>
-          <td style="color:#9090b8;font-size:12px;white-space:nowrap">${e.date}</td>
-          <td style="color:#9090b8;font-size:11px">${e.time||'—'}</td>
-          <td><span style="padding:2px 7px;border-radius:20px;font-size:10px;font-weight:800;background:${e.type==='refill'?'#fff8f6':e.type==='transfer'?'#e8f0fe':'#f8f8fc'};color:${e.type==='refill'?'#e8220e':e.type==='transfer'?'#1a56db':'#18182b'}">${e.type}</span></td>
-          <td style="font-weight:700;font-size:12px">${e.pname}</td>
-          <td style="font-weight:700">+${e.qty}</td>
-          <td style="color:#9090b8">${L(e.pp||0)}</td>
-          <td style="color:#9090b8">${L(e.sp||0)}</td>
-          <td style="color:#9090b8;font-size:12px">${e.wName||'—'}</td>
-        </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;color:#c0c0d8;padding:24px">No stock movements yet</td></tr>'}
-        </tbody></table>
-      </div>
-    </div>`;
+    content='<div id="rpt-stock">'+rptStockHTML()+'</div>'+rptStockKick();
   }
   else if(currentReportTab==='orders'){
     // ── Status counts ──
