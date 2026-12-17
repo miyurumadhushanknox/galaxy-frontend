@@ -171,6 +171,7 @@ const OrdersAPI = {
   
   summary: (qs = '') => apiFetch(`/orders/summary${qs}`),
   dashboard: (qs = '') => apiFetch(`/orders/dashboard${qs}`),
+  reportFailed: (qs = '') => apiFetch(`/orders/report-failed${qs}`),
   searchPage: (search, limit = 200) => apiFetch(`/orders/page?offset=0&limit=${limit}&search=${encodeURIComponent(search)}`),
 
   get: (id) => apiFetch(`/orders/${id}`),

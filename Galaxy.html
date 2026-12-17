@@ -397,7 +397,7 @@ tbody tr:hover .row-actions{display:flex}
 
 .sidebar-nav{flex:1;overflow-y:auto}
 </style>
-  <script src="api.js"></script>
+  <script src="api.js?v=2"></script>
   <script src="galaxy-integration.js?v=88"></script>
   <link rel="stylesheet" href="mobile.css?v=1">
   <link rel="icon" type="image/svg+xml" href="Logo.svg">
@@ -7210,6 +7210,152 @@ let activeFinanceMonth = '2026-06';
 let reportDateFilter={from:new Date(new Date(new Date().getFullYear(),new Date().getMonth(),1).setHours(0,0,0,0)),to:new Date(new Date().setHours(23,59,59,999))};
 let rptChartInst = null;
 
+// ===== Reports > Orders: cancelled / returned / refunded (all numbers come from the database) =====
+function rptEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+function rptFailParams(offset){
+  const f=reportDateFilter;
+  const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
+  const p=new URLSearchParams();
+  p.set('tz',tz);
+  if(f){
+    p.set('from',f.from.toISOString());
+    p.set('to',f.to.toISOString());
+    const span=f.to.getTime()-f.from.getTime()+1;
+    p.set('prevFrom',new Date(f.from.getTime()-span).toISOString());
+    p.set('prevTo',new Date(f.from.getTime()-1).toISOString());
+  }
+  p.set('limit','20');
+  p.set('offset',String(offset||0));
+  return '?'+p.toString();
+}
+
+function rptFailLoad(more){
+  const k=rptFailParams(0);
+  const S=window._rptFail;
+  let st;
+  if(more){
+    if(!S||S.key!==k||S.busy||!S.data) return;
+    S.busy=true; st=S;
+    rptFailPaint();
+  } else {
+    if(S&&S.key===k&&(S.busy||(S.data&&Date.now()-S.at<30000))) return;
+    const keep=(S&&S.key===k&&S.data)?S:null;
+    st={key:k,data:keep?keep.data:null,rows:keep?keep.rows:[],busy:true,err:false,at:keep?keep.at:0};
+    window._rptFail=st;
+  }
+  const off=more?st.rows.length:0;
+  window.GalaxyAPI.OrdersAPI.reportFailed(rptFailParams(off)).then(function(res){
+    if(window._rptFail!==st) return;
+    st.busy=false; st.err=false;
+    if(more){ st.rows=st.rows.concat(res.rows||[]); st.data.rows_total=res.rows_total; }
+    else { st.data=res; st.rows=res.rows||[]; st.at=Date.now(); }
+    rptFailPaint();
+  }).catch(function(){
+    if(window._rptFail!==st) return;
+    st.busy=false; st.err=true;
+    rptFailPaint();
+  });
+}
+function rptFailMore(){ rptFailLoad(true); }
+function rptFailRetry(){ window._rptFail=null; rptFailLoad(); rptFailPaint(); }
+function rptFailPaint(){ const el=document.getElementById('rpt-fail'); if(el) el.innerHTML=rptFailInner(); }
+function rptFailHTML(){ return '<div id="rpt-fail" style="margin-top:14px">'+rptFailInner()+'</div>'; }
+
+function rptFailInner(){
+  const S=window._rptFail;
+  const title='<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:12px">Cancelled, returned &amp; refunded</div>';
+  if(!S||S.key!==rptFailParams(0)||!S.data){
+    return title+'<div class="card" style="margin-bottom:0;padding:30px;text-align:center;color:#9090b8;font-size:13px;font-weight:600">'
+      +((S&&S.err)?'Could not load this report. <span onclick="rptFailRetry()" style="color:#e8220e;cursor:pointer;font-weight:800">Retry</span>':'Loading…')+'</div>';
+  }
+  const d=S.data, C=d.counts||{};
+  const n=function(k){return Number(C[k])||0;};
+  const dl=n('delivered'), rt=n('returned'), cn=n('cancelled'), rf=n('refunded');
+  const fin=dl+rt+cn+rf;
+  const tot=Object.values(C).reduce(function(a,b){return a+(Number(b)||0);},0);
+  const prog=tot-fin, rate=fin?Math.round(dl/fin*100):0;
+  const hd=function(t){return '<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">'+t+'</div>';};
+  const cardSt='margin-bottom:0;padding:14px;display:flex;flex-direction:column;min-width:0';
+
+  // 1) Order success rate (same gauge as the Dashboard)
+  const AL=251.3; let off=0, arcs='';
+  [[dl,'#22c55e'],[rt,'#f59e0b'],[cn,'#ef4444'],[rf,'#8b5cf6']].forEach(function(a){
+    const x=a[0], c=a[1];
+    if(!x||!fin) return;
+    const len=x/fin*AL;
+    arcs+='<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="'+c+'" stroke-width="16" stroke-dasharray="'+len.toFixed(1)+' '+AL+'" stroke-dashoffset="'+(-off).toFixed(1)+'"/>';
+    off+=len;
+  });
+  const mini=function(v,t,c){return '<div style="text-align:center;min-width:0"><div style="font-size:18px;font-weight:900;color:'+c+'">'+v+'</div><div style="font-size:11px;font-weight:700;color:#9090b8">'+t+'</div></div>';};
+  const cardB='<div class="card" style="'+cardSt+'">'+hd('Order success rate')
+    +'<div style="position:relative;width:100%;max-width:240px;margin:0 auto"><svg viewBox="0 0 200 110" style="width:100%;display:block"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(24,24,43,.08)" stroke-width="16"/>'+arcs+'</svg><div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:30px;font-weight:900;color:#18182b;line-height:1">'+rate+'%</div></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px">'+mini(rt,'Returned','#f59e0b')+mini(cn,'Cancelled','#ef4444')+mini(rf,'Refunded','#8b5cf6')+'</div>'
+    +'<div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8;margin-top:8px">'+fin+' finished orders · '+prog+' still in progress</div></div>';
+
+  // 2) Failed orders (same card as the Dashboard)
+  const f=reportDateFilter, today=new Date();
+  const addD=function(x,k){return new Date(x.getFullYear(),x.getMonth(),x.getDate()+k);};
+  const bT=f?new Date(f.to.getFullYear(),f.to.getMonth(),f.to.getDate()):new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  let bF=f?new Date(f.from.getFullYear(),f.from.getMonth(),f.from.getDate()):addD(today,-29);
+  let span=Math.max(1,Math.round((bT-bF)/86400000)+1);
+  if(span<7){ bF=addD(bT,-6); span=7; }
+  const dkey=function(x){return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+  const bd=d.days||{};
+  const bars=[];
+  for(let i=0;i<7;i++){
+    const s=Math.floor(i*span/7), e=Math.floor((i+1)*span/7)-1;
+    if(e<s){bars.push(0);continue;}
+    let c=0; for(let k=s;k<=e;k++) c+=(Number(bd[dkey(addD(bF,k))])||0);
+    bars.push(c);
+  }
+  const mx=Math.max.apply(null,bars.concat([1]));
+  const failed=Number(d.failed)||0, pf=Number(d.prev_failed)||0;
+  const dp=f?(pf?Math.round((failed-pf)/pf*100):(failed?100:0)):null;
+  const pl=f?((typeof drLabel!=='undefined'&&drLabel&&drLabel!=='Custom')?String(drLabel).toLowerCase():'selected range'):'all time';
+  const cardC='<div class="card fail-card" style="margin-bottom:0;padding:16px;background:linear-gradient(135deg,#f5834a,#e8220e);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-width:0">'
+    +'<div style="font-size:15px;font-weight:800;opacity:.9">Failed orders</div>'
+    +'<div style="display:flex;align-items:flex-end;gap:6px;height:64px;margin:14px 0">'+bars.map(function(v,i){return '<div style="flex:1;height:'+Math.max(6,Math.round(v/mx*64))+'px;border-radius:5px;background:'+(i===6?'#fff':'rgba(255,255,255,.45)')+'"></div>';}).join('')+'</div>'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">'+failed+'</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">'+pl+'</div></div>'
+    +(dp===null?'':'<span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">'+(dp>=0?'+':'')+dp+'%</span>')+'</div></div>';
+
+  // 3) Most failed products (bar list, same look as Sales by city)
+  const P=d.products||[];
+  const pmx=P.length?(Number(P[0].orders)||1):1;
+  const cardD='<div class="card" style="'+cardSt+'">'+hd('Most failed products')
+    +(P.length?P.map(function(x){
+        const o=Number(x.orders)||0;
+        return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(x.name)+'</span><span style="flex-shrink:0">'+o+' order'+(o===1?'':'s')+'</span></div>'
+          +'<div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:'+Math.max(4,Math.round(o/pmx*100))+'%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div>'
+          +'<div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:4px">Cancelled '+(x.cancelled||0)+' · Returned '+(x.returned||0)+' · Refunded '+(x.refunded||0)+' · '+L(x.lost||0)+'</div></div>';
+      }).join(''):'<div style="text-align:center;color:#c0c0d8;font-size:12px;padding:24px 0">No failed orders in this range</div>')+'</div>';
+
+  // 4) Products + reasons table
+  const rows=S.rows||[], total=Number(d.rows_total)||0;
+  const tzn=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
+  const fmt=function(iso){try{return new Date(iso).toLocaleDateString('en-GB',{timeZone:tzn}).replace(/\//g,'.');}catch(e){return '';}};
+  const tr=rows.map(function(r){
+    const s=(typeof ORDER_STATUSES!=='undefined'?ORDER_STATUSES.find(function(x){return x.key===r.status;}):null)||{};
+    return '<tr><td style="font-weight:700;color:#e8220e;font-size:12px;white-space:nowrap">'+rptEsc(r.order_code||'—')+'</td>'
+      +'<td style="font-size:12px;font-weight:600;color:#18182b">'+rptEsc(r.products||'—')+'</td>'
+      +'<td><span style="padding:2px 7px;border-radius:20px;font-size:10px;font-weight:800;background:'+(s.bg||'#fff8f6')+';color:'+(s.color||'#e8220e')+'">'+rptEsc(s.label||r.status)+'</span></td>'
+      +'<td style="font-size:12px">'+rptEsc(r.customer_name||'—')+'</td>'
+      +'<td style="font-size:11px;color:#9090b8">'+rptEsc(r.cancel_reason||'—')+'</td>'
+      +'<td style="font-size:11px;color:#9090b8;white-space:nowrap">'+fmt(r.created_at)+'</td></tr>';
+  }).join('');
+  const foot=rows.length<total
+    ?'<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px"><span style="font-size:11px;font-weight:700;color:#9090b8">Showing '+rows.length+' of '+total+'</span><button onclick="rptFailMore()" style="padding:6px 14px;border:1.5px solid #e8220e;border-radius:8px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:700;cursor:pointer;font-family:\'Plus Jakarta Sans\',sans-serif">'+(S.busy?'Loading…':'Load more')+'</button></div>'
+    :(total?'<div style="text-align:center;font-size:11px;font-weight:700;color:#9090b8;margin-top:10px">Showing all '+total+'</div>':'');
+  const table='<div class="card" style="margin-bottom:0;padding:14px"><div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Products and reasons</div>'
+    +'<div class="table-scroll" style="max-height:340px"><table><thead><tr><th>Order</th><th>Product</th><th>Status</th><th>Customer</th><th>Reason</th><th>Date</th></tr></thead><tbody>'
+    +(tr||'<tr><td colspan="6" style="text-align:center;color:#c0c0d8;padding:24px">No cancelled, returned or refunded orders in this range</td></tr>')
+    +'</tbody></table></div>'+foot+'</div>';
+
+  return title
+    +'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px">'+cardB+cardC+cardD+'</div>'
+    +table;
+}
+
 function setReportTab(t){
   currentReportTab = t;
   renderReportsPage();
@@ -7529,31 +7675,8 @@ function renderReportsPage(){
 `}
 </div>
 
-    <!-- CR trend + CR table -->
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-      <!-- CR trend -->
-      <div class="card" style="margin-bottom:0;padding:14px">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
-          <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase">Cancelled & returned trend</div>
-        </div>
-        <div style="display:flex;gap:14px;margin-bottom:6px">
-          <span style="font-size:10px;font-weight:700;color:#9090b8;display:flex;align-items:center;gap:4px"><span style="width:8px;height:3px;background:#ff5a30;display:inline-block;border-radius:2px"></span>Cancelled</span>
-          <span style="font-size:10px;font-weight:700;color:#9090b8;display:flex;align-items:center;gap:4px"><span style="width:8px;height:3px;background:#18182b;display:inline-block;border-radius:2px"></span>Returned</span>
-        </div>
-        <div style="position:relative;width:100%;height:200px"><canvas id="rpt-cr-trend" role="img" aria-label="Cancelled returned trend">CR trend</canvas></div>
-      </div>
-      <!-- CR reasons table -->
-      <div class="card" style="margin-bottom:0;padding:14px">
-        <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Cancelled & returned — reasons</div>
-        <div class="table-scroll" style="max-height:220px">
-          <table><thead><tr><th>Order</th><th>Status</th><th>Customer</th><th>Reason</th><th>Date</th></tr></thead><tbody>
-          ${allOrders.filter(o=>['cancelled','returned','refunded'].includes(o.status)).length
-            ?allOrders.filter(o=>['cancelled','returned','refunded'].includes(o.status)).map(o=>`<tr><td style="font-weight:700;color:#e8220e;font-size:12px">${o.code}</td><td><span style="padding:2px 7px;border-radius:20px;font-size:10px;font-weight:800;background:#fff8f6;color:#e8220e">${ORDER_STATUSES.find(s=>s.key===o.status)?.label}</span></td><td style="font-size:12px">${o.customer}</td><td style="font-size:11px;color:#9090b8">${o.reason||'—'}</td><td style="font-size:11px;color:#9090b8">${o.date}</td></tr>`).join('')
-            :'<tr><td colspan="5" style="text-align:center;color:#c0c0d8;padding:24px">No cancelled or returned orders</td></tr>'}
-          </tbody></table>
-        </div>
-      </div>
-    </div>`;
+    <!-- Cancelled / returned / refunded report (from the database) -->
+    ${rptFailHTML()}`;
   }
 
   else if(currentReportTab==='customers'){
@@ -7876,30 +7999,9 @@ function drawAllReportCharts(filtOrders,allOrders,cityData,totalRev){
   if(currentReportTab==='orders'){
     // Sales chart
     drawSalesChart();
-
-    // Order trend chart removed
-
-    // Cancelled/Returned trend - use per-chart date filter if set
-    const crOrders2=window._crDateFilter
-      ?allOrders.filter(o=>{const p=o.date.split('.');const d=new Date(p[2],p[1]-1,p[0]);return d>=window._crDateFilter.from&&d<=window._crDateFilter.to;})
-      :allOrders;
-    const daysDiff3=window._crDateFilter?Math.round((window._crDateFilter.to-window._crDateFilter.from)/(1000*60*60*24)):999;
-    const grp3=daysDiff3<=31?'day':daysDiff3<=90?'week':'month';
-    const crm={};
-    crOrders2.filter(o=>['cancelled','returned'].includes(o.status)).forEach(o=>{
-      const p=o.date.split('.');
-      let key;
-      if(grp3==='day') key=o.date;
-      else if(grp3==='week'){const d=new Date(p[2],p[1]-1,p[0]);const wk=Math.floor((d-new Date(d.getFullYear(),0,1))/(7*86400000));key=p[2]+'-W'+String(wk).padStart(2,'0');}
-      else key=p[2]+'-'+p[1].padStart(2,'0');
-      if(!crm[key])crm[key]={cancelled:0,returned:0};
-      if(o.status==='cancelled')crm[key].cancelled++;else crm[key].returned++;
-    });
-    const crl=Object.keys(crm).sort();
-    if(crl.length) mkChart('rpt-cr-trend',{type:'line',data:{labels:crl,datasets:[
-      {label:'Cancelled',data:crl.map(k=>crm[k].cancelled),borderColor:'#ff5a30',backgroundColor:'rgba(255,90,48,0.08)',borderWidth:2,tension:0.3,fill:true,pointRadius:3,pointBackgroundColor:'#ff5a30'},
-      {label:'Returned', data:crl.map(k=>crm[k].returned), borderColor:'#18182b',backgroundColor:'transparent',borderWidth:2,tension:0.3,fill:false,pointRadius:3,pointBackgroundColor:'#18182b'}
-    ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>' '+ctx.dataset.label+': '+ctx.parsed.y}}},scales:{x:{grid:{display:false},ticks:{font:{size:9},color:'#9090b8',autoSkip:true,maxTicksLimit:12}},y:{grid:{color:'#f5f5fa'},ticks:{font:{size:9},color:'#9090b8',stepSize:1}}}}});
+    
+    // Cancelled / returned / refunded report (loads from the database)
+    rptFailLoad();
 
 
 }
