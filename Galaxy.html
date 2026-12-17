@@ -7246,8 +7246,9 @@ function rptFailLoad(more){
     if(S&&S.key===k&&(S.busy||(S.data&&Date.now()-S.at<30000))) return;
     const base=k.replace(/&?search=[^&]*/,'');
     const keep=(S&&S.data&&S.base===base)?S:null;
-    st={key:k,base:base,data:keep?keep.data:null,rows:keep?keep.rows:[],busy:true,err:false,at:keep?keep.at:0};
+    st={key:k,base:base,data:keep?keep.data:null,rows:[],busy:true,err:false,at:keep?keep.at:0};
     window._rptFail=st;
+    if(keep&&window._rptFailPart) rptFailPaint();
   }
   const off=more?st.rows.length:0;
   window.GalaxyAPI.OrdersAPI.reportFailed(rptFailParams(off)).then(function(res){
@@ -7504,7 +7505,7 @@ function rptFailInner(){
     +'<div onclick="rptFailExport(\'csv\')" style="'+itemSt+';border-top:1px solid rgba(24,24,43,.07)">CSV (.csv)</div></div></div>';
   const searchBox='<input id="rpt-fail-q" autocomplete="off" type="text" value="'+rptEsc(window._rptFailQ||'')+'" placeholder="Search order, customer, phone, product, reason…" oninput="rptFailSearch(this.value)" style="flex:1;min-width:140px;max-width:340px;padding:8px 12px;border:1.5px solid rgba(24,24,43,.12);border-radius:10px;font-size:12px;font-weight:600;color:#18182b;background:#fff;outline:none;font-family:\'Plus Jakarta Sans\',sans-serif">';
   const table='<div class="card" style="margin-bottom:0;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap"><div style="font-size:19px;font-weight:800;color:#18182b">Products and reasons</div><div style="display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;min-width:0">'+searchBox+exportBtn+'</div></div>'
-    +'<div id="rpt-fail-scroll" onscroll="rptFailScroll(this)" style="max-height:480px;overflow:auto"><div style="min-width:940px">'+head+(list||'<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">No cancelled, returned or refunded orders in this range</div>')+foot+'</div></div></div>';
+    +'<div id="rpt-fail-scroll" onscroll="rptFailScroll(this)" style="height:480px;overflow:auto"><div style="min-width:940px">'+head+(list||'<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">'+(S.busy?'Loading…':'No cancelled, returned or refunded orders in this range')+'</div>')+foot+'</div></div></div>';
 
   // 5) Business loss (cancelled / returned / refunded, all from the database)
   const LS=d.loss||{};
