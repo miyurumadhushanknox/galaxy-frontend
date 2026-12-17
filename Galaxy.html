@@ -7273,20 +7273,25 @@ function rptFailSearch(v){
   clearTimeout(_rptFailT);
   _rptFailT=setTimeout(function(){
     const sc=document.getElementById('rpt-fail-scroll'); if(sc) sc.scrollTop=0;
+    window._rptFailPart=true;
     rptFailLoad();
   },350);
 }
 (function(){
   const orig=rptFailPaint;
   rptFailPaint=function(){
-    const a=document.activeElement;
-    if(a&&a.id==='rpt-fail-q'){
+    if(window._rptFailPart){
       const cur=document.getElementById('rpt-fail-scroll');
       if(cur){
         const tmp=document.createElement('div'); tmp.innerHTML=rptFailInner();
         const nx=tmp.querySelector('#rpt-fail-scroll');
-        if(nx){ const top=cur.scrollTop; cur.innerHTML=nx.innerHTML; cur.scrollTop=top; return; }
+        if(nx){
+          const S=window._rptFail;
+          if(!(S&&S.busy)) window._rptFailPart=false;
+          const top=cur.scrollTop; cur.innerHTML=nx.innerHTML; cur.scrollTop=top; return;
+        }
       }
+      window._rptFailPart=false;
     }
     orig.apply(this,arguments);
   };
