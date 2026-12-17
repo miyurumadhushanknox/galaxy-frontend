@@ -7244,8 +7244,9 @@ function rptFailLoad(more){
     rptFailPaint();
   } else {
     if(S&&S.key===k&&(S.busy||(S.data&&Date.now()-S.at<30000))) return;
-    const keep=(S&&S.key===k&&S.data)?S:null;
-    st={key:k,data:keep?keep.data:null,rows:keep?keep.rows:[],busy:true,err:false,at:keep?keep.at:0};
+    const base=k.replace(/&?search=[^&]*/,'');
+    const keep=(S&&S.data&&S.base===base)?S:null;
+    st={key:k,base:base,data:keep?keep.data:null,rows:keep?keep.rows:[],busy:true,err:false,at:keep?keep.at:0};
     window._rptFail=st;
   }
   const off=more?st.rows.length:0;
