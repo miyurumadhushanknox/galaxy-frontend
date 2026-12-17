@@ -7314,21 +7314,22 @@ function rptFailInner(){
   const dp=f?(pf?Math.round((failed-pf)/pf*100):(failed?100:0)):null;
   const pl=f?((typeof drLabel!=='undefined'&&drLabel&&drLabel!=='Custom')?String(drLabel).toLowerCase():'selected range'):'all time';
   const cardC='<div class="card fail-card" style="margin-bottom:0;padding:16px;background:linear-gradient(135deg,#f5834a,#e8220e);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-width:0">'
-    +'<div style="font-size:15px;font-weight:800;opacity:.9">Failed orders</div>'
+    +'<div style="font-size:19px;font-weight:800;opacity:.9">Failed orders</div>'
     +'<div style="display:flex;align-items:flex-end;gap:6px;height:64px;margin:14px 0">'+bars.map(function(v,i){return '<div style="flex:1;height:'+Math.max(6,Math.round(v/mx*64))+'px;border-radius:5px;background:'+(i===6?'#fff':'rgba(255,255,255,.45)')+'"></div>';}).join('')+'</div>'
     +'<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><div><div style="font-size:28px;font-weight:900;line-height:1">'+failed+'</div><div style="font-size:11px;font-weight:700;opacity:.8;margin-top:3px">'+pl+'</div></div>'
     +(dp===null?'':'<span style="font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.22)">'+(dp>=0?'+':'')+dp+'%</span>')+'</div></div>';
 
-  // 3) Most failed products (bar list, same look as Sales by city)
+  // 3) Failure rate by product (fair for big sellers: failed orders / all orders of that product)
   const P=d.products||[];
-  const pmx=P.length?(Number(P[0].orders)||1):1;
-  const cardD='<div class="card" style="'+cardSt+'">'+hd('Most failed products')
+  const cardD='<div class="card" style="'+cardSt+'">'+hd('Failure rate by product')
+    +'<div style="flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px">'
     +(P.length?P.map(function(x){
-        const o=Number(x.orders)||0;
-        return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(x.name)+'</span><span style="flex-shrink:0">'+o+' order'+(o===1?'':'s')+'</span></div>'
-          +'<div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:'+Math.max(4,Math.round(o/pmx*100))+'%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div>'
-          +'<div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:4px">Cancelled '+(x.cancelled||0)+' · Returned '+(x.returned||0)+' · Refunded '+(x.refunded||0)+' · '+L(x.lost||0)+'</div></div>';
-      }).join(''):'<div style="text-align:center;color:#c0c0d8;font-size:12px;padding:24px 0">No failed orders in this range</div>')+'</div>';
+        const o=Number(x.orders)||0, t=Number(x.total)||0, pc=Number(x.rate)||0;
+        return '<div><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(x.name)+'</span><span style="flex-shrink:0;color:#e8220e">'+pc+'%</span></div>'
+          +'<div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:'+Math.min(100,Math.max(4,pc))+'%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div>'
+          +'<div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:4px">'+o+' of '+t+' orders failed · Cancelled '+(x.cancelled||0)+' · Returned '+(x.returned||0)+' · Refunded '+(x.refunded||0)+'</div></div>';
+      }).join(''):'<div style="text-align:center;color:#c0c0d8;font-size:12px;padding:24px 0">Not enough orders yet (a product needs 5 or more orders in this range)</div>')
+    +'</div></div>';
 
   // 4) Products + reasons table
   const rows=S.rows||[], total=Number(d.rows_total)||0;
