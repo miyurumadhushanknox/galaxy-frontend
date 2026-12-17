@@ -4088,6 +4088,7 @@ const ORDER_STATUSES = [
   {key:'returned',    label:'Returned',       color:'#dc2626', bg:'#fde8e8', desc:'Customer returned item',        next:['refunded']},
   {key:'refunded',    label:'Refunded',       color:'#9090b8', bg:'#f5f5fa', desc:'Refund issued',                 next:[]},
 ];
+function SCOL(k){const q=(typeof ORDER_STATUSES!=='undefined'?ORDER_STATUSES.find(function(x){return x.key===k;}):null)||{};return q.color||'#9090b8';}
 
 let orders=[];
 let orderIdCtr = 6;
@@ -10334,11 +10335,11 @@ function renderDashboardPage(){
           const dl=cnt('delivered'),rt=cnt('returned'),cn=cnt('cancelled'),rf=cnt('refunded');
           const fin=dl+rt+cn+rf,prog=(_sc?Object.values(_sc).reduce((a,b)=>a+b,0):cN)-fin,rate=fin?Math.round(dl/fin*100):0;
           const AL=251.3;let off=0,arcs='';
-          [[dl,'#22c55e'],[rt,'#f59e0b'],[cn,'#ef4444'],[rf,'#8b5cf6']].forEach(([n,c])=>{if(!n||!fin)return;const len=n/fin*AL;arcs+=`<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${AL}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len;});
+          [[dl,SCOL('delivered')],[rt,SCOL('returned')],[cn,SCOL('cancelled')],[rf,SCOL('refunded')]].forEach(([n,c])=>{if(!n||!fin)return;const len=n/fin*AL;arcs+=`<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="${c}" stroke-width="16" stroke-dasharray="${len.toFixed(1)} ${AL}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=len;});
           const mini=(n,t,c)=>`<div style="text-align:center;min-width:0"><div style="font-size:18px;font-weight:900;color:${c}">${n}</div><div style="font-size:11px;font-weight:700;color:#9090b8">${t}</div></div>`;
           const cardB=`<div class="card" onclick="navigate('reports');currentReportTab='orders';renderReportsPage()" style="${cardSt};cursor:pointer">${hd('Order success rate')}
             <div style="position:relative;width:100%;max-width:240px;margin:0 auto"><svg viewBox="0 0 200 110" style="width:100%;display:block"><path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(24,24,43,.08)" stroke-width="16"/>${arcs}</svg><div style="position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:30px;font-weight:900;color:#18182b;line-height:1">${rate}%</div></div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px">${mini(rt,'Returned','#f59e0b')}${mini(cn,'Cancelled','#ef4444')}${mini(rf,'Refunded','#8b5cf6')}</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px">${mini(rt,'Returned',SCOL('returned'))}${mini(cn,'Cancelled',SCOL('cancelled'))}${mini(rf,'Refunded',SCOL('refunded'))}</div>
             <div style="text-align:center;font-size:12px;font-weight:700;color:#9090b8;margin-top:8px">${fin} finished orders · ${prog} still in progress</div></div>`;
           /* C: Failed orders tile */
           const bad=o=>BAD.includes(o.status);
