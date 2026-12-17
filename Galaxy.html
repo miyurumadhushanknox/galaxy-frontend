@@ -7281,36 +7281,24 @@ function rptFailView(id){
   if(!r) return;
   rptFailClose();
   const st=(typeof ORDER_STATUSES!=='undefined'?ORDER_STATUSES.find(function(x){return x.key===r.status;}):null)||{};
-  let when='';
-  try{ when=new Date(r.created_at).toLocaleString('en-GB',{timeZone:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC'}); }catch(e){}
-  let failedWhen=''; try{ failedWhen=new Date(r.failed_at||r.created_at).toLocaleString('en-GB',{timeZone:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC'}); }catch(e){}
-  const row=function(k,v){return '<div style="display:flex;gap:12px;padding:7px 0;border-bottom:1px solid rgba(24,24,43,.07);font-size:13px"><div style="width:130px;flex-shrink:0;font-weight:700;color:#9090b8">'+k+'</div><div style="font-weight:700;color:#18182b;word-break:break-word;min-width:0">'+v+'</div></div>';};
-  const hd=function(t){return '<div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin:14px 0 4px">'+t+'</div>';};
+  const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
+  const dt=function(iso){try{return new Date(iso).toLocaleString('en-GB',{timeZone:tz});}catch(e){return '';}};
+  const row=function(k,v){return '<div style="display:flex;gap:12px;padding:9px 0;border-bottom:1px solid rgba(24,24,43,.07);font-size:13px"><div style="width:110px;flex-shrink:0;font-weight:700;color:#9090b8">'+k+'</div><div style="min-width:0;flex:1;font-weight:700;color:#18182b;word-break:break-word">'+v+'</div></div>';};
+  const hd=function(t){return '<div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px">'+t+'</div>';};
+  const dash=function(x){return rptEsc(x||'—');};
   const dv=r.had_delivery?('<span style="color:#e8220e">-'+L(r.delivery_price||0)+'</span>'):'No delivery (cancelled before dispatch)';
+  const sc=st.color||'#e8220e';
+  const left=hd('Customer')+row('Name',dash(r.customer_name))+row('Phone',dash(r.customer_phone))+row('2nd phone',dash(r.customer_phone2))+row('Email',dash(r.customer_email))+row('City',dash(r.customer_city))+row('Address',dash(r.customer_address));
+  const reasonBox='<div style="margin-top:14px;padding:12px 14px;border-radius:12px;background:'+sc+'14;border:1px solid '+sc+'33"><div style="font-size:11px;font-weight:800;color:'+sc+';letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px">Reason</div><div style="font-size:13px;font-weight:700;color:#18182b;word-break:break-word">'+dash(r.cancel_reason)+'</div></div>';
+  const right=hd('Order')+row('Order placed',dt(r.created_at)||'—')+row((st.label||'Failed')+' on',dt(r.failed_at||r.created_at)||'—')+row('Products',dash(r.products))+row('Quantity',String(Number(r.qty)||0))+row('Special note',dash(r.note))+row('Order total',L(r.total||0))+row('Delivery charge',dv)+row('Payment',dash(r.payment_method_name))+row('Delivery method',dash(r.delivery_method))+row('Added by',dash(r.added_by_name));
   const m=document.createElement('div');
   m.id='rpt-fail-modal';
   m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(24,24,43,.45);display:flex;align-items:center;justify-content:center;padding:16px';
   m.onclick=function(e){ if(e.target===m) rptFailClose(); };
-  m.innerHTML='<div style="background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(24,24,43,.3)">'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:19px;font-weight:800;color:#18182b">'+rptEsc(r.order_code||'Order')+'</div><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;background:'+(st.bg||'#fff8f6')+';color:'+(st.color||'#e8220e')+'">'+rptEsc(st.label||r.status)+'</span></div>'
-    +'<span onclick="rptFailClose()" style="cursor:pointer;font-size:22px;line-height:1;color:#9090b8;padding:0 4px">×</span></div>'
-    +hd('Customer')
-    +row('Name',rptEsc(r.customer_name||'—'))
-    +row('Phone',rptEsc(r.customer_phone||'—'))
-    +row('City',rptEsc(r.customer_city||'—'))
-    +row('Address',rptEsc(r.customer_address||'—'))
-    +hd('Order')
-    +row('Order placed',rptEsc(when||'—'))
-    +row((st.label||'Failed')+' on',rptEsc(failedWhen||'—'))
-    +row('Products',rptEsc(r.products||'—'))
-    +row('Quantity',String(Number(r.qty)||0))
-    +row('Reason',rptEsc(r.cancel_reason||'—'))
-    +row('Order total',L(r.total||0))
-    +row('Delivery charge',dv)
-    +row('Payment',rptEsc(r.payment_method_name||'—'))
-    +row('Delivery method',rptEsc(r.delivery_method||'—'))
-    +row('Added by',rptEsc(r.added_by_name||'—'))
-    +'</div>';
+  m.innerHTML='<div style="background:#fff;border-radius:16px;width:100%;max-width:780px;max-height:90vh;overflow:auto;box-shadow:0 8px 48px rgba(0,0,0,.15);padding:22px">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:19px;font-weight:900;color:#18182b">'+rptEsc(r.order_code||'')+'</div><span style="padding:3px 10px;border-radius:20px;font-size:11px;font-weight:800;background:'+sc+'1f;color:'+sc+'">'+rptEsc(st.label||r.status)+'</span></div><span onclick="rptFailClose()" style="cursor:pointer;font-size:22px;line-height:1;color:#9090b8;padding:0 4px">×</span></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px"><div>'+left+reasonBox+'</div><div>'+right+'</div></div>'
+    +'<div style="display:flex;justify-content:flex-end;margin-top:16px"><button onclick="rptFailClose()" style="padding:11px 28px;background:#f5f5fa;color:#9090b8;border:none;border-radius:10px;font-size:13px;font-weight:800;cursor:pointer;font-family:\'Plus Jakarta Sans\',sans-serif">Close</button></div></div>';
   document.body.appendChild(m);
 }
 
