@@ -173,6 +173,7 @@ const OrdersAPI = {
   dashboard: (qs = '') => apiFetch(`/orders/dashboard${qs}`),
   reportFailed: (qs = '') => apiFetch(`/orders/report-failed${qs}`),
   reportStock: (qs='') => apiFetch(`/orders/report-stock${qs}`),
+  reportStockHealth: (qs='') => apiFetch(`/orders/report-stock-health${qs}`),
   searchPage: (search, limit = 200) => apiFetch(`/orders/page?offset=0&limit=${limit}&search=${encodeURIComponent(search)}`),
 
   get: (id) => apiFetch(`/orders/${id}`),

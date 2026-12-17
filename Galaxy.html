@@ -7609,7 +7609,7 @@ function rptStockPaint(){
   const sc2=document.getElementById('rpt-stock-hist'); if(sc2) sc2.scrollTop=top;
 }
 function rptStockHTML(){ return rptStockInner(); }
-function rptStockKick(){ setTimeout(rptStockLoad,0); return ''; }
+function rptStockKick(){ setTimeout(function(){ rptStockLoad(); rptStockHLoad(); },0); return ''; }
 function rptStockRetry(){ window._rptStock=null; rptStockLoad(); rptStockPaint(); }
 function rptStockSort(col){
   const s=window._rptStockSort;
@@ -7621,6 +7621,82 @@ function rptStockScroll(el){
   if(!S||S.busy||!S.data) return;
   if((S.hist||[]).length>=(Number(S.data.hist_total)||0)) return;
   if(el.scrollTop+el.clientHeight>=el.scrollHeight-80) rptStockLoad(true);
+}
+
+function rptStockHLoad(){
+  const f=reportDateFilter;
+  const p=new URLSearchParams();
+  p.set('tz',(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC');
+  if(f){ p.set('from',f.from.toISOString()); p.set('to',f.to.toISOString()); }
+  const q='?'+p.toString();
+  const H=window._rptStockH;
+  if(H&&H.key===q&&(H.busy||(H.data&&Date.now()-H.at<30000))) return;
+  const st={key:q,data:(H&&H.data)||null,busy:true,err:false,at:0};
+  window._rptStockH=st;
+  window.GalaxyAPI.OrdersAPI.reportStockHealth(q).then(function(res){
+    if(window._rptStockH!==st) return;
+    st.data=res; st.busy=false; st.err=false; st.at=Date.now();
+    rptStockPaint();
+  }).catch(function(){
+    if(window._rptStockH!==st) return;
+    st.busy=false; st.err=true;
+    rptStockPaint();
+  });
+}
+
+function rptStockHealthHTML(){
+  const H=window._rptStockH;
+  const title='<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">Stock health'+rptInfo('Every product is placed in one group, checked in this order: Out of stock (none left), Low stock (at or below its reorder point), Dead stock (has stock but has never been sold), otherwise Healthy. It shows your stock as of today.')+'</div>';
+  if(!H||!H.data){
+    return '<div class="card" style="margin-bottom:14px;padding:14px">'+title+'<div style="text-align:center;color:#9090b8;font-size:12px;font-weight:600;padding:18px">'
+      +((H&&H.err)?'Could not load. <span onclick="window._rptStockH=null;rptStockHLoad();rptStockPaint()" style="color:#e8220e;cursor:pointer;font-weight:800">Retry</span>':'Loading…')+'</div></div>';
+  }
+  const h=H.data.health||{};
+  const n=function(k){return Number(h[k])||0;};
+  const tot=n('healthy')+n('low')+n('out')+n('dead');
+  const defs=[['healthy','Healthy','#16a34a','enough stock'],['low','Low stock','#f59e0b','at or below reorder point'],['out','Out of stock','#e8220e','none left'],['dead','Dead stock','#9090b8','never sold']];
+  const boxes=defs.map(function(x){
+    const v=n(x[0]), c=x[2];
+    return '<div style="flex:1;min-width:150px;padding:12px 14px;border-radius:14px;background:'+c+'14;border:1px solid '+c+'33"><div style="font-size:11px;font-weight:800;color:'+c+';letter-spacing:.05em;text-transform:uppercase">'+x[1]+'</div><div style="font-size:22px;font-weight:900;color:#18182b;margin-top:4px">'+v+'</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">'+(tot?Math.round(v/tot*100):0)+'% of products · '+x[3]+'</div></div>';
+  }).join('');
+  const segs=defs.map(function(x){
+    const v=n(x[0]);
+    return (v>0&&tot>0)?'<div title="'+x[1]+': '+v+'" style="width:'+(v/tot*100).toFixed(1)+'%;background:'+x[2]+'"></div>':'';
+  }).join('');
+  return '<div class="card" style="margin-bottom:14px;padding:14px">'+title
+    +'<div style="display:flex;flex-wrap:wrap;gap:12px">'+boxes+'</div>'
+    +'<div style="display:flex;height:10px;border-radius:8px;overflow:hidden;background:rgba(24,24,43,.08);margin-top:12px">'+segs+'</div>'
+    +'<div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:8px">'+tot+' products · as of today</div></div>';
+}
+
+function rptStockTrendHTML(){
+  const H=window._rptStockH;
+  const title='<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">Stock movement trend'+rptInfo('Units that came into stock (refills and new stock) compared with units that left stock (sales and removals) in the selected date range. Transfers between warehouses are not counted, because they only move stock around.')+'</div>';
+  if(!H||!H.data){
+    return '<div class="card" style="margin-bottom:14px;padding:14px">'+title+'<div style="text-align:center;color:#9090b8;font-size:12px;font-weight:600;padding:18px">'+((H&&H.err)?'Could not load.':'Loading…')+'</div></div>';
+  }
+  const D=H.data, ser=D.series||[], unit=D.unit==='week'?'week':'day';
+  const fd=function(s){const a=String(s).split('-');return a[2]+'.'+a[1]+'.'+a[0];};
+  const num=function(v){return Number(v)||0;};
+  const mx=Math.max.apply(null,ser.map(function(x){return Math.max(num(x['in']),num(x.out));}).concat([1]));
+  const HH=150;
+  const bars=ser.map(function(x){
+    const a=num(x['in']), b=num(x.out);
+    const ha=a?Math.max(3,Math.round(a/mx*HH)):0, hb=b?Math.max(3,Math.round(b/mx*HH)):0;
+    return '<div title="'+(unit==='week'?'Week of ':'')+fd(x.d)+' · In '+a+' · Out '+b+'" style="flex:1;min-width:6px;display:flex;align-items:flex-end;gap:2px;height:'+HH+'px">'
+      +'<div style="flex:1;height:'+ha+'px;background:#16a34a;border-radius:4px 4px 0 0"></div>'
+      +'<div style="flex:1;height:'+hb+'px;background:#e8220e;border-radius:4px 4px 0 0"></div></div>';
+  }).join('');
+  const legend='<div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12px;font-weight:800;color:#18182b;margin-bottom:10px">'
+    +'<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#16a34a;margin-right:6px"></span>Stock in '+num(D.in_total).toLocaleString()+'</span>'
+    +'<span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#e8220e;margin-right:6px"></span>Stock out '+num(D.out_total).toLocaleString()+'</span>'
+    +'<span style="color:#9090b8;font-weight:700">per '+unit+'</span></div>';
+  const empty=(num(D.in_total)===0&&num(D.out_total)===0);
+  return '<div class="card" style="margin-bottom:14px;padding:14px">'+title+legend
+    +(empty?'<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">No stock movements in this range</div>'
+      :'<div style="display:flex;align-items:flex-end;gap:'+(ser.length>40?'2':'6')+'px;height:'+HH+'px;border-bottom:1.5px solid rgba(24,24,43,.1)">'+bars+'</div>'
+       +'<div style="display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#9090b8;margin-top:6px"><span>'+(ser.length?fd(ser[0].d):'')+'</span><span>'+(ser.length?fd(ser[ser.length-1].d):'')+'</span></div>')
+    +'</div>';
 }
 
 function rptStockInner(){
@@ -7711,7 +7787,7 @@ function rptStockInner(){
   const histCard='<div class="card" style="margin-bottom:0;padding:14px">'+hd('Stock movement history','Every stock change (sales, refills, transfers and more) in the selected date range, newest first. Prices shown are the current prices of the product.')
     +scroll(380,860,head(hcols,['Date / time','Type','Product','Qty','Purchase price','Selling price','Warehouse'])+(hrows||empty(S.busy?'Loading…':'No stock movements in this range'))+foot,'id="rpt-stock-hist" onscroll="rptStockScroll(this)"')+'</div>';
 
-  return cards+prodCard+twoCol+histCard;
+  return cards+rptStockHealthHTML()+prodCard+twoCol+rptStockTrendHTML()+histCard;
 }
 
 function renderReportsPage(){
