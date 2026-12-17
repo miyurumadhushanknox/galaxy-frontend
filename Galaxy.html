@@ -7225,7 +7225,7 @@ function rptFailParams(offset){
     p.set('prevFrom',new Date(f.from.getTime()-span).toISOString());
     p.set('prevTo',new Date(f.from.getTime()-1).toISOString());
   }
-  p.set('limit','20');
+  p.set('limit','50');
   p.set('offset',String(offset||0));
   return '?'+p.toString();
 }
@@ -7259,9 +7259,55 @@ function rptFailLoad(more){
 }
 function rptFailMore(){ rptFailLoad(true); }
 function rptFailRetry(){ window._rptFail=null; rptFailLoad(); rptFailPaint(); }
-function rptFailPaint(){ const el=document.getElementById('rpt-fail'); if(el) el.innerHTML=rptFailInner(); }
+function rptFailPaint(){ const el=document.getElementById('rpt-fail'); if(!el) return; const sc=document.getElementById('rpt-fail-scroll'); const top=sc?sc.scrollTop:0; el.innerHTML=rptFailInner(); const sc2=document.getElementById('rpt-fail-scroll'); if(sc2&&top) sc2.scrollTop=top; }
 function rptFailHTML(){ return '<div id="rpt-fail" style="margin-top:14px">'+rptFailInner()+'</div>'; }
 
+
+function rptFailScroll(el){
+  const S=window._rptFail;
+  if(!S||S.busy||!S.data) return;
+  if((S.rows||[]).length>=(Number(S.data.rows_total)||0)) return;
+  if(el.scrollTop+el.clientHeight>=el.scrollHeight-120) rptFailMore();
+}
+
+function rptFailClose(){ const m=document.getElementById('rpt-fail-modal'); if(m) m.remove(); }
+
+function rptFailView(id){
+  const S=window._rptFail;
+  const r=S&&(S.rows||[]).find(function(x){return String(x.id)===String(id);});
+  if(!r) return;
+  rptFailClose();
+  const st=(typeof ORDER_STATUSES!=='undefined'?ORDER_STATUSES.find(function(x){return x.key===r.status;}):null)||{};
+  let when='';
+  try{ when=new Date(r.created_at).toLocaleString('en-GB',{timeZone:(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC'}); }catch(e){}
+  const row=function(k,v){return '<div style="display:flex;gap:12px;padding:7px 0;border-bottom:1px solid rgba(24,24,43,.07);font-size:13px"><div style="width:130px;flex-shrink:0;font-weight:700;color:#9090b8">'+k+'</div><div style="font-weight:700;color:#18182b;word-break:break-word;min-width:0">'+v+'</div></div>';};
+  const hd=function(t){return '<div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin:14px 0 4px">'+t+'</div>';};
+  const dv=r.had_delivery?('<span style="color:#e8220e">-'+L(r.delivery_price||0)+'</span>'):'No delivery (cancelled before dispatch)';
+  const m=document.createElement('div');
+  m.id='rpt-fail-modal';
+  m.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(24,24,43,.45);display:flex;align-items:center;justify-content:center;padding:16px';
+  m.onclick=function(e){ if(e.target===m) rptFailClose(); };
+  m.innerHTML='<div style="background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:88vh;overflow:auto;padding:20px;box-shadow:0 20px 60px rgba(24,24,43,.3)">'
+    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><div style="display:flex;align-items:center;gap:10px"><div style="font-size:19px;font-weight:800;color:#18182b">'+rptEsc(r.order_code||'Order')+'</div><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;background:'+(st.bg||'#fff8f6')+';color:'+(st.color||'#e8220e')+'">'+rptEsc(st.label||r.status)+'</span></div>'
+    +'<span onclick="rptFailClose()" style="cursor:pointer;font-size:22px;line-height:1;color:#9090b8;padding:0 4px">×</span></div>'
+    +hd('Customer')
+    +row('Name',rptEsc(r.customer_name||'—'))
+    +row('Phone',rptEsc(r.customer_phone||'—'))
+    +row('City',rptEsc(r.customer_city||'—'))
+    +row('Address',rptEsc(r.customer_address||'—'))
+    +hd('Order')
+    +row('Date',rptEsc(when||'—'))
+    +row('Products',rptEsc(r.products||'—'))
+    +row('Quantity',String(Number(r.qty)||0))
+    +row('Reason',rptEsc(r.cancel_reason||'—'))
+    +row('Order total',L(r.total||0))
+    +row('Delivery charge',dv)
+    +row('Payment',rptEsc(r.payment_method_name||'—'))
+    +row('Delivery method',rptEsc(r.delivery_method||'—'))
+    +row('Added by',rptEsc(r.added_by_name||'—'))
+    +'</div>';
+  document.body.appendChild(m);
+}
 
 function rptFailExportMenu(ev){
   ev.stopPropagation();
@@ -7289,7 +7335,7 @@ async function rptFailExport(kind){
     toast('Preparing report…','ok');
     const all=[]; let off=0, tot=1;
     while(off<tot){
-      const res=await window.GalaxyAPI.OrdersAPI.reportFailed(rptFailParams(off).replace('limit=20','limit=100'));
+      const res=await window.GalaxyAPI.OrdersAPI.reportFailed(rptFailParams(off).replace('limit=50','limit=100'));
       tot=Number(res.rows_total)||0;
       const rs=res.rows||[];
       if(!rs.length) break;
@@ -7413,7 +7459,7 @@ function rptFailInner(){
       +'<div style="width:46px;height:46px;border-radius:12px;overflow:hidden;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0">'+pic+'</div>'
       +'<div style="min-width:0;flex:1">'
       +'<div style="display:flex;align-items:baseline;gap:6px;font-size:14px;font-weight:800;color:#18182b"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(nm)+(ni>1?' <span style="color:#9090b8;font-size:11px;font-weight:700">+'+(ni-1)+' more</span>':'')+'</span><span style="color:#e8220e;font-size:12px;flex-shrink:0">× '+(Number(r.qty)||0)+'</span></div>'
-      +'<div style="'+cellSt+'">'+rptEsc(r.customer_name||'—')+(r.customer_phone?' · '+rptEsc(r.customer_phone):'')+'</div></div></div>'
+      +'<div style="display:flex;align-items:center;gap:8px;min-width:0"><div style="'+cellSt+';min-width:0">'+rptEsc(r.customer_name||'—')+(r.customer_phone?' · '+rptEsc(r.customer_phone):'')+'</div><span onclick="rptFailView(\''+r.id+'\')" style="flex-shrink:0;padding:2px 8px;border:1.5px solid #e8220e;border-radius:8px;color:#e8220e;font-size:10px;font-weight:800;cursor:pointer">View</span></div></div></div>'
       +'<div style="'+cellSt+'">'+rptEsc(r.customer_city||'—')+'</div>'
       +'<div style="'+cellSt+'" title="'+rptEsc(r.cancel_reason||'')+'">'+rptEsc(r.cancel_reason||'—')+'</div>'
       +'<div><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;background:'+(s.bg||'#fff8f6')+';color:'+(s.color||'#e8220e')+'">'+rptEsc(s.label||r.status)+'</span></div>'
@@ -7421,17 +7467,15 @@ function rptFailInner(){
       +'<div style="font-size:14px;font-weight:800;color:#18182b">'+L(r.total||0)+'</div>'
       +'<div style="font-size:10px;font-weight:700;color:#9090b8;line-height:1.5">'+rptEsc(r.order_code||'')+'<br>'+fmt(r.created_at)+'</div></div>';
   }).join('');
-  const head='<div style="display:grid;grid-template-columns:'+cols+';gap:12px;padding:6px 4px;font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid rgba(24,24,43,.1)"><div>Product / customer</div><div>City</div><div>Reason</div><div>Status</div><div>Delivery charge</div><div>Order total</div><div>Order / date</div></div>';
-  const foot=rows.length<total
-    ?'<div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-top:10px"><span style="font-size:11px;font-weight:700;color:#9090b8">Showing '+rows.length+' of '+total+'</span><button onclick="rptFailMore()" style="padding:6px 14px;border:1.5px solid #e8220e;border-radius:8px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:700;cursor:pointer;font-family:\'Plus Jakarta Sans\',sans-serif">'+(S.busy?'Loading…':'Load more')+'</button></div>'
-    :(total?'<div style="text-align:center;font-size:11px;font-weight:700;color:#9090b8;margin-top:10px">Showing all '+total+'</div>':'');
+  const head='<div style="position:sticky;top:0;z-index:2;background:#fff;display:grid;grid-template-columns:'+cols+';gap:12px;padding:6px 4px;font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid rgba(24,24,43,.1)"><div>Product / customer</div><div>City</div><div>Reason</div><div>Status</div><div>Delivery charge</div><div>Order total</div><div>Order / date</div></div>';
+  const foot=(S.busy&&rows.length)?'<div style="text-align:center;font-size:11px;font-weight:700;color:#9090b8;padding:10px 0">Loading more…</div>':'';
   const itemSt='padding:9px 14px;cursor:pointer;font-size:12px;font-weight:700;color:#18182b';
   const exportBtn='<div style="position:relative"><button onclick="rptFailExportMenu(event)" style="padding:7px 14px;border:1.5px solid #e8220e;border-radius:10px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:\'Plus Jakarta Sans\',sans-serif">Export ▾</button>'
     +'<div id="rpt-fail-menu" style="display:none;position:absolute;right:0;top:38px;z-index:20;min-width:160px;background:#fff;border:1px solid rgba(24,24,43,.1);border-radius:12px;box-shadow:0 8px 24px rgba(24,24,43,.15);overflow:hidden">'
     +'<div onclick="rptFailExport(\'xlsx\')" style="'+itemSt+'">Excel (.xlsx)</div>'
     +'<div onclick="rptFailExport(\'csv\')" style="'+itemSt+';border-top:1px solid rgba(24,24,43,.07)">CSV (.csv)</div></div></div>';
   const table='<div class="card" style="margin-bottom:0;padding:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px"><div style="font-size:19px;font-weight:800;color:#18182b">Products and reasons</div>'+exportBtn+'</div>'
-    +'<div style="max-height:420px;overflow:auto"><div style="min-width:860px">'+head+(list||'<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">No cancelled, returned or refunded orders in this range</div>')+'</div></div>'+foot+'</div>';
+    +'<div id="rpt-fail-scroll" onscroll="rptFailScroll(this)" style="max-height:480px;overflow:auto"><div style="min-width:860px">'+head+(list||'<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">No cancelled, returned or refunded orders in this range</div>')+foot+'</div></div></div>';
 
   return title
     +'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px">'+cardB+cardC+cardD+'</div>'
