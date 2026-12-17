@@ -7279,9 +7279,16 @@ function rptFailSearch(v){
 (function(){
   const orig=rptFailPaint;
   rptFailPaint=function(){
-    const a=document.activeElement, was=a&&a.id==='rpt-fail-q', pos=was?a.selectionStart:0;
+    const a=document.activeElement;
+    if(a&&a.id==='rpt-fail-q'){
+      const cur=document.getElementById('rpt-fail-scroll');
+      if(cur){
+        const tmp=document.createElement('div'); tmp.innerHTML=rptFailInner();
+        const nx=tmp.querySelector('#rpt-fail-scroll');
+        if(nx){ const top=cur.scrollTop; cur.innerHTML=nx.innerHTML; cur.scrollTop=top; return; }
+      }
+    }
     orig.apply(this,arguments);
-    if(was){ const i=document.getElementById('rpt-fail-q'); if(i){ i.focus(); try{ i.setSelectionRange(pos,pos); }catch(e){} } }
   };
 })();
 
