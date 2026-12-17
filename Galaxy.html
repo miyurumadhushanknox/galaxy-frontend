@@ -9932,20 +9932,12 @@ function renderDashboardPage(){
   const outOfStock    = products.filter(p=>Object.values(p.stock).reduce((a,b)=>a+b,0)===0);
   const activeUsers   = (window.systemUsers||[]).filter(u=>u.status).length;
 
-  // chart data: last 30 days
-  const last30={};
-  for(let i=29;i>=0;i--){
-    const d=new Date();d.setDate(d.getDate()-i);
-    const key=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
-    last30[key]={rev:0,profit:0};
-  }
-  orders.filter(o=>o.status==='delivered'&&last30[o.date]).forEach(o=>{
-    last30[o.date].rev+=ordSubtotal(o);
-    last30[o.date].profit+=ordProfit(o);
-  });
-  const chartLabels = Object.keys(last30).map(d=>{const p=d.split('.');return p[0]+'/'+p[1];});
-  const chartRev    = Object.values(last30).map(d=>d.rev);
-  const chartProfit = Object.values(last30).map(d=>d.profit);
+  // chart data: last 30 days (from the database)
+  const _dd=dbSumGet();
+  const _d30=(_dd&&_dd.data&&_dd.data.daily30)?_dd.data.daily30:[];
+  const chartLabels = _d30.map(x=>{const p=x.d.split('-');return p[2]+'/'+p[1];});
+  const chartRev    = _d30.map(x=>Number(x.rev)||0);
+  const chartProfit = _d30.map(x=>Number(x.profit)||0);
 
   // top products
   const prodMap={};
