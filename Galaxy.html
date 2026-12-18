@@ -7655,15 +7655,17 @@ function rptStockHealthHTML(){
   var tot=(h.healthy||0)+(h.low||0)+(h.out||0)+(h.dead||0);
   var hp=tot?Math.round((h.healthy||0)*100/tot):0;
   var mp=(m.with_stock?Math.round((m.sold||0)*100/m.with_stock):0);
-  var gauge=function(p,col,label,sub){
-    var len=251.33, on=Math.max(0,Math.min(100,p))/100*len;
+    var gauge=function(p,col,label,sub){
+    var n=36, on=Math.round(Math.max(0,Math.min(100,p))/100*n), s='';
+    for(var i=0;i<n;i++){
+      var a=Math.PI+i/(n-1)*Math.PI, c=Math.cos(a), sn=Math.sin(a);
+      s+='<line x1="'+(100+62*c).toFixed(1)+'" y1="'+(100+62*sn).toFixed(1)+'" x2="'+(100+86*c).toFixed(1)+'" y2="'+(100+86*sn).toFixed(1)+'" stroke="'+(i<on?col:'rgba(24,24,43,.09)')+'" stroke-width="5" stroke-linecap="round"/>';
+    }
     return '<div style="flex:1;min-width:260px;text-align:center;padding:8px 6px">'
-      +'<svg viewBox="0 0 200 115" style="width:100%;max-width:300px">'
-      +'<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(24,24,43,.08)" stroke-width="16" stroke-linecap="round"/>'
-      +(p>0?'<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="'+col+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+on.toFixed(1)+' '+len+'"/>':'')
-      +'<text x="100" y="84" text-anchor="middle" style="font-size:34px;font-weight:800;fill:#18182b">'+p+'%</text>'
-      +'<text x="100" y="104" text-anchor="middle" style="font-size:13px;font-weight:800;fill:'+col+'">'+label+'</text>'
-      +'</svg><div style="font-size:12px;color:#9090b8;margin-top:2px">'+sub+'</div></div>';
+      +'<svg viewBox="0 0 200 112" style="width:100%;max-width:300px">'+s
+      +'<text x="100" y="96" text-anchor="middle" style="font-size:30px;font-weight:800;fill:#18182b">'+p+'%</text></svg>'
+      +'<div style="display:inline-block;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:800;color:'+col+';background:'+col+'1f;margin-top:4px">'+label+'</div>'
+      +'<div style="font-size:12px;font-weight:700;color:#9090b8;margin-top:8px">'+sub+'</div></div>';
   };
   var hc=hp>=70?'#16a34a':(hp>=40?'#f59e0b':'#e8220e');
   var hl=hp>=70?'Good':(hp>=40?'Needs attention':'Poor');
@@ -7796,7 +7798,7 @@ function rptStockInner(){
   const histCard='<div class="card" style="margin-bottom:0;padding:14px">'+hd('Stock movement history','Every stock change (sales, refills, transfers and more) in the selected date range, newest first. Prices shown are the current prices of the product.')
     +scroll(380,860,head(hcols,['Date / time','Type','Product','Qty','Purchase price','Selling price','Warehouse'])+(hrows||empty(S.busy?'Loading…':'No stock movements in this range'))+foot,'id="rpt-stock-hist" onscroll="rptStockScroll(this)"')+'</div>';
 
-  return cards+rptStockHealthHTML()+prodCard+twoCol+rptStockTrendHTML()+histCard;
+  return cards+rptStockHealthHTML()+prodCard+twoCol+histCard;
 }
 
 function renderReportsPage(){
