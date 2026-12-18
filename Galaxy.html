@@ -7645,28 +7645,37 @@ function rptStockHLoad(){
 }
 
 function rptStockHealthHTML(){
-  const H=window._rptStockH;
-  const title='<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">Stock health'+rptInfo('Every product is placed in one group, checked in this order: Out of stock (none left), Low stock (at or below its reorder point), Dead stock (has stock but has never been sold), otherwise Healthy. It shows your stock as of today.')+'</div>';
-  if(!H||!H.data){
-    return '<div class="card" style="margin-bottom:14px;padding:14px">'+title+'<div style="text-align:center;color:#9090b8;font-size:12px;font-weight:600;padding:18px">'
-      +((H&&H.err)?'Could not load. <span onclick="window._rptStockH=null;rptStockHLoad();rptStockPaint()" style="color:#e8220e;cursor:pointer;font-weight:800">Retry</span>':'Loading…')+'</div></div>';
+  var H=window._rptStockH, d=H&&H.data;
+  var head=function(t,i){return '<div style="font-size:19px;font-weight:800;color:#18182b;letter-spacing:-.2px;display:flex;align-items:center;gap:8px">'+t+(i?rptInfo(i):'')+'</div>';};
+  if(!d){
+    var msg=(H&&H.err)?'Could not load. <a href="#" onclick="if(window._rptStockH){window._rptStockH.at=0;window._rptStockH.err=null;}rptStockHLoad();return false;" style="color:#e8220e;font-weight:700">Retry</a>':'Loading…';
+    return '<div style="background:#fff;border-radius:20px;padding:20px 22px;margin-bottom:16px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'+head('Stock meters')+'<div style="margin-top:10px;font-size:13px;color:#9090b8">'+msg+'</div></div>';
   }
-  const h=H.data.health||{};
-  const n=function(k){return Number(h[k])||0;};
-  const tot=n('healthy')+n('low')+n('out')+n('dead');
-  const defs=[['healthy','Healthy','#16a34a','enough stock'],['low','Low stock','#f59e0b','at or below reorder point'],['out','Out of stock','#e8220e','none left'],['dead','Dead stock','#9090b8','never sold']];
-  const boxes=defs.map(function(x){
-    const v=n(x[0]), c=x[2];
-    return '<div style="flex:1;min-width:150px;padding:12px 14px;border-radius:14px;background:'+c+'14;border:1px solid '+c+'33"><div style="font-size:11px;font-weight:800;color:'+c+';letter-spacing:.05em;text-transform:uppercase">'+x[1]+'</div><div style="font-size:22px;font-weight:900;color:#18182b;margin-top:4px">'+v+'</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">'+(tot?Math.round(v/tot*100):0)+'% of products · '+x[3]+'</div></div>';
-  }).join('');
-  const segs=defs.map(function(x){
-    const v=n(x[0]);
-    return (v>0&&tot>0)?'<div title="'+x[1]+': '+v+'" style="width:'+(v/tot*100).toFixed(1)+'%;background:'+x[2]+'"></div>':'';
-  }).join('');
-  return '<div class="card" style="margin-bottom:14px;padding:14px">'+title
-    +'<div style="display:flex;flex-wrap:wrap;gap:12px">'+boxes+'</div>'
-    +'<div style="display:flex;height:10px;border-radius:8px;overflow:hidden;background:rgba(24,24,43,.08);margin-top:12px">'+segs+'</div>'
-    +'<div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:8px">'+tot+' products · as of today</div></div>';
+  var h=d.health||{}, m=d.moving||{};
+  var tot=(h.healthy||0)+(h.low||0)+(h.out||0)+(h.dead||0);
+  var hp=tot?Math.round((h.healthy||0)*100/tot):0;
+  var mp=(m.with_stock?Math.round((m.sold||0)*100/m.with_stock):0);
+  var gauge=function(p,col,label,sub){
+    var len=251.33, on=Math.max(0,Math.min(100,p))/100*len;
+    return '<div style="flex:1;min-width:260px;text-align:center;padding:8px 6px">'
+      +'<svg viewBox="0 0 200 115" style="width:100%;max-width:300px">'
+      +'<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="rgba(24,24,43,.08)" stroke-width="16" stroke-linecap="round"/>'
+      +(p>0?'<path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="'+col+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+on.toFixed(1)+' '+len+'"/>':'')
+      +'<text x="100" y="84" text-anchor="middle" style="font-size:34px;font-weight:800;fill:#18182b">'+p+'%</text>'
+      +'<text x="100" y="104" text-anchor="middle" style="font-size:13px;font-weight:800;fill:'+col+'">'+label+'</text>'
+      +'</svg><div style="font-size:12px;color:#9090b8;margin-top:2px">'+sub+'</div></div>';
+  };
+  var hc=hp>=70?'#16a34a':(hp>=40?'#f59e0b':'#e8220e');
+  var hl=hp>=70?'Good':(hp>=40?'Needs attention':'Poor');
+  var mc=mp>=60?'#16a34a':(mp>=30?'#f59e0b':'#e8220e');
+  var ml=mp>=60?'Fast':(mp>=30?'Medium':'Slow');
+  return '<div style="background:#fff;border-radius:20px;padding:20px 22px;margin-bottom:16px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'
+    +'<div style="display:flex;flex-wrap:wrap;gap:24px">'
+    +'<div style="flex:1;min-width:280px">'+head('Stock health','Share of products that are healthy: in stock, above the reorder point and sold before. Low, out of stock and never-sold products lower the score. 70%+ is Good, 40-69% Needs attention, below 40% Poor. As of today.')
+    +gauge(hp,hc,hl,(h.healthy||0)+' of '+tot+' products healthy')+'</div>'
+    +'<div style="flex:1;min-width:280px">'+head('Stock moving speed','Share of in-stock products that sold at least once in the selected date range. 60%+ is Fast, 30-59% Medium, below 30% Slow. Follows the date range button at the top.')
+    +gauge(mp,mc,ml,(m.sold||0)+' of '+(m.with_stock||0)+' in-stock products sold in this period')+'</div>'
+    +'</div></div>';
 }
 
 function rptStockTrendHTML(){
