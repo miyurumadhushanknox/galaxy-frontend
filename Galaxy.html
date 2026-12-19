@@ -252,7 +252,10 @@ tbody tr:hover .row-actions{display:flex}
 #rpt-stock{max-width:100%;overflow-x:hidden}
 .rs-cards{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
 .rs-cards>div:first-child{display:contents!important}
-.rs-cards>div:first-child>:nth-child(1){order:1}
+.rs-cards>div:first-child>:nth-child(1){order:1;zoom:.72!important}
+.rs-hw{flex-wrap:nowrap!important;gap:10px!important}
+.rs-hw>div{min-width:0!important}
+.rs-hw svg{max-width:100%;height:auto}
 .rs-cards>div:last-child{order:2;padding:14px 12px 6px!important}
 .rs-cards>div:first-child>:nth-child(2){order:3;margin-top:0!important}
 .rs-cards>div:first-child>:nth-child(3){order:4;margin-top:0!important}
@@ -7780,7 +7783,7 @@ function rptStockHealthHTML(part){
   })();
   var G='#16a34a', B='#2563eb', P='#7c3aed', T='#0d9488';
   var hbars=hrow('Healthy',h.healthy||0,'#16a34a')+hrow('Low',h.low||0,'#f59e0b')+hrow('Out of stock',h.out||0,'#e8220e')+hrow('Dead',h.dead||0,'#9090b8');
-  var hwrap='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px"><div style="flex:1;min-width:220px">'+hbox+'</div><div style="flex:1.1;min-width:240px;padding:4px 6px"><div style="font-size:12px;font-weight:800;color:#9090b8;letter-spacing:.4px;text-transform:uppercase">Products by status</div>'+hbars+'</div></div>';
+  var hwrap='<div class="rs-hw" style="display:flex;flex-wrap:wrap;align-items:center;gap:18px"><div style="flex:1;min-width:220px">'+hbox+'</div><div style="flex:1.1;min-width:240px;padding:4px 6px"><div style="font-size:12px;font-weight:800;color:#9090b8;letter-spacing:.4px;text-transform:uppercase">Products by status</div>'+hbars+'</div></div>';
   var hb=box(G,head('Stock health','Shows how many of your products are in good stock condition.')+hwrap,1);
   var mb=box(B,head('Stock moving speed','Shows what percentage of your available stock was sold in the selected dates.')+gauge(mp,mc,ml,nf(tr.sold)+' units sold of '+nf((tr.start_stock||0)+(tr.received||0))+' available',(mp<1?String(Number(mp.toFixed(3))):mp.toFixed(1))+'%','',B))
     +box(P,head('Days of Supply','Shows how many days your current stock will last at your selling speed.')+gauge(cp,cc,cl,csub,cb,cu,P));
