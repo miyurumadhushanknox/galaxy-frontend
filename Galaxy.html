@@ -7858,6 +7858,13 @@ function rptStockTrendHTML(){
     +'</div>';
 }
 
+function rptStockTblSearch(v){
+  window._rptStockTQ=v;
+  rptStockPaint();
+  var el=document.getElementById('rpt-tbl-in');
+  if(el){ el.focus(); try{ el.setSelectionRange(v.length,v.length); }catch(e){} }
+}
+
 function rptStockInner(){
   const S=window._rptStock;
   const k=rptStockParams(0);
@@ -7899,7 +7906,8 @@ function rptStockInner(){
   const sortS=window._rptStockSort;
   const sh=function(key,t){return '<span onclick="rptStockSort(\''+key+'\')" style="cursor:pointer;user-select:none;white-space:nowrap">'+t+' <span style="opacity:.6">'+(sortS.col===key?(sortS.dir>0?'↑':'↓'):'↕')+'</span></span>';};
   const pcols='minmax(0,2.4fr) 90px 120px 120px 150px 150px 150px';
-  const prow=(d.rows||[]).map(function(r){
+  const tq=(window._rptStockTQ||'').trim().toLowerCase();
+  const prow=(d.rows||[]).filter(function(r){return !tq||String(r.name||'').toLowerCase().indexOf(tq)>-1||String(r.code||'').toLowerCase().indexOf(tq)>-1;}).map(function(r){
     return row(pcols,[
       pcell(r.name,r.code,46),
       '<div style="font-size:14px;font-weight:800;color:#18182b">'+num(r.qty)+'</div>',
@@ -7910,7 +7918,8 @@ function rptStockInner(){
       '<div style="font-size:14px;font-weight:800;color:#16a34a">'+L(num(r.profit))+'</div>'
     ]);
   }).join('');
-  const prodCard='<div class="card" style="margin-bottom:14px;padding:14px">'+hd('Stock value by product','Every product that has stock on hand, with its quantity, prices and values. Potential profit is the selling value minus the purchase value. Click a column heading to sort the list.')
+    const prodCard='<div class="card" style="margin-bottom:14px;padding:14px">'+hd('Stock value by product','Stock on hand for each product. Click a column heading to sort.')
+    +'<div style="margin:-2px 0 10px"><input id="rpt-tbl-in" type="text" autocomplete="off" value="'+esc(window._rptStockTQ||'')+'" placeholder="Search product name or SKU" oninput="rptStockTblSearch(this.value)" style="width:100%;max-width:340px;padding:9px 14px;border:1.5px solid rgba(24,24,43,.14);border-radius:12px;font-size:13px;font-weight:600;font-family:inherit;outline:none;background:#fff"></div>'
     +scroll(380,1040,head(pcols,[sh('name','Product / SKU'),sh('qty','Qty on hand'),sh('pp','Purchase price'),sh('sp','Selling price'),sh('purVal','Purchase value'),sh('selVal','Selling value'),sh('profit','Potential profit')])+(prow||empty('No stock')))+'</div>';
 
   // low stock + dead stock
