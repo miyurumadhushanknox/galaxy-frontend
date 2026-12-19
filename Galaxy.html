@@ -7799,7 +7799,7 @@ function rptStockWHHTML(){
       var t=(raw==null)?'-':(Math.round(p)+'%');
       var fill='<div style="height:'+p+'%;background:'+c+';display:flex;justify-content:center;padding-top:8px;box-sizing:border-box;color:#fff;font-weight:800;font-size:14px;overflow:hidden">'+(inside?t:'')+'</div>';
       var above=inside?'':'<div style="text-align:center;font-size:14px;font-weight:800;color:'+c+';padding-bottom:4px">'+t+'</div>';
-      return '<div style="flex:none;width:'+(tot?100:86)+'px;display:flex;flex-direction:column'+(tot?';margin-left:6px;padding-left:14px;border-left:1px dashed rgba(24,24,43,.18)':'')+'">'
+      return '<div style="flex:none;width:'+(tot?150:86)+'px;display:flex;flex-direction:column'+(tot?';margin-left:6px;padding-left:14px;border-left:1px dashed rgba(24,24,43,.18)':'')+'">'
         +'<div style="flex:1;min-height:120px;background:#e4e4ea;border:1.5px solid rgba(24,24,43,.08);border-radius:10px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">'+above+fill+'</div>'
         +'<div style="text-align:center;margin-top:8px;font-size:13px;font-weight:700;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(label)+'</div>'
         +'<div style="text-align:center;font-size:10px;color:#9090b8;white-space:nowrap">'+sub+'</div></div>';
@@ -7823,8 +7823,8 @@ function rptStockWHHTML(){
   return '<div style="background:#fff;border-radius:24px;padding:18px 20px;box-shadow:0 2px 14px rgba(24,24,43,.06);flex:1;min-height:260px;position:relative;margin-top:12px">'
     +'<div style="position:absolute;top:18px;right:20px;bottom:16px;left:20px;display:flex;flex-direction:column">'+head
     +'<div style="flex:1;min-height:0;display:flex;gap:22px;margin-top:10px">'
-    +'<div style="flex:1;min-width:0;overflow-y:auto;padding-right:6px">'+rows+'</div>'
-    +'<div style="flex:none;max-width:58%;display:flex;gap:10px;overflow-x:auto;padding-bottom:2px">'+cols+'</div>'
+    +'<div style="flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding-right:6px">'+rows+'</div>'
+    +'<div style="flex:none;display:flex;padding-bottom:2px">'+cols+'</div>'
     +'</div></div></div>';
 }
 
