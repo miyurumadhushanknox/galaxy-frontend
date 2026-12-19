@@ -7930,10 +7930,11 @@ function rptStockInner(){
   // top cards
   const cards='<div style="display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch">'
     +'<div style="min-width:0;display:flex;flex-direction:column">'+rptStockHealthHTML('health')
-    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+    +'<div style="display:flex;flex-direction:column;flex:1;margin-top:-12px">'+rptStockWHHTML()+'</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">'
     +card('Stock purchase value',L(num(T.purchase)),19,'#18182b','What all the stock you hold today cost you. It is purchase price times quantity on hand, added up across all warehouses.')
     +card('Stock selling value',L(num(T.selling)),19,'#e8220e','What all the stock you hold today would sell for at the current selling prices. It is selling price times quantity on hand.')
-    +'</div>'+rptStockWHHTML()+'</div>'
+    +'</div></div>'
     +'<div style="background:#fff;border-radius:24px;padding:18px 18px 8px;box-shadow:0 2px 14px rgba(24,24,43,.06);min-width:0">'+rptStockPickerHTML()+rptStockHealthHTML('meters')+'</div></div>';
 
   // stock value by product
