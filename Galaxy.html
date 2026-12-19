@@ -7780,37 +7780,53 @@ function rptStockWHLoad(){
 function rptStockWHHTML(){
   setTimeout(rptStockWHLoad,0);
   var W=window._rptWH, list=(W&&W.data)||[];
-  var head='<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><div style="font-size:19px;font-weight:800;color:#18182b;letter-spacing:-.2px;display:flex;align-items:center;gap:8px">Warehouse capacity'+rptInfo('Shows how full each warehouse is: units in stock compared with its capacity. This is a live snapshot as of today and does not follow the date range or the product search.')+'</div><div style="font-size:12px;color:#9090b8;font-weight:600">as of today</div></div>';
-  var body='';
+  var head='<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><div style="font-size:19px;font-weight:800;color:#18182b;letter-spacing:-.2px;display:flex;align-items:center;gap:8px">Warehouse capacity'+rptInfo('Shows how full each warehouse is: units in stock compared with its capacity. The Total column adds up all warehouses. This is a live snapshot as of today and does not follow the date range or the product search.')+'</div><div style="font-size:12px;color:#9090b8;font-weight:600">as of today</div></div>';
+  var rows='', cols='';
   if(!W||(W.busy&&!W.data)){
-    body='<div style="padding:14px 4px;font-size:13px;color:#9090b8">Loading…</div>';
+    rows='<div style="padding:14px 4px;font-size:13px;color:#9090b8">Loading...</div>';
   } else if(W.err&&!W.data){
-    body='<div style="padding:14px 4px;font-size:13px;color:#e8220e">Could not load warehouse capacity.</div>';
+    rows='<div style="padding:14px 4px;font-size:13px;color:#e8220e">Could not load warehouse capacity.</div>';
   } else if(!list.length){
-    body='<div style="padding:14px 4px;font-size:13px;color:#9090b8">No warehouses yet.</div>';
+    rows='<div style="padding:14px 4px;font-size:13px;color:#9090b8">No warehouses yet.</div>';
   } else {
-    body=list.map(function(w){
+    var colOf=function(raw){
+      if(raw==null) return '#9090b8';
+      var p=Math.min(100,raw);
+      return p>=90?'#e8220e':(p>=70?'#f59e0b':'#16a34a');
+    };
+    var vcol=function(label,sub,raw,tot){
+      var p=(raw==null)?0:Math.min(100,raw), c=colOf(raw), inside=p>=16;
+      var t=(raw==null)?'-':(Math.round(p)+'%');
+      var fill='<div style="height:'+p+'%;background:'+c+';display:flex;justify-content:center;padding-top:8px;box-sizing:border-box;color:#fff;font-weight:800;font-size:14px;overflow:hidden">'+(inside?t:'')+'</div>';
+      var above=inside?'':'<div style="text-align:center;font-size:14px;font-weight:800;color:'+c+';padding-bottom:4px">'+t+'</div>';
+      return '<div style="flex:none;width:'+(tot?100:86)+'px;display:flex;flex-direction:column'+(tot?';margin-left:6px;padding-left:14px;border-left:1px dashed rgba(24,24,43,.18)':'')+'">'
+        +'<div style="flex:1;min-height:120px;background:#e4e4ea;border:1.5px solid rgba(24,24,43,.08);border-radius:10px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">'+above+fill+'</div>'
+        +'<div style="text-align:center;margin-top:8px;font-size:13px;font-weight:700;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(label)+'</div>'
+        +'<div style="text-align:center;font-size:10px;color:#9090b8;white-space:nowrap">'+sub+'</div></div>';
+    };
+    var tu=0, tc=0;
+    rows=list.map(function(w){
       var raw=(w.pct==null)?null:Number(w.pct);
-      var p=(raw==null)?0:Math.min(100,raw);
-      var col=(raw==null)?'#9090b8':(p>=90?'#e8220e':(p>=70?'#f59e0b':'#16a34a'));
-      var n=12, on=Math.round(p/100*n), s='';
-      for(var i=0;i<n;i++){
-        var a=Math.PI+i/(n-1)*Math.PI, cs=Math.cos(a), sn=Math.sin(a);
-        s+='<line x1="'+(30+13*cs).toFixed(1)+'" y1="'+(30+13*sn).toFixed(1)+'" x2="'+(30+24*cs).toFixed(1)+'" y2="'+(30+24*sn).toFixed(1)+'" stroke="'+(i<on?col:'rgba(24,24,43,.09)')+'" stroke-width="3" stroke-linecap="round"/>';
-      }
-      var gauge='<div style="flex:none;width:50px;height:34px;border:2px solid '+col+';border-radius:7px;background:'+col+'22;position:relative;overflow:hidden"><div style="position:absolute;left:0;right:0;bottom:0;height:'+p+'%;background:'+col+'"></div></div>';
-      var sub=(raw==null)?'No capacity set':(Number(w.units||0).toLocaleString()+' / '+Number(w.capacity||0).toLocaleString()+' units');
-      var ptxt=(raw==null)?'–':(Math.round(p)+'%');
+      var p=(raw==null)?0:Math.min(100,raw), col=colOf(raw);
+      var u=Number(w.units||0), cp=Number(w.capacity||0);
+      tu+=u; tc+=cp;
+      var sub=(raw==null)?'No capacity set':(u.toLocaleString()+' / '+cp.toLocaleString()+' units');
+      var ptxt=(raw==null)?'-':(Math.round(p)+'%');
+      cols+=vcol(w.name||'',(raw==null)?'No capacity':u.toLocaleString()+' units',raw,false);
       return '<div style="display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid rgba(24,24,43,.06)">'
         +'<div style="width:130px;flex:none;min-width:0"><div style="font-size:14px;font-weight:700;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(w.name||'')+'</div><div style="font-size:11px;color:#9090b8;margin-top:2px">'+sub+'</div></div>'
         +'<div style="flex:1;height:14px;border-radius:8px;background:rgba(24,24,43,.07);overflow:hidden;min-width:60px"><div style="width:'+p+'%;height:100%;border-radius:8px;background:'+col+'"></div></div>'
-        +'<div style="width:46px;flex:none;text-align:right;font-size:15px;font-weight:800;color:'+col+'">'+ptxt+'</div>'
-        +gauge+'</div>';
+        +'<div style="width:46px;flex:none;text-align:right;font-size:15px;font-weight:800;color:'+col+'">'+ptxt+'</div></div>';
     }).join('');
+    var traw=(tc>0)?(tu*100/tc):null;
+    cols+=vcol('Total',tu.toLocaleString()+' / '+tc.toLocaleString(),traw,true);
   }
-  return '<div style="background:#fff;border-radius:24px;padding:18px 20px;box-shadow:0 2px 14px rgba(24,24,43,.06);flex:1;min-height:210px;position:relative;margin-top:12px">'
-    +'<div style="position:absolute;top:18px;right:20px;bottom:14px;left:20px;display:flex;flex-direction:column">'+head
-    +'<div style="flex:1;min-height:0;overflow-y:auto;margin-top:8px;padding-right:6px">'+body+'</div></div></div>';
+  return '<div style="background:#fff;border-radius:24px;padding:18px 20px;box-shadow:0 2px 14px rgba(24,24,43,.06);flex:1;min-height:260px;position:relative;margin-top:12px">'
+    +'<div style="position:absolute;top:18px;right:20px;bottom:16px;left:20px;display:flex;flex-direction:column">'+head
+    +'<div style="flex:1;min-height:0;display:flex;gap:22px;margin-top:10px">'
+    +'<div style="flex:1;min-width:0;overflow-y:auto;padding-right:6px">'+rows+'</div>'
+    +'<div style="flex:none;max-width:58%;display:flex;gap:10px;overflow-x:auto;padding-bottom:2px">'+cols+'</div>'
+    +'</div></div></div>';
 }
 
 function rptStockTrendHTML(){
