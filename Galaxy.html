@@ -357,6 +357,9 @@ tbody tr:hover .row-actions{display:flex}
 .rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(1){grid-column:span 4;display:flex;flex-wrap:wrap;column-gap:5px;align-content:flex-start}
 .rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(1)::before{flex:0 0 100%}
 .rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(1),.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(7),.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(8){font-size:11px!important;font-weight:700!important;color:#5b5b86!important;line-height:1.3!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-tc.rs-open .rs-sep{display:inline!important;color:#c0c0d8}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(8){grid-column:span 4}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(1){grid-column:span 5}
 
 /* Dashboard */
 #dashboard-root .ins-row2,#dashboard-root .ins-row3{grid-template-columns:minmax(0,1fr)!important}
@@ -8273,7 +8276,7 @@ function rptStockInner(){
   const hrows=hist.map(function(e){
     const c=typeCol(e.type), q=num(e.qty);
     return row(hcols,[
-      '<div style="font-size:10px;font-weight:700;color:#9090b8;line-height:1.5">'+esc(e.date)+'<br>'+esc(e.time||'—')+'</div>',
+      '<div style="font-size:10px;font-weight:700;color:#9090b8;line-height:1.5">'+esc(e.date)+'<br><span class="rs-sep" style="display:none">|</span>'+esc(e.time||'—')+'</div>',
       '<div><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;background:'+c+'1f;color:'+c+'">'+esc(e.type)+'</span></div>',
       pcell(e.product||'-',(function(){try{var p=(typeof products!=='undefined'?products:[]).find(function(q){return q.name===e.product;});return (p&&p.code)||'';}catch(x){return '';}})(),32),
       '<div style="font-size:14px;font-weight:800;color:'+(q>0?'#16a34a':(q<0?'#e8220e':'#18182b'))+'">'+(q>0?'+':'')+q+'</div>',
