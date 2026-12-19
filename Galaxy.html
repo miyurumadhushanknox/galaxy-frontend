@@ -7825,7 +7825,7 @@ function rptStockInner(){
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
     +card('Stock purchase value',L(num(T.purchase)),19,'#18182b','What all the stock you hold today cost you. It is purchase price times quantity on hand, added up across all warehouses.')
     +card('Stock selling value',L(num(T.selling)),19,'#e8220e','What all the stock you hold today would sell for at the current selling prices. It is selling price times quantity on hand.')
-    +'</div></div>'
+    +'</div><div style="margin-top:12px">'+rptStockTrendHTML()+'</div></div>'
     +'<div style="background:#fff;border-radius:24px;padding:18px 18px 8px;box-shadow:0 2px 14px rgba(24,24,43,.06);min-width:0">'+rptStockPickerHTML()+rptStockHealthHTML('meters')+'</div></div>';
 
   // stock value by product
