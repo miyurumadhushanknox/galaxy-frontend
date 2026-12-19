@@ -7756,7 +7756,6 @@ function rptStockHealthHTML(){
     +box(G,head('Stock health','Shows how many of your products are in good stock condition.')+hbox)
     +box(B,head('Stock moving speed','Shows what percentage of your available stock was sold in the selected dates.')+gauge(mp,mc,ml,nf(tr.sold)+' units sold of '+nf((tr.start_stock||0)+(tr.received||0))+' available',(mp<1?String(Number(mp.toFixed(3))):mp.toFixed(1))+'%','',B))
     +box(P,head('Days of Supply','Shows how many days your current stock will last at your selling speed.')+gauge(cp,cc,cl,csub,cb,cu,P))
-    +box(T,head('Days to sell','Shows how many days a product stays in your warehouse before it sells.')+gauge(sp,sc,slb,ssub,sb,su,T))
     +'</div>';
 }
 
