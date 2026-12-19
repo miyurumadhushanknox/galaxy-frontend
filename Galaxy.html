@@ -7660,7 +7660,7 @@ function rptStockPickerHTML(){
   } else {
     inner='<input id="rpt-pick-in" type="text" autocomplete="off" placeholder="All products - search a product name or SKU" oninput="rptStockPickSearch(this.value)" style="width:100%;max-width:420px;padding:11px 16px;border:1.5px solid #e4e4ee;border-radius:12px;font-size:14px;font-weight:600;color:#18182b;background:#fff;outline:none"><div id="rpt-pick-list" style="display:none;position:absolute;left:0;top:48px;width:100%;max-width:420px;background:#fff;border:1px solid #e4e4ee;border-radius:12px;box-shadow:0 8px 24px rgba(24,24,43,.12);overflow:hidden;z-index:20"></div>';
   }
-    return '<div style="background:#fff;border-radius:20px;padding:16px 22px;margin-bottom:16px;box-shadow:0 2px 14px rgba(24,24,43,.06);display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div style="font-size:16px;font-weight:800;color:#18182b">Select product</div><div style="position:relative;flex:1;min-width:260px">'+inner+'</div></div>';
+  return '<div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px"><div style="font-size:16px;font-weight:800;color:#18182b">Select product</div><div style="position:relative;flex:1;min-width:260px">'+inner+'</div></div>';
 }
 
 function rptStockHLoad(){
@@ -7878,7 +7878,7 @@ function rptStockInner(){
   const histCard='<div class="card" style="margin-bottom:0;padding:14px">'+hd('Stock movement history','Every stock change (sales, refills, transfers and more) in the selected date range, newest first. Prices shown are the current prices of the product.')
     +scroll(380,860,head(hcols,['Date / time','Type','Product','Qty','Purchase price','Selling price','Warehouse'])+(hrows||empty(S.busy?'Loading…':'No stock movements in this range'))+foot,'id="rpt-stock-hist" onscroll="rptStockScroll(this)"')+'</div>';
 
-  return cards+rptStockPickerHTML()+rptStockHealthHTML()+prodCard+twoCol+histCard;
+  return cards+'<div style="background:#fff;border-radius:24px;padding:20px 22px 6px;margin-bottom:16px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'+rptStockPickerHTML()+rptStockHealthHTML()+'</div>'+prodCard+twoCol+histCard;
 }
 
 function renderReportsPage(){
