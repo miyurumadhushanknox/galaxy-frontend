@@ -7651,15 +7651,15 @@ function rptStockHealthHTML(){
     var msg=(H&&H.err)?'Could not load. <a href="#" onclick="if(window._rptStockH){window._rptStockH.at=0;window._rptStockH.err=null;}rptStockHLoad();return false;" style="color:#e8220e;font-weight:700">Retry</a>':'Loading…';
     return '<div style="background:#fff;border-radius:20px;padding:20px 22px;margin-bottom:16px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'+head('Stock meters')+'<div style="margin-top:10px;font-size:13px;color:#9090b8">'+msg+'</div></div>';
   }
-  var h=d.health||{}, m=d.moving||{}, c=d.cover||{};
+  var h=d.health||{}, m=d.moving||{}, c=d.cover||{}, sl=d.sell||{};
   var tot=(h.healthy||0)+(h.low||0)+(h.out||0)+(h.dead||0);
   var hp=tot?Math.round((h.healthy||0)*100/tot):0;
   var mp=(m.with_stock?Math.round((m.sold||0)*100/m.with_stock):0);
-  var gauge=function(p,col,label,sub,big,unit){
+  var gauge=function(p,col,label,sub,big,unit,acc){
     var n=36, on=Math.round(Math.max(0,Math.min(100,p))/100*n), s='';
     for(var i=0;i<n;i++){
       var a=Math.PI+i/(n-1)*Math.PI, cs=Math.cos(a), sn=Math.sin(a);
-      s+='<line x1="'+(100+62*cs).toFixed(1)+'" y1="'+(100+62*sn).toFixed(1)+'" x2="'+(100+86*cs).toFixed(1)+'" y2="'+(100+86*sn).toFixed(1)+'" stroke="'+(i<on?col:'rgba(24,24,43,.09)')+'" stroke-width="5" stroke-linecap="round"/>';
+      s+='<line x1="'+(100+62*cs).toFixed(1)+'" y1="'+(100+62*sn).toFixed(1)+'" x2="'+(100+86*cs).toFixed(1)+'" y2="'+(100+86*sn).toFixed(1)+'" stroke="'+(i<on?acc:'rgba(24,24,43,.09)')+'" stroke-width="5" stroke-linecap="round"/>';
     }
     var t=unit
       ?'<text x="100" y="86" text-anchor="middle" style="font-size:26px;font-weight:800;fill:#18182b">'+big+'</text><text x="100" y="103" text-anchor="middle" style="font-size:12px;font-weight:700;fill:#9090b8">'+unit+'</text>'
@@ -7675,21 +7675,31 @@ function rptStockHealthHTML(){
   var ml=mp>=60?'Fast':(mp>=30?'Medium':'Slow');
   var cd=(c.days_left==null)?null:Number(c.days_left);
   var cp=(cd==null)?0:Math.round(Math.min(cd,90)*100/90);
-  var cc='#9090b8', cl='No sales', cb='–', cu='';
+  var cc='#9090b8', cl='No sales', cb='-', cu='';
   if(cd!=null){
     cc=cd<15?'#e8220e':(cd<=60?'#16a34a':'#f59e0b');
     cl=cd<15?'Risky':(cd<=60?'Good':'Overstocked');
     cb=cd>999?'999+':String(Math.round(cd)); cu='days left';
   }
+  var sd=(sl.avg_days==null)?null:Number(sl.avg_days);
+  var sp=(sd==null)?0:Math.round(Math.min(sd,90)*100/90);
+  var sc='#9090b8', slb='No data', sb='-', su='';
+  if(sd!=null){
+    sc=sd<15?'#16a34a':(sd<=60?'#f59e0b':'#e8220e');
+    slb=sd<15?'Fast':(sd<=60?'Normal':'Slow');
+    sb=sd<10?sd.toFixed(1):String(Math.round(sd)); su='days to sell';
+  }
   var nf=function(x){return Number(x||0).toLocaleString('en-US');};
   var csub=nf(c.units_in_stock)+' units in stock · '+nf(c.units_sold)+' sold in '+(c.days_in_range||0)+' days';
-  var col=function(inner){return '<div style="flex:1;min-width:240px">'+inner+'</div>';};
-  return '<div style="background:#fff;border-radius:20px;padding:20px 22px;margin-bottom:16px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'
-    +'<div style="display:flex;flex-wrap:wrap;gap:24px">'
-    +col(head('Stock health','Share of products that are healthy: in stock, above the reorder point and sold before. Low, out of stock and never-sold products lower the score. 70%+ is Good, 40-69% Needs attention, below 40% Poor. As of today.')+gauge(hp,hc,hl,(h.healthy||0)+' of '+tot+' products healthy',hp+'%'))
-    +col(head('Stock moving speed','Share of in-stock products that sold at least once in the selected date range. 60%+ is Fast, 30-59% Medium, below 30% Slow. Follows the date range button at the top.')+gauge(mp,mc,ml,(m.sold||0)+' of '+(m.with_stock||0)+' in-stock products sold in this period',mp+'%'))
-    +col(head('Stock cover','Estimated days your current stock will last: units in stock divided by the average units sold per day in the selected date range. Under 15 days is Risky, 15-60 Good, over 60 Overstocked. The gauge fills up to 90 days. Follows the date range button at the top.')+gauge(cp,cc,cl,csub,cb,cu))
-    +'</div></div>';
+  var ssub=(sd==null)?'No matching stock-in records for sales in this period':'Average over '+nf(sl.units)+' units sold in this period';
+  var box=function(acc,inner){return '<div style="flex:1;min-width:240px;background:linear-gradient(180deg,'+acc+'1a 0%,#fff 60%);border:1px solid '+acc+'33;border-radius:20px;padding:18px 18px 14px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'+inner+'</div>';};
+  var G='#16a34a', B='#2563eb', P='#7c3aed', T='#0d9488';
+  return '<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px">'
+    +box(G,head('Stock health','Share of products that are healthy: in stock, above the reorder point and sold before. Low, out of stock and never-sold products lower the score. 70%+ is Good, 40-69% Needs attention, below 40% Poor. As of today.')+gauge(hp,hc,hl,(h.healthy||0)+' of '+tot+' products healthy',hp+'%','',G))
+    +box(B,head('Stock moving speed','Share of in-stock products that sold at least once in the selected date range. 60%+ is Fast, 30-59% Medium, below 30% Slow. Follows the date range button at the top.')+gauge(mp,mc,ml,(m.sold||0)+' of '+(m.with_stock||0)+' in-stock products sold in this period',mp+'%','',B))
+    +box(P,head('Stock cover','Estimated days your current stock will last: units in stock divided by the average units sold per day in the selected date range. Under 15 days is Risky, 15-60 Good, over 60 Overstocked. The gauge fills up to 90 days. Follows the date range button at the top.')+gauge(cp,cc,cl,csub,cb,cu,P))
+    +box(T,head('Days to sell','Average number of days a unit waited in the warehouse before it was sold, counting the oldest stock first. Under 15 days is Fast, 15-60 Normal, over 60 Slow. Uses stock history records, so sales without a stock-in record are skipped. The gauge fills up to 90 days. Follows the date range button at the top.')+gauge(sp,sc,slb,ssub,sb,su,T))
+    +'</div>';
 }
 
 function rptStockTrendHTML(){
