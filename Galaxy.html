@@ -7734,9 +7734,9 @@ function rptStockHealthHTML(){
   var nf=function(x){return Number(x||0).toLocaleString('en-US');};
   var csub=nf(c.units_in_stock)+' units in stock · '+nf(c.units_sold)+' sold in '+(c.days_in_range||0)+' days';
   var ssub=(sd==null)?'No matching stock-in records for sales in this period':'Average over '+nf(sl.units)+' units sold in this period';
-  var box=function(acc,inner){return '<div style="flex:1;min-width:240px;background:linear-gradient(180deg,'+acc+'1a 0%,#fff 60%);border:1px solid '+acc+'33;border-radius:20px;padding:18px 18px 14px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'+inner+'</div>';};
+  var box=function(acc,inner,fx){return '<div style="flex:'+(fx||1)+';min-width:240px;background:linear-gradient(180deg,'+acc+'1a 0%,#fff 60%);border:1px solid '+acc+'33;border-radius:20px;padding:18px 18px 14px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'+inner+'</div>';};
   var hrow=function(lbl,n,col){var w=tot?Math.round(n*100/tot):0;return '<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div style="width:92px;font-size:12px;font-weight:700;color:#18182b">'+lbl+'</div><div style="flex:1;height:14px;background:rgba(24,24,43,.07);border-radius:999px;overflow:hidden"><div style="width:'+w+'%;min-width:'+(n>0?'6':'0')+'px;height:100%;background:'+col+';border-radius:999px"></div></div><div style="width:64px;text-align:right;font-size:13px;font-weight:800;color:#18182b">'+n+' <span style="color:#9090b8;font-weight:700;font-size:11px">'+w+'%</span></div></div>';};
-    var hbox=(function(){
+  var hbox=(function(){
     var segs=[[h.healthy||0,'#16a34a'],[h.low||0,'#f59e0b'],[h.out||0,'#e8220e'],[h.dead||0,'#9090b8']], f=0, arcs='';
     var pt=function(fr){var a=Math.PI+fr*Math.PI;return (100+78*Math.cos(a)).toFixed(2)+' '+(100+78*Math.sin(a)).toFixed(2);};
     segs.forEach(function(sg){
@@ -7752,8 +7752,10 @@ function rptStockHealthHTML(){
       +'<div style="font-size:12px;font-weight:700;color:#9090b8;margin-top:10px">'+tot+' products · as of today</div></div>';
   })();
   var G='#16a34a', B='#2563eb', P='#7c3aed', T='#0d9488';
-    return '<div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;zoom:.78">'
-    +box(G,head('Stock health','Shows how many of your products are in good stock condition.')+hbox)
+  var hbars=hrow('Healthy',h.healthy||0,'#16a34a')+hrow('Low',h.low||0,'#f59e0b')+hrow('Out of stock',h.out||0,'#e8220e')+hrow('Dead',h.dead||0,'#9090b8');
+  var hwrap='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px"><div style="flex:1;min-width:220px">'+hbox+'</div><div style="flex:1.1;min-width:240px;padding:4px 6px"><div style="font-size:12px;font-weight:800;color:#9090b8;letter-spacing:.4px;text-transform:uppercase">Products by status</div>'+hbars+'</div></div>';
+  return '<div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;zoom:.78">'
+    +box(G,head('Stock health','Shows how many of your products are in good stock condition.')+hwrap,2)
     +box(B,head('Stock moving speed','Shows what percentage of your available stock was sold in the selected dates.')+gauge(mp,mc,ml,nf(tr.sold)+' units sold of '+nf((tr.start_stock||0)+(tr.received||0))+' available',(mp<1?String(Number(mp.toFixed(3))):mp.toFixed(1))+'%','',B))
     +box(P,head('Days of Supply','Shows how many days your current stock will last at your selling speed.')+gauge(cp,cc,cl,csub,cb,cu,P))
     +'</div>';
