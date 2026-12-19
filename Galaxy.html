@@ -7694,7 +7694,21 @@ function rptStockHealthHTML(){
   var ssub=(sd==null)?'No matching stock-in records for sales in this period':'Average over '+nf(sl.units)+' units sold in this period';
   var box=function(acc,inner){return '<div style="flex:1;min-width:240px;background:linear-gradient(180deg,'+acc+'1a 0%,#fff 60%);border:1px solid '+acc+'33;border-radius:20px;padding:18px 18px 14px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'+inner+'</div>';};
   var hrow=function(lbl,n,col){var w=tot?Math.round(n*100/tot):0;return '<div style="display:flex;align-items:center;gap:10px;margin-top:10px"><div style="width:92px;font-size:12px;font-weight:700;color:#18182b">'+lbl+'</div><div style="flex:1;height:14px;background:rgba(24,24,43,.07);border-radius:999px;overflow:hidden"><div style="width:'+w+'%;min-width:'+(n>0?'6':'0')+'px;height:100%;background:'+col+';border-radius:999px"></div></div><div style="width:64px;text-align:right;font-size:13px;font-weight:800;color:#18182b">'+n+' <span style="color:#9090b8;font-weight:700;font-size:11px">'+w+'%</span></div></div>';};
-  var hbox='<div style="padding:8px 4px 0"><div style="display:inline-block;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:800;color:'+hc+';background:'+hc+'1f">'+hp+'% healthy · '+hl+'</div>'+hrow('Healthy',h.healthy||0,'#16a34a')+hrow('Low stock',h.low||0,'#f59e0b')+hrow('Out of stock',h.out||0,'#e8220e')+hrow('Dead stock',h.dead||0,'#9090b8')+'<div style="font-size:12px;font-weight:700;color:#9090b8;margin-top:12px;text-align:center">'+tot+' products · as of today</div></div>';
+    var hbox=(function(){
+    var segs=[[h.healthy||0,'#16a34a'],[h.low||0,'#f59e0b'],[h.out||0,'#e8220e'],[h.dead||0,'#9090b8']], f=0, arcs='';
+    var pt=function(fr){var a=Math.PI+fr*Math.PI;return (100+78*Math.cos(a)).toFixed(2)+' '+(100+78*Math.sin(a)).toFixed(2);};
+    segs.forEach(function(sg){
+      if(!tot||!sg[0]) return;
+      var fr=sg[0]/tot, f1=f+fr, e=Math.max(f,f1-0.006);
+      arcs+='<path d="M'+pt(f)+' A78 78 0 0 1 '+pt(e)+'" fill="none" stroke="'+sg[1]+'" stroke-width="24"/>';
+      f=f1;
+    });
+    var stat=function(n,l,c){return '<div style="text-align:center"><div style="font-size:22px;font-weight:800;color:'+c+'">'+n+'</div><div style="font-size:12px;font-weight:700;color:#9090b8">'+l+'</div></div>';};
+    return '<div style="text-align:center;padding:8px 6px"><svg viewBox="0 0 200 112" style="display:block;margin:0 auto;width:100%;max-width:260px"><path d="M22 100 A78 78 0 0 1 178 100" fill="none" stroke="rgba(24,24,43,.09)" stroke-width="24"/>'+arcs+'<text x="100" y="96" text-anchor="middle" style="font-size:30px;font-weight:800;fill:#18182b">'+hp+'%</text></svg>'
+      +'<div style="display:inline-block;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:800;color:'+hc+';background:'+hc+'1f;margin-top:2px">'+hl+'</div>'
+      +'<div style="display:flex;justify-content:space-around;gap:6px;margin-top:12px">'+stat(h.healthy||0,'Healthy','#16a34a')+stat(h.low||0,'Low','#f59e0b')+stat(h.out||0,'Out','#e8220e')+stat(h.dead||0,'Dead','#9090b8')+'</div>'
+      +'<div style="font-size:12px;font-weight:700;color:#9090b8;margin-top:10px">'+tot+' products · as of today</div></div>';
+  })();
   var G='#16a34a', B='#2563eb', P='#7c3aed', T='#0d9488';
   return '<div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:16px">'
     +box(G,head('Stock health','Share of products that are healthy: in stock, above the reorder point and sold before. Low, out of stock and never-sold products lower the score. 70%+ is Good, 40-69% Needs attention, below 40% Poor. As of today.')+hbox)
