@@ -248,6 +248,33 @@ tbody tr:hover .row-actions{display:flex}
 @media(min-width:769px){.ord-top-row>:first-child>:first-child{flex:1;display:flex;flex-direction:column}.ord-top-row>:first-child>:first-child>:last-child{margin:auto}.ord-nine{flex:1;grid-auto-rows:1fr}.ord-nine .card{display:flex;flex-direction:column;justify-content:center}}
 
 @media(max-width:768px){
+/* Reports > Stock tab on phone */
+#rpt-stock{max-width:100%;overflow-x:hidden}
+.rs-cards{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+.rs-cards>div:first-child{display:contents!important}
+.rs-cards>div:first-child>:nth-child(1){order:1}
+.rs-cards>div:last-child{order:2;padding:14px 12px 6px!important}
+.rs-cards>div:first-child>:nth-child(2){order:3;margin-top:0!important}
+.rs-cards>div:first-child>:nth-child(3){order:4;margin-top:0!important}
+.rs-cards>div:first-child>:nth-child(3) [style*="font-size:19px"]{font-size:15px!important}
+.rs-meters{flex-direction:row!important;gap:8px!important;zoom:.7!important}
+.rs-meters>div{min-width:0!important}
+.rs-wh{margin-top:0!important;min-height:0!important}
+.rs-wh>div{position:static!important}
+.rs-wh>div>div:last-child{flex-direction:column!important;gap:12px!important}
+.rs-wh>div>div:last-child>div:first-child{max-height:210px}
+.rs-wh>div>div:last-child>div:last-child{width:100%}
+.rs-wh>div>div:last-child>div:last-child>div{width:100%!important;margin-left:0!important;padding-left:0!important;border-left:none!important}
+.rs-two{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;scrollbar-width:none}
+.rs-two::-webkit-scrollbar{display:none}
+.rs-two>div{flex:0 0 100%;min-width:0;box-sizing:border-box;scroll-snap-align:start}
+.rs-dots{display:flex!important;justify-content:center;gap:8px;margin:-4px 0 12px}
+.rs-dots i{display:block;width:8px;height:8px;border-radius:50%;border:1.5px solid #e8220e;box-sizing:border-box}
+.rs-dots i.on{background:#e8220e}
+.rs-hbar{flex-wrap:wrap}
+.rs-hbar>input{flex:1 1 100%!important;max-width:none!important}  
+
+/* Dashboard */
 #dashboard-root .ins-row2,#dashboard-root .ins-row3{grid-template-columns:minmax(0,1fr)!important}
 .ord-donut-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 .ord-donut-grid>:nth-child(2){order:-1;grid-column:1/-1}
@@ -7758,7 +7785,7 @@ function rptStockHealthHTML(part){
   var mb=box(B,head('Stock moving speed','Shows what percentage of your available stock was sold in the selected dates.')+gauge(mp,mc,ml,nf(tr.sold)+' units sold of '+nf((tr.start_stock||0)+(tr.received||0))+' available',(mp<1?String(Number(mp.toFixed(3))):mp.toFixed(1))+'%','',B))
     +box(P,head('Days of Supply','Shows how many days your current stock will last at your selling speed.')+gauge(cp,cc,cl,csub,cb,cu,P));
   if(part==='health') return '<div style="zoom:.85;margin-bottom:12px">'+hb+'</div>';
-  return '<div style="display:flex;flex-direction:column;gap:12px;zoom:.85;margin-bottom:10px">'+mb+'</div>';
+  return '<div class="rs-meters" style="display:flex;flex-direction:column;gap:12px;zoom:.85;margin-bottom:10px">'+mb+'</div>';
 }
 
 function rptStockWHLoad(){
@@ -7820,7 +7847,7 @@ function rptStockWHHTML(){
     var traw=(tc>0)?(tu*100/tc):null;
     cols+=vcol('Total',tu.toLocaleString()+' / '+tc.toLocaleString(),traw,true);
   }
-  return '<div style="background:#fff;border-radius:24px;padding:18px 20px;box-shadow:0 2px 14px rgba(24,24,43,.06);flex:1;min-height:260px;position:relative;margin-top:12px">'
+  return '<div class="rs-wh" style="background:#fff;border-radius:24px;padding:18px 20px;box-shadow:0 2px 14px rgba(24,24,43,.06);flex:1;min-height:260px;position:relative;margin-top:12px">'
     +'<div style="position:absolute;top:18px;right:20px;bottom:16px;left:20px;display:flex;flex-direction:column">'+head
     +'<div style="flex:1;min-height:0;display:flex;gap:22px;margin-top:10px">'
     +'<div style="flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;padding-right:6px">'+rows+'</div>'
@@ -7975,6 +8002,12 @@ async function rptStockLDExport(which,kind){
   }catch(e){ console.error('Export failed',e); toast('Export failed. Please try again.'); }
 }
 
+function rptStockTwoScroll(el){
+  var dots=el.nextElementSibling; if(!dots) return;
+  var on=el.scrollLeft>(el.clientWidth/2)?1:0, kids=dots.children;
+  for(var i=0;i<kids.length;i++) kids[i].className=(i===on?'on':'');
+}
+
 function rptStockRange(k){ return window['_rs'+k+'DateFilter']||reportDateFilter; }
 
 function rptStockRangeBtn(k,big){
@@ -7990,7 +8023,7 @@ function rptStockRangeBtn(k,big){
 
 function rptStockHistBar(){
   var q=window._rptHistQ||'';
-  return '<div style="display:flex;align-items:center;gap:10px;margin:-2px 0 10px">'
+  return '<div class="rs-hbar" style="display:flex;align-items:center;gap:10px;margin:-2px 0 10px">'
     +'<input id="rpt-hist-in" type="text" autocomplete="off" value="'+rptEsc(q)+'" placeholder="Search product, type, warehouse or user" oninput="rptStockHistSearch(this.value)" style="flex:1;min-width:0;max-width:340px;padding:9px 14px;border:1.5px solid rgba(24,24,43,.14);border-radius:12px;font-size:13px;font-weight:600;font-family:inherit;outline:none;background:#fff">'
     +'<div style="flex:none;margin-left:auto">'+rptStockRangeBtn('H',1)+'</div>'
     +'<div style="position:relative;flex:none;margin-left:0"><button onclick="rptStockHistMenu(event)" style="padding:8px 16px;border:1.5px solid #e8220e;border-radius:10px;background:#fff8f6;color:#e8220e;font-size:13px;font-weight:800;font-family:inherit;cursor:pointer">Export &#9662;</button>'
@@ -8089,7 +8122,7 @@ function rptStockInner(){
   const scroll=function(h,minw,inner,attrs){return '<div '+(attrs||'')+' style="height:'+h+'px;overflow:auto"><div style="min-width:'+minw+'px">'+inner+'</div></div>';};
 
   // top cards
-  const cards='<div style="display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch">'
+  const cards='<div class="rs-cards" style="display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch">'
     +'<div style="min-width:0;display:flex;flex-direction:column">'+rptStockHealthHTML('health')
     +'<div style="display:flex;flex-direction:column;flex:1;margin-top:-12px">'+rptStockWHHTML()+'</div>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">'
@@ -8131,7 +8164,7 @@ function rptStockInner(){
     const deadRows=rptStockLDRows('dead').map(function(r){
     return row(dcols,[pcell(r.name,r.code,40),'<div style="font-size:14px;font-weight:800;color:#18182b">'+num(r.qty)+'</div>','<div style="'+cellSt+'">'+L(num(r.cost))+'</div>']);
   }).join('');
-  const twoCol='<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">'
+  const twoCol='<div class="rs-two" onscroll="rptStockTwoScroll(this)" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">'
     +'<div class="card" style="margin-bottom:0;padding:14px;min-width:0">'+hd('Low stock products','Products whose quantity on hand is at or below their reorder point. These are the ones to restock first.')
     +rptStockLDBar('low')+scroll(300,360,head(lcols,[rptStockLDHead('low','name','Product / SKU'),rptStockLDHead('low','qty','Stock'),rptStockLDHead('low','reorder','Reorder pt.')])+(lowRows||empty(window._rptLD.low.q?'No matching products':'All stock healthy!')))+'</div>'
     +'<div class="card" style="margin-bottom:0;padding:14px;min-width:0">'+hd('Dead stock (never sold)','Products that have never appeared in any order. Cost value is the money tied up in them.')
@@ -8160,7 +8193,7 @@ function rptStockInner(){
     +rptStockHistBar()
     +scroll(380,960,head(hcols,['Date / time','Type','Product','Qty','Purchase price','Selling price','Warehouse','By'])+(hrows||empty(S.busy?'Loading…':(hq?'No matching movements':'No stock movements in this range')))+foot,'id="rpt-stock-hist" onscroll="rptStockScroll(this)"')+'</div>';
 
-    return cards+prodCard+twoCol+histCard;
+    return cards+prodCard+twoCol+'<div class="rs-dots" style="display:none"><i class="on"></i><i></i></div>'+histCard;
 }
 
 function renderReportsPage(){
