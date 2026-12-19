@@ -7761,6 +7761,58 @@ function rptStockHealthHTML(part){
   return '<div style="display:flex;flex-direction:column;gap:12px;zoom:.85;margin-bottom:10px">'+mb+'</div>';
 }
 
+function rptStockWHLoad(){
+  var W=window._rptWH;
+  if(W&&(W.busy||((W.data||W.err)&&Date.now()-W.at<30000))) return;
+  var st={data:(W&&W.data)||null,busy:true,err:false,at:0};
+  window._rptWH=st;
+  window.GalaxyAPI.OrdersAPI.reportWarehouseCapacity().then(function(res){
+    if(window._rptWH!==st) return;
+    st.data=Array.isArray(res)?res:[]; st.busy=false; st.err=false; st.at=Date.now();
+    rptStockPaint();
+  }).catch(function(){
+    if(window._rptWH!==st) return;
+    st.busy=false; st.err=true; st.at=Date.now();
+    rptStockPaint();
+  });
+}
+
+function rptStockWHHTML(){
+  setTimeout(rptStockWHLoad,0);
+  var W=window._rptWH, list=(W&&W.data)||[];
+  var head='<div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px"><div style="font-size:19px;font-weight:800;color:#18182b;letter-spacing:-.2px;display:flex;align-items:center;gap:8px">Warehouse capacity'+rptInfo('Shows how full each warehouse is: units in stock compared with its capacity. This is a live snapshot as of today and does not follow the date range or the product search.')+'</div><div style="font-size:12px;color:#9090b8;font-weight:600">as of today</div></div>';
+  var body='';
+  if(!W||(W.busy&&!W.data)){
+    body='<div style="padding:14px 4px;font-size:13px;color:#9090b8">Loading…</div>';
+  } else if(W.err&&!W.data){
+    body='<div style="padding:14px 4px;font-size:13px;color:#e8220e">Could not load warehouse capacity.</div>';
+  } else if(!list.length){
+    body='<div style="padding:14px 4px;font-size:13px;color:#9090b8">No warehouses yet.</div>';
+  } else {
+    body=list.map(function(w){
+      var raw=(w.pct==null)?null:Number(w.pct);
+      var p=(raw==null)?0:Math.min(100,raw);
+      var col=(raw==null)?'#9090b8':(p>=90?'#e8220e':(p>=70?'#f59e0b':'#16a34a'));
+      var n=12, on=Math.round(p/100*n), s='';
+      for(var i=0;i<n;i++){
+        var a=Math.PI+i/(n-1)*Math.PI, cs=Math.cos(a), sn=Math.sin(a);
+        s+='<line x1="'+(30+13*cs).toFixed(1)+'" y1="'+(30+13*sn).toFixed(1)+'" x2="'+(30+24*cs).toFixed(1)+'" y2="'+(30+24*sn).toFixed(1)+'" stroke="'+(i<on?col:'rgba(24,24,43,.09)')+'" stroke-width="3" stroke-linecap="round"/>';
+      }
+      var gauge='<svg viewBox="0 0 60 34" width="54" height="31" style="flex:none">'+s+'</svg>';
+      var sub=(raw==null)?'No capacity set':(Number(w.units||0).toLocaleString()+' / '+Number(w.capacity||0).toLocaleString()+' units');
+      var ptxt=(raw==null)?'–':(Math.round(p)+'%');
+      return '<div style="display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid rgba(24,24,43,.06)">'
+        +'<div style="width:130px;flex:none;min-width:0"><div style="font-size:14px;font-weight:700;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(w.name||'')+'</div><div style="font-size:11px;color:#9090b8;margin-top:2px">'+sub+'</div></div>'
+        +'<div style="flex:1;height:14px;border-radius:8px;background:rgba(24,24,43,.07);overflow:hidden;min-width:60px"><div style="width:'+p+'%;height:100%;border-radius:8px;background:'+col+'"></div></div>'
+        +'<div style="width:46px;flex:none;text-align:right;font-size:15px;font-weight:800;color:'+col+'">'+ptxt+'</div>'
+        +gauge+'</div>';
+    }).join('');
+  }
+  return '<div style="background:#fff;border-radius:24px;padding:18px 20px;box-shadow:0 2px 14px rgba(24,24,43,.06);flex:1;min-height:210px;position:relative;margin-top:12px">'
+    +'<div style="position:absolute;top:18px;right:20px;bottom:14px;left:20px;display:flex;flex-direction:column">'+head
+    +'<div style="flex:1;min-height:0;overflow-y:auto;margin-top:8px;padding-right:6px">'+body+'</div></div></div>';
+}
+
 function rptStockTrendHTML(){
   const H=window._rptStockH;
   const title='<div style="font-size:19px;font-weight:800;color:#18182b;margin-bottom:10px">Stock movement trend'+rptInfo('Units that came into stock (refills and new stock) compared with units that left stock (sales and removals) in the selected date range. Transfers between warehouses are not counted, because they only move stock around.')+'</div>';
@@ -7820,12 +7872,12 @@ function rptStockInner(){
   const scroll=function(h,minw,inner,attrs){return '<div '+(attrs||'')+' style="height:'+h+'px;overflow:auto"><div style="min-width:'+minw+'px">'+inner+'</div></div>';};
 
   // top cards
-  const cards='<div style="display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:start">'
-    +'<div style="min-width:0">'+rptStockHealthHTML('health')
+  const cards='<div style="display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:stretch">'
+    +'<div style="min-width:0;display:flex;flex-direction:column">'+rptStockHealthHTML('health')
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
     +card('Stock purchase value',L(num(T.purchase)),19,'#18182b','What all the stock you hold today cost you. It is purchase price times quantity on hand, added up across all warehouses.')
     +card('Stock selling value',L(num(T.selling)),19,'#e8220e','What all the stock you hold today would sell for at the current selling prices. It is selling price times quantity on hand.')
-    +'</div><div style="margin-top:12px">'+rptStockTrendHTML()+'</div></div>'
+    +'</div>'+rptStockWHHTML()+'</div>'
     +'<div style="background:#fff;border-radius:24px;padding:18px 18px 8px;box-shadow:0 2px 14px rgba(24,24,43,.06);min-width:0">'+rptStockPickerHTML()+rptStockHealthHTML('meters')+'</div></div>';
 
   // stock value by product
