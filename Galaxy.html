@@ -7623,11 +7623,52 @@ function rptStockScroll(el){
   if(el.scrollTop+el.clientHeight>=el.scrollHeight-80) rptStockLoad(true);
 }
 
+function rptStockPickList(){
+  var q=String(window._rptStockQ||'').toLowerCase().trim();
+  if(!q) return '';
+  var all=(typeof products!=='undefined'&&products)?products:[];
+  var r=all.filter(function(p){
+    return String(p.name||'').toLowerCase().indexOf(q)>-1||String(p.code||'').toLowerCase().indexOf(q)>-1;
+  }).slice(0,8);
+  if(!r.length) return '<div style="padding:12px 14px;color:#9a9ab0;font-size:13px">No product found</div>';
+  return r.map(function(p){
+    return '<div onclick="rptStockPick(\''+p.id+'\')" onmouseover="this.style.background=\'#f4f4f8\'" onmouseout="this.style.background=\'#fff\'" style="padding:10px 14px;cursor:pointer;font-size:14px;font-weight:600;color:#18182b;display:flex;justify-content:space-between;gap:12px;background:#fff"><span>'+rptEsc(p.name||'')+'</span><span style="color:#9a9ab0;font-weight:600">'+rptEsc(p.code||'')+'</span></div>';
+  }).join('');
+}
+function rptStockPickSearch(v){
+  window._rptStockQ=v;
+  var box=document.getElementById('rpt-pick-list');
+  if(!box) return;
+  box.innerHTML=rptStockPickList();
+  box.style.display=v?'block':'none';
+}
+function rptStockPick(id){
+  var p=(typeof products!=='undefined'?products:[]).find(function(x){return x.id===id;});
+  window._rptStockProd=p?{id:p.id,name:p.name,code:p.code||''}:null;
+  window._rptStockQ='';
+  rptStockHLoad(); rptStockPaint();
+}
+function rptStockPickClear(){
+  window._rptStockProd=null; window._rptStockQ='';
+  rptStockHLoad(); rptStockPaint();
+}
+function rptStockPickerHTML(){
+  var sel=window._rptStockProd;
+  var inner;
+  if(sel){
+    inner='<div style="display:inline-flex;align-items:center;gap:12px;padding:11px 16px;border:1.5px solid #e8220e;border-radius:12px;background:#fff;font-weight:700;font-size:14px;color:#18182b"><span>'+rptEsc(sel.name)+(sel.code?' <span style="color:#9a9ab0;font-weight:600">· '+rptEsc(sel.code)+'</span>':'')+'</span><span onclick="rptStockPickClear()" title="Show all products" style="cursor:pointer;font-size:20px;line-height:1;color:#e8220e">×</span></div>';
+  } else {
+    inner='<input id="rpt-pick-in" type="text" autocomplete="off" placeholder="All products - search a product name or SKU" oninput="rptStockPickSearch(this.value)" style="width:100%;max-width:420px;padding:11px 16px;border:1.5px solid #e4e4ee;border-radius:12px;font-size:14px;font-weight:600;color:#18182b;background:#fff;outline:none"><div id="rpt-pick-list" style="display:none;position:absolute;left:0;top:48px;width:100%;max-width:420px;background:#fff;border:1px solid #e4e4ee;border-radius:12px;box-shadow:0 8px 24px rgba(24,24,43,.12);overflow:hidden;z-index:20"></div>';
+  }
+  return '<div style="position:relative;margin-bottom:14px">'+inner+'</div>';
+}
+
 function rptStockHLoad(){
   const f=reportDateFilter;
   const p=new URLSearchParams();
   p.set('tz',(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC');
   if(f){ p.set('from',f.from.toISOString()); p.set('to',f.to.toISOString()); }
+  if(window._rptStockProd){ p.set('product',window._rptStockProd.id); }
   const q='?'+p.toString();
   const H=window._rptStockH;
   if(H&&H.key===q&&(H.busy||(H.data&&Date.now()-H.at<30000))) return;
@@ -7837,7 +7878,7 @@ function rptStockInner(){
   const histCard='<div class="card" style="margin-bottom:0;padding:14px">'+hd('Stock movement history','Every stock change (sales, refills, transfers and more) in the selected date range, newest first. Prices shown are the current prices of the product.')
     +scroll(380,860,head(hcols,['Date / time','Type','Product','Qty','Purchase price','Selling price','Warehouse'])+(hrows||empty(S.busy?'Loading…':'No stock movements in this range'))+foot,'id="rpt-stock-hist" onscroll="rptStockScroll(this)"')+'</div>';
 
-  return cards+rptStockHealthHTML()+prodCard+twoCol+histCard;
+  return cards+rptStockPickerHTML()+rptStockHealthHTML()+prodCard+twoCol+histCard;
 }
 
 function renderReportsPage(){
