@@ -7798,7 +7798,7 @@ function rptStockWHHTML(){
         var a=Math.PI+i/(n-1)*Math.PI, cs=Math.cos(a), sn=Math.sin(a);
         s+='<line x1="'+(30+13*cs).toFixed(1)+'" y1="'+(30+13*sn).toFixed(1)+'" x2="'+(30+24*cs).toFixed(1)+'" y2="'+(30+24*sn).toFixed(1)+'" stroke="'+(i<on?col:'rgba(24,24,43,.09)')+'" stroke-width="3" stroke-linecap="round"/>';
       }
-      var gauge='<svg viewBox="0 0 60 34" width="54" height="31" style="flex:none">'+s+'</svg>';
+      var gauge='<div style="flex:none;width:50px;height:34px;border:2px solid '+col+';border-radius:7px;background:'+col+'22;position:relative;overflow:hidden"><div style="position:absolute;left:0;right:0;bottom:0;height:'+p+'%;background:'+col+'"></div></div>';
       var sub=(raw==null)?'No capacity set':(Number(w.units||0).toLocaleString()+' / '+Number(w.capacity||0).toLocaleString()+' units');
       var ptxt=(raw==null)?'–':(Math.round(p)+'%');
       return '<div style="display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid rgba(24,24,43,.06)">'
