@@ -7812,7 +7812,6 @@ function rptStockWHHTML(){
       tu+=u; tc+=cp;
       var sub=(raw==null)?'No capacity set':(u.toLocaleString()+' / '+cp.toLocaleString()+' units');
       var ptxt=(raw==null)?'-':(Math.round(p)+'%');
-      cols+=vcol(w.name||'',(raw==null)?'No capacity':u.toLocaleString()+' units',raw,false);
       return '<div style="display:flex;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid rgba(24,24,43,.06)">'
         +'<div style="width:130px;flex:none;min-width:0"><div style="font-size:14px;font-weight:700;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(w.name||'')+'</div><div style="font-size:11px;color:#9090b8;margin-top:2px">'+sub+'</div></div>'
         +'<div style="flex:1;height:14px;border-radius:8px;background:rgba(24,24,43,.07);overflow:hidden;min-width:60px"><div style="width:'+p+'%;height:100%;border-radius:8px;background:'+col+'"></div></div>'
