@@ -7685,10 +7685,11 @@ function rptStockHLoad(){
   });
 }
 
-function rptStockHealthHTML(){
+function rptStockHealthHTML(part){
   var H=window._rptStockH, d=H&&H.data;
   var head=function(t,i){return '<div style="font-size:19px;font-weight:800;color:#18182b;letter-spacing:-.2px;display:flex;align-items:center;gap:8px">'+t+(i?rptInfo(i):'')+'</div>';};
   if(!d){
+    if(part==='meters') return '<div style="padding:14px 4px;font-size:13px;color:#9090b8">Loading…</div>';
     var msg=(H&&H.err)?'Could not load. <a href="#" onclick="if(window._rptStockH){window._rptStockH.at=0;window._rptStockH.err=null;}rptStockHLoad();return false;" style="color:#e8220e;font-weight:700">Retry</a>':'Loading…';
     return '<div style="background:#fff;border-radius:20px;padding:20px 22px;margin-bottom:16px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'+head('Stock meters')+'<div style="margin-top:10px;font-size:13px;color:#9090b8">'+msg+'</div></div>';
   }
@@ -7753,11 +7754,11 @@ function rptStockHealthHTML(){
   var G='#16a34a', B='#2563eb', P='#7c3aed', T='#0d9488';
   var hbars=hrow('Healthy',h.healthy||0,'#16a34a')+hrow('Low',h.low||0,'#f59e0b')+hrow('Out of stock',h.out||0,'#e8220e')+hrow('Dead',h.dead||0,'#9090b8');
   var hwrap='<div style="display:flex;flex-wrap:wrap;align-items:center;gap:18px"><div style="flex:1;min-width:220px">'+hbox+'</div><div style="flex:1.1;min-width:240px;padding:4px 6px"><div style="font-size:12px;font-weight:800;color:#9090b8;letter-spacing:.4px;text-transform:uppercase">Products by status</div>'+hbars+'</div></div>';
-  return '<div style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;zoom:.78">'
-    +box(G,head('Stock health','Shows how many of your products are in good stock condition.')+hwrap,2)
-    +box(B,head('Stock moving speed','Shows what percentage of your available stock was sold in the selected dates.')+gauge(mp,mc,ml,nf(tr.sold)+' units sold of '+nf((tr.start_stock||0)+(tr.received||0))+' available',(mp<1?String(Number(mp.toFixed(3))):mp.toFixed(1))+'%','',B))
-    +box(P,head('Days of Supply','Shows how many days your current stock will last at your selling speed.')+gauge(cp,cc,cl,csub,cb,cu,P))
-    +'</div>';
+  var hb=box(G,head('Stock health','Shows how many of your products are in good stock condition.')+hwrap,1);
+  var mb=box(B,head('Stock moving speed','Shows what percentage of your available stock was sold in the selected dates.')+gauge(mp,mc,ml,nf(tr.sold)+' units sold of '+nf((tr.start_stock||0)+(tr.received||0))+' available',(mp<1?String(Number(mp.toFixed(3))):mp.toFixed(1))+'%','',B))
+    +box(P,head('Days of Supply','Shows how many days your current stock will last at your selling speed.')+gauge(cp,cc,cl,csub,cb,cu,P));
+  if(part==='health') return '<div style="zoom:.85;margin-bottom:12px">'+hb+'</div>';
+  return '<div style="display:flex;flex-direction:column;gap:12px;zoom:.85;margin-bottom:10px">'+mb+'</div>';
 }
 
 function rptStockTrendHTML(){
@@ -7819,11 +7820,13 @@ function rptStockInner(){
   const scroll=function(h,minw,inner,attrs){return '<div '+(attrs||'')+' style="height:'+h+'px;overflow:auto"><div style="min-width:'+minw+'px">'+inner+'</div></div>';};
 
   // top cards
-  const cards='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px">'
-    +card('Total products',num(T.products),22,'#18182b','Number of products in your catalogue. Deleted products are not counted.')
+  const cards='<div style="display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:start">'
+    +'<div style="min-width:0">'+rptStockHealthHTML('health')
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
     +card('Stock purchase value',L(num(T.purchase)),19,'#18182b','What all the stock you hold today cost you. It is purchase price times quantity on hand, added up across all warehouses.')
     +card('Stock selling value',L(num(T.selling)),19,'#e8220e','What all the stock you hold today would sell for at the current selling prices. It is selling price times quantity on hand.')
-    +card('Low stock items',num(T.low),22,'#e8220e','Number of products whose quantity on hand is at or below their reorder point.')+'</div>';
+    +'</div></div>'
+    +'<div style="background:#fff;border-radius:24px;padding:18px 18px 8px;box-shadow:0 2px 14px rgba(24,24,43,.06);min-width:0">'+rptStockPickerHTML()+rptStockHealthHTML('meters')+'</div></div>';
 
   // stock value by product
   const sortS=window._rptStockSort;
@@ -7878,7 +7881,7 @@ function rptStockInner(){
   const histCard='<div class="card" style="margin-bottom:0;padding:14px">'+hd('Stock movement history','Every stock change (sales, refills, transfers and more) in the selected date range, newest first. Prices shown are the current prices of the product.')
     +scroll(380,860,head(hcols,['Date / time','Type','Product','Qty','Purchase price','Selling price','Warehouse'])+(hrows||empty(S.busy?'Loading…':'No stock movements in this range'))+foot,'id="rpt-stock-hist" onscroll="rptStockScroll(this)"')+'</div>';
 
-  return cards+'<div style="background:#fff;border-radius:24px;padding:20px 22px 6px;margin-bottom:16px;box-shadow:0 2px 14px rgba(24,24,43,.06)">'+rptStockPickerHTML()+rptStockHealthHTML()+'</div>'+prodCard+twoCol+histCard;
+    return cards+prodCard+twoCol+histCard;
 }
 
 function renderReportsPage(){
