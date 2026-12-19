@@ -7582,7 +7582,7 @@ function rptStockLoad(more){
     rptStockPaint();
   } else {
     if(S&&S.key===k&&(S.busy||(S.data&&Date.now()-S.at<30000))) return;
-    const base=k.replace(/&?(sort|dir)=[^&]*/g,'');
+    const base=k.replace(/&?(sort|dir|from|to)=[^&]*/g,'');
     const keep=(S&&S.data&&S.base===base)?S:null;
     st={key:k,base:base,data:keep?keep.data:null,hist:keep?keep.hist:[],busy:true,more:false,err:false,at:keep?keep.at:0};
     window._rptStock=st;
@@ -10140,6 +10140,11 @@ function rptOpenDate(){
 }
 function rsOpenDate(k){
   window._rsPickMode=k;
+  var f=rptStockRange(k), lb=window['_rs'+k+'Label'];
+  if(f){
+    drSelFrom=new Date(f.from); drSelTo=new Date(f.to); drSelecting=false;
+    drLabel=lb||(window['_rs'+k+'DateFilter']?'Custom':'This month');
+  }
   openDateRange();
 }
 function rptClearDate(){
@@ -10179,7 +10184,8 @@ drApply=function(){
       window['_rs'+_rk+'Label']=drLabel;
     }
     document.getElementById('m-daterange')?.classList.remove('open');
-    renderReportsPage();
+    if(_rk==='H'){ rptStockLoad(); } else { rptStockHLoad(); }
+    rptStockPaint();
     return;
   }
   _origDrApply4.apply(this,arguments);
