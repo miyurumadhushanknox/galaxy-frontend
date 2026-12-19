@@ -333,6 +333,20 @@ tbody tr:hover .row-actions{display:flex}
 .rs-tc[data-rs="hist"].rs-open .rs-hbar{margin:4px 0 10px}
 .rs-tc[data-rs="hist"].rs-open .rs-hbar>div:nth-child(2){position:absolute;top:12px;right:14px}
 .rs-tc[data-rs="hist"].rs-open .rs-hbar>input{flex:1 1 0!important;min-width:0;padding:8px 14px!important}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child){gap:10px 8px!important;padding:14px!important;border-radius:20px;margin-bottom:12px}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(3){order:1;grid-column:span 2}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(3)>div:first-child{width:44px!important;height:44px!important;flex:none;border-radius:14px!important}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(2){order:2;justify-self:end;align-self:start}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(2)::before{display:none}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(4),.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(5),.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(6){background:#f6f5fb;border-radius:14px;padding:9px 11px}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(4){order:3;font-size:20px!important}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(5){order:4;font-size:13px!important}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(6){order:5;font-size:13px!important}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(7){order:6}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(8){order:7;grid-column:auto;display:block}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(8)::before{display:block;margin-bottom:3px}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(1){order:8;font-size:12px!important;font-weight:700!important;color:#5b5b86!important;line-height:1.35!important}
+.rs-tc[data-rs="hist"].rs-open [style*="overflow:auto"]>div>div:not(:first-child)>div:nth-child(1)::before{margin-bottom:3px}
 
 /* Dashboard */
 #dashboard-root .ins-row2,#dashboard-root .ins-row3{grid-template-columns:minmax(0,1fr)!important}
@@ -8252,7 +8266,7 @@ function rptStockInner(){
       '<div style="font-size:10px;font-weight:700;color:#9090b8;line-height:1.5">'+esc(e.date)+'<br>'+esc(e.time||'—')+'</div>',
       '<div><span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;background:'+c+'1f;color:'+c+'">'+esc(e.type)+'</span></div>',
       pcell(e.product||'-',(function(){try{var p=(typeof products!=='undefined'?products:[]).find(function(q){return q.name===e.product;});return (p&&p.code)||'';}catch(x){return '';}})(),32),
-      '<div style="font-size:14px;font-weight:800;color:#18182b">'+(q>0?'+':'')+q+'</div>',
+      '<div style="font-size:14px;font-weight:800;color:'+(q>0?'#16a34a':(q<0?'#e8220e':'#18182b'))+'">'+(q>0?'+':'')+q+'</div>',
       '<div style="'+cellSt+'">'+L(num(e.pp))+'</div>',
       '<div style="'+cellSt+'">'+L(num(e.sp))+'</div>',
       '<div style="'+cellSt+'">'+esc(e.warehouse||'—')+'</div>',
