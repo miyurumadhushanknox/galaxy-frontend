@@ -1870,12 +1870,12 @@ tbody tr:hover .row-actions{display:flex}
               ['c-name','c-phone1','c-phone2','c-email','c-address'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',sgCheck);});var sgCity=document.getElementById('c-city');if(sgCity)sgCity.addEventListener('change',sgCheck);
                   var dupSig='',dupHide='',dupSeq=0;
     function dupBox(){return document.getElementById('cs-dup');}
-    function dupAgo(s){var m=Math.max(0,Math.round((Date.now()-new Date(s).getTime())/60000));if(m<1)return 'just now';if(m<60)return m+' min ago';return Math.round(m/60)+' h ago';}
+    function dupAgo(s){var m=Math.max(0,Math.round((Date.now()-new Date(s).getTime())/60000));if(m<1)return 'just now';if(m<60)return m+' min ago';if(m<1440)return Math.round(m/60)+' h ago';return Math.round(m/1440)+' d ago';}
     window.dupDismiss=function(){var b=dupBox();if(b)b.style.display='none';dupHide=dupSig;};
     function dupRender(list,sig){
       var b=dupBox();if(!b)return;
       if(!list.length||dupHide===sig){b.style.display='none';return;}
-      var why={'same phone':'Same phone number','similar phone':'Similar phone number','similar name':'Similar name'};
+      var why={'same phone':'Same phone number','similar phone':'Similar phone number','same address':'Same address','similar name + city':'Similar name, same city','similar name':'Similar name'};
       b.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#b45309">Possible duplicate order<span onclick="dupDismiss()" style="cursor:pointer;font-size:18px;line-height:1;color:#9090b8">&times;</span></div>'+
         list.map(function(o){
           var items=(o.items||[]).map(function(x){return esc(x.name)+' x'+esc(x.qty);}).join(', ');
@@ -1890,13 +1890,13 @@ tbody tr:hover .row-actions{display:flex}
       var editing=(typeof orderEditingId!=='undefined'&&orderEditingId);
       var ids=[];
       if(!editing){orderItems.forEach(function(i){if(i&&i.pid&&ids.indexOf(i.pid)<0)ids.push(i.pid);});}
-      var nm=val('c-name'),ph=val('c-phone1');
-      var sig=ids.slice().sort().join(',')+'|'+nm.toLowerCase()+'|'+clean(ph);
+      var nm=val('c-name'),ph=val('c-phone1'),ph2=val('c-phone2'),ct=val('c-city'),ad=val('c-address');
+      var sig=ids.slice().sort().join(',')+'|'+nm.toLowerCase()+'|'+clean(ph)+'|'+clean(ph2)+'|'+ct+'|'+ad.toLowerCase();
       if(sig===dupSig)return;
       dupSig=sig;
-      if(!ids.length||(nm.length<3&&clean(ph).length<7)){dupRender([],sig);return;}
+      if(!ids.length||(nm.length<3&&clean(ph).length<7&&clean(ph2).length<7&&ad.length<5)){dupRender([],sig);return;}
       var my=++dupSeq;
-      a.duplicateCheck({name:nm,phone:ph,product_ids:ids}).then(function(r){
+      a.duplicateCheck({name:nm,phone:ph,phone2:ph2,city:ct,address:ad,product_ids:ids}).then(function(r){
         if(my!==dupSeq)return;
         dupRender(Array.isArray(r)?r:[],sig);
       }).catch(function(){});
