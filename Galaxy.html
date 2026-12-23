@@ -1851,22 +1851,23 @@ tbody tr:hover .row-actions{display:flex}
               b.style.display='block';
               }
               function sgCheck(){
-              clearTimeout(sgTimer);
-              sgTimer=setTimeout(function(){
-              var a=api();if(!a)return;
-              var ph=clean(val('c-phone1')),nm=val('c-name');
-              var q=ph.length>=6?val('c-phone1'):(nm.length>=3?nm:'');
-              if(!q){sgList=[];sgRender();return;}
-              a.list(q).then(function(r){
-              sgList=(Array.isArray(r)?r:[]).filter(function(c){
-              if(c.score<0.5)return false;
-              return !(clean(c.phone)===ph&&String(c.name||'').toLowerCase()===nm.toLowerCase());
-              }).slice(0,2);
-              sgRender();
-              }).catch(function(){});
-              },500);
-              }
-              ['c-name','c-phone1'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',sgCheck);});
+  clearTimeout(sgTimer);
+  sgTimer=setTimeout(function(){
+    var a=api();if(!a||!a.suggest)return;
+    var ph=clean(val('c-phone1')),nm=val('c-name');
+    if(!(ph.length>=6||nm.length>=3)){sgList=[];sgRender();return;}
+    var my=(sgCheck.seq=(sgCheck.seq||0)+1);
+    a.suggest({name:nm,phone:val('c-phone1'),phone2:val('c-phone2'),email:val('c-email'),city:val('c-city'),address:val('c-address')}).then(function(r){
+      if(my!==sgCheck.seq)return;
+      sgList=(Array.isArray(r)?r:[]).filter(function(c){
+        if(c.score<0.5)return false;
+        return !(clean(c.phone)===ph&&String(c.name||'').toLowerCase()===nm.toLowerCase());
+      }).slice(0,2);
+      sgRender();
+    }).catch(function(){});
+  },500);
+}
+              ['c-name','c-phone1','c-phone2','c-email','c-address'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',sgCheck);});var sgCity=document.getElementById('c-city');if(sgCity)sgCity.addEventListener('change',sgCheck);
             })();
             </script>
           </div>

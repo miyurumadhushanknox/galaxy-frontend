@@ -331,6 +331,7 @@ function formatCurrency(amount, currency = 'LKR') {
 const CustomersAPI = {
   list: (search = '') => apiFetch(`/customers?search=${encodeURIComponent(search)}`),
   create: (data) => apiFetch('/customers', { method: 'POST', body: JSON.stringify(data) }),
+  suggest: (data) => apiFetch('/customers/suggest', { method: 'POST', body: JSON.stringify(data) }),
   update: (id, data) => apiFetch(`/customers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   delete: (id) => apiFetch(`/customers/${id}`, { method: 'DELETE' })
 };
