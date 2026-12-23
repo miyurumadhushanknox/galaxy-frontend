@@ -1813,6 +1813,14 @@ tbody tr:hover .row-actions{display:flex}
                 });
               };
               var sgList=[],sgTimer=null,sgHidden='';
+              function ro(c){
+              var r=c.recent_orders;if(!Array.isArray(r)||!r.length)return '';
+              var col={delivered:'#16a34a',cancelled:'#e8220e',returned:'#b45309',refunded:'#7c3aed'};
+              return '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:5px">'+r.map(function(o){
+              var k=col[o.status]||'#2563eb';
+              return '<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid #e6dcff;background:#fff;color:#18182b">'+esc(o.code)+' <span style="color:'+k+';text-transform:capitalize">'+esc(o.status)+'</span></span>';
+              }).join('')+'</div>';
+              }
               function bh(c){
               if(c.orders_total==null)return {tag:'',line:''};
               var m={good:['Good customer','#dcfce7','#16a34a'],mixed:['Mixed','#fef3c7','#b45309'],risky:['Risky','#fee2e2','#e8220e'],new:['New','#f1f1f7','#9090b8']}[c.behavior]||['New','#f1f1f7','#9090b8'];
@@ -1826,7 +1834,7 @@ tbody tr:hover .row-actions{display:flex}
               var line=chip('Orders',n,'#f1f1f7','#18182b')+chip('Delivered',+c.delivered,'#dcfce7','#16a34a')+chip('Returned',+c.returned,'#fef3c7','#b45309')+chip('Cancelled',+c.cancelled,'#fee2e2','#e8220e')+chip('Refunded',+c.refunded,'#f3e8ff','#7c3aed');
               if(ds)line+='<span style="font-size:10.5px;font-weight:600;color:#9090b8">Last order '+ds+'</span>';
               if(+c.total_spent>0)line+='<span style="font-size:10.5px;font-weight:600;color:#9090b8">Spent '+cur+Number(c.total_spent).toLocaleString()+'</span>';
-              return {tag:tag,line:'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px">'+line+'</div>'};
+              return {tag:tag,line:'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px">'+line+'</div>'+ro(c)};
               }
               function sgBox(){return document.getElementById('cs-suggest');}
               window.sgDismiss=function(){var b=sgBox();if(b)b.style.display='none';sgHidden=val('c-name')+'|'+val('c-phone1');};
