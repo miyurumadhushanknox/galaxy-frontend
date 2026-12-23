@@ -3260,16 +3260,16 @@ function searchItems(){
   if(!found.length){res.innerHTML="<div style='font-size:12px;color:#aaa;padding:8px;font-weight:600'>No products found</div>";return;}
   res.innerHTML=found.map(p=>{
     const qty=tStk(p);
-    return"<div onclick='addOrderItem("+p.id+")' style='display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;cursor:pointer;background:#fff' onmouseenter='this.style.borderColor=\"#e8220e\"' onmouseleave='this.style.borderColor=\"#e4e4f0\"'>"+
+    return"<div onclick='addOrderItem("+p.id+")' style='"+(qty<=0?"opacity:.5;filter:grayscale(1);":"")+"display:flex;align-items:center;gap:10px;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;cursor:pointer;background:#fff' onmouseenter='this.style.borderColor=\"#e8220e\"' onmouseleave='this.style.borderColor=\"#e4e4f0\"'>"+
       "<div style='width:38px;height:38px;border-radius:8px;overflow:hidden;border:1px solid #e4e4f0;background:#f5f5fa;flex-shrink:0'><img src='"+(p.images&&p.images[0]?p.images[0]:PLACEHOLDER)+"' style='width:100%;height:100%;object-fit:cover'></div>"+
       "<div style='flex:1'><div style='font-size:13px;font-weight:700;color:#18182b'>"+p.name+"</div><div style='font-size:11px;color:#aaa;font-weight:600'>SKU: "+(p.code||"—")+" · Stock: "+qty+"</div></div>"+
-      "<div style='font-size:13px;font-weight:800;color:#e8220e'>"+L(p.price)+"</div>"+
+      "<div style='font-size:13px;font-weight:800;color:#e8220e'>"+(qty<=0?"Out of stock":L(p.price))+"</div>"+
     "</div>";
   }).join("");
 }
 
 function addOrderItem(pid){
-  const p=products.find(x=>x.id===pid);if(!p)return;
+  const p=products.find(x=>x.id===pid);if(!p)return;if(tStk(p)<=0){if(window.GalaxyAPI&&GalaxyAPI.showToast)GalaxyAPI.showToast('Out of stock','error');return;}
   const ex=orderItems.find(x=>x.pid===pid);
   if(ex){ex.qty=Math.min(ex.qty+1,tStk(p));if(window._galaxyOrderItems){const gi=window._galaxyOrderItems.find(x=>x.pid===ex.pid);if(gi)gi.qty=ex.qty;}}
   else{orderItems.push({pid,qty:1,customPrice:null});}
