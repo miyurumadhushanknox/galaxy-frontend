@@ -325,9 +325,19 @@ function formatCurrency(amount, currency = 'LKR') {
   return `${currency} ${Number(amount).toLocaleString('en-LK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
+// ═══════════════════════════════════════
+// CUSTOMERS API (saved customers)
+// ═══════════════════════════════════════
+const CustomersAPI = {
+  list: (search = '') => apiFetch(`/customers?search=${encodeURIComponent(search)}`),
+  create: (data) => apiFetch('/customers', { method: 'POST', body: JSON.stringify(data) }),
+  update: (id, data) => apiFetch(`/customers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  delete: (id) => apiFetch(`/customers/${id}`, { method: 'DELETE' })
+};
+
 // Export everything
 window.GalaxyAPI = {
   Auth, AuthAPI, DashboardAPI, ProductsAPI, WarehousesAPI,
-  OrdersAPI, UsersAPI, FinanceAPI, SettingsAPI,
+  OrdersAPI, UsersAPI, FinanceAPI, SettingsAPI, CustomersAPI,
   showToast, btnLoading, formatCurrency
 };

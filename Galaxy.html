@@ -1660,6 +1660,11 @@ tbody tr:hover .row-actions{display:flex}
                 </div>
               </div>
             </div>
+            <div style="position:relative;margin-bottom:14px">
+              <svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#ccc;pointer-events:none" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="M10 10l4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <input id="cs-search" type="text" autocomplete="off" placeholder="Search saved customer (nickname, name or phone)" oninput="csSearch()" onfocus="csFocus();this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'" style="width:100%;padding:10px 12px 10px 34px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none">
+              <div id="cs-results" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:6px;background:#fff;border:1.5px solid #e4e4f0;border-radius:12px;box-shadow:0 10px 30px rgba(24,24,43,.12);max-height:260px;overflow:auto;z-index:50"></div>
+            </div>
             <div style="position:relative;margin-bottom:12px">
               <svg style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:#ccc;pointer-events:none" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M2 14c0-3.314 2.686-5 6-5s6 1.686 6 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
               <input id="c-name" type="text" placeholder="Customer Name *" style="width:100%;padding:10px 12px 10px 34px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">
@@ -1693,6 +1698,107 @@ tbody tr:hover .row-actions{display:flex}
               <svg style="position:absolute;left:12px;top:13px;width:14px;height:14px;color:#ccc;pointer-events:none" viewBox="0 0 16 16" fill="none"><path d="M2 2h12v10H9l-3 2v-2H2V2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 6h6M5 9h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
               <textarea id="c-note" placeholder="Special note (Optional)" rows="3" style="width:100%;padding:10px 12px 10px 34px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none;resize:vertical;line-height:1.5" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'"></textarea>
             </div>
+            <div style="display:flex;justify-content:flex-end;margin-top:12px">
+              <button type="button" onclick="csOpenSave()" style="display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border:1.5px solid #e8220e;border-radius:10px;background:#fff;color:#e8220e;font-size:12.5px;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer">
+                <svg viewBox="0 0 16 16" fill="none" style="width:14px;height:14px"><circle cx="6.5" cy="5" r="2.6" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 14c0-2.8 2.2-4.4 5-4.4s5 1.6 5 4.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13 3.5v4M11 5.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                Save customer
+              </button>
+            </div>
+            <script>
+            (function(){
+              var csTimer=null,csList=[],csSaveId=null;
+              function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+              function val(id){var el=document.getElementById(id);return el?String(el.value||'').trim():'';}
+              function setv(id,v){var el=document.getElementById(id);if(el)el.value=v||'';}
+              function clean(p){var d=String(p||'').replace(/\D/g,'');return d.length>=9?d.slice(-9):d;}
+              function api(){return window.GalaxyAPI&&window.GalaxyAPI.CustomersAPI;}
+              function msg(t,type){try{window.GalaxyAPI.showToast(t,type||'success');}catch(e){}}
+              function box(){return document.getElementById('cs-results');}
+              function hideBox(){var b=box();if(b)b.style.display='none';}
+              function render(){
+                var b=box();if(!b)return;
+                if(!csList.length){b.innerHTML='<div style="padding:12px 14px;font-size:12px;font-weight:600;color:#9090b8">No saved customers found</div>';b.style.display='block';return;}
+                b.innerHTML=csList.map(function(c,i){
+                  var title=c.nickname||c.name;
+                  var sub=[c.nickname?c.name:'',c.phone,c.city].filter(Boolean).join(' · ');
+                  return '<div onclick="csPick('+i+')" style="padding:10px 14px;cursor:pointer;border-bottom:1px solid #f0f0f6" onmouseover="this.style.background=\'#fff5f3\'" onmouseout="this.style.background=\'\'">'+
+                    '<div style="font-size:13px;font-weight:800;color:#18182b">'+esc(title)+'</div>'+
+                    '<div style="font-size:11.5px;font-weight:600;color:#9090b8;margin-top:2px">'+esc(sub)+'</div></div>';
+                }).join('');
+                b.style.display='block';
+              }
+              function load(q){
+                var a=api();if(!a)return;
+                a.list(q).then(function(r){csList=Array.isArray(r)?r:[];render();}).catch(function(){csList=[];render();});
+              }
+              window.csSearch=function(){
+                clearTimeout(csTimer);
+                var q=val('cs-search');
+                csTimer=setTimeout(function(){load(q);},250);
+              };
+              window.csFocus=function(){load(val('cs-search'));};
+              window.csPick=function(i){
+                var c=csList[i];if(!c)return;
+                setv('c-name',c.name);setv('c-address',c.address);setv('c-phone1',c.phone);setv('c-phone2',c.phone2);setv('c-email',c.email);
+                var sel=document.getElementById('c-city');
+                if(sel&&c.city&&Array.prototype.some.call(sel.options,function(o){return o.value===c.city;}))sel.value=c.city;
+                setv('cs-search','');hideBox();
+                if(typeof calcOrder==='function')calcOrder();
+                msg('Customer loaded');
+              };
+              document.addEventListener('click',function(e){
+                var s=document.getElementById('cs-search'),b=box();
+                if(!b)return;
+                if(e.target===s||b.contains(e.target))return;
+                hideBox();
+              });
+              window.csClose=function(){var m=document.getElementById('cs-modal');if(m)m.remove();};
+              window.csOpenSave=function(){
+                var name=val('c-name'),phone=val('c-phone1');
+                if(!name||!phone){msg('Enter customer name and phone number first','error');return;}
+                csClose();csSaveId=null;
+                var m=document.createElement('div');
+                m.id='cs-modal';
+                m.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(24,24,43,.45);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+                var inp="width:100%;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none";
+                var line=function(l,v){return v?'<div style="display:flex;justify-content:space-between;gap:12px;font-size:12.5px;padding:3px 0"><span style="color:#9090b8;font-weight:700">'+l+'</span><span style="color:#18182b;font-weight:700;text-align:right">'+esc(v)+'</span></div>':'';};
+                m.innerHTML='<div style="background:#fff;border-radius:16px;padding:20px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(24,24,43,.25);font-family:Plus Jakarta Sans,sans-serif">'+
+                  '<div style="font-size:15px;font-weight:800;color:#18182b;margin-bottom:12px">Save customer</div>'+
+                  '<div style="background:#f8f8fc;border-radius:10px;padding:10px 12px;margin-bottom:14px">'+line('Name',name)+line('Phone',phone)+line('Phone 02',val('c-phone2'))+line('City',val('c-city'))+line('Address',val('c-address'))+line('Email',val('c-email'))+'</div>'+
+                  '<label style="display:block;font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px">Nickname (optional)</label>'+
+                  '<input id="cs-nick" type="text" placeholder="e.g. Nimal Matara" style="'+inp+'">'+
+                  '<div id="cs-msg" style="font-size:12px;font-weight:700;color:#f59e0b;margin-top:8px;display:none"></div>'+
+                  '<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">'+
+                    '<button type="button" onclick="csClose()" style="padding:9px 16px;border:1.5px solid #e4e4f0;border-radius:10px;background:#fff;color:#9090b8;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer">Cancel</button>'+
+                    '<button type="button" id="cs-save-btn" onclick="csSaveDo()" style="padding:9px 18px;border:none;border-radius:10px;background:linear-gradient(135deg,#ee6a3e,#e8220e);color:#fff;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer">Save</button>'+
+                  '</div></div>';
+                m.addEventListener('click',function(e){if(e.target===m)csClose();});
+                document.body.appendChild(m);
+                var a=api();
+                if(a){a.list(phone).then(function(r){
+                  var ex=(Array.isArray(r)?r:[]).find(function(c){return clean(c.phone)===clean(phone);});
+                  if(ex&&document.getElementById('cs-modal')){
+                    csSaveId=ex.id;
+                    var n=document.getElementById('cs-nick');if(n&&!n.value)n.value=ex.nickname||'';
+                    var mm=document.getElementById('cs-msg');if(mm){mm.style.display='block';mm.textContent='Already saved as "'+(ex.nickname||ex.name)+'". Saving will update it.';}
+                    var b=document.getElementById('cs-save-btn');if(b)b.textContent='Update';
+                  }
+                }).catch(function(){});}
+              };
+              window.csSaveDo=function(){
+                var a=api();if(!a)return;
+                var data={nickname:val('cs-nick')||null,name:val('c-name'),phone:val('c-phone1'),phone2:val('c-phone2'),email:val('c-email'),city:val('c-city'),address:val('c-address')};
+                var btn=document.getElementById('cs-save-btn');if(btn)btn.disabled=true;
+                var upd=!!csSaveId;
+                (upd?a.update(csSaveId,data):a.create(data)).then(function(){
+                  msg(upd?'Customer updated':'Customer saved');csClose();
+                }).catch(function(e){
+                  if(btn)btn.disabled=false;
+                  msg((e&&e.message)||'Could not save customer','error');
+                });
+              };
+            })();
+            </script>
           </div>
 
           <!-- Order Options -->
