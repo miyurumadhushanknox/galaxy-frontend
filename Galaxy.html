@@ -1813,6 +1813,21 @@ tbody tr:hover .row-actions{display:flex}
                 });
               };
               var sgList=[],sgTimer=null,sgHidden='';
+              function bh(c){
+              if(c.orders_total==null)return {tag:'',line:''};
+              var m={good:['Good customer','#dcfce7','#16a34a'],mixed:['Mixed','#fef3c7','#b45309'],risky:['Risky','#fee2e2','#e8220e'],new:['New','#f1f1f7','#9090b8']}[c.behavior]||['New','#f1f1f7','#9090b8'];
+              var tag='<span style="font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:20px;background:'+m[1]+';color:'+m[2]+'">'+m[0]+'</span>';
+              var n=+c.orders_total||0;
+              if(!n)return {tag:tag,line:'<div style="margin-top:5px;font-size:11px;font-weight:600;color:#9090b8">No orders yet</div>'};
+              function chip(l,v,bg,fg){return v>0?'<span style="font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:'+bg+';color:'+fg+'">'+l+' '+v+'</span>':'';}
+              var d=c.last_order_at?new Date(c.last_order_at):null;
+              var ds=d&&!isNaN(d)?('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear():'';
+              var cur=(typeof generalSettings!=='undefined'&&generalSettings&&generalSettings.currency)?generalSettings.currency+' ':'';
+              var line=chip('Orders',n,'#f1f1f7','#18182b')+chip('Delivered',+c.delivered,'#dcfce7','#16a34a')+chip('Returned',+c.returned,'#fef3c7','#b45309')+chip('Cancelled',+c.cancelled,'#fee2e2','#e8220e')+chip('Refunded',+c.refunded,'#f3e8ff','#7c3aed');
+              if(ds)line+='<span style="font-size:10.5px;font-weight:600;color:#9090b8">Last order '+ds+'</span>';
+              if(+c.total_spent>0)line+='<span style="font-size:10.5px;font-weight:600;color:#9090b8">Spent '+cur+Number(c.total_spent).toLocaleString()+'</span>';
+              return {tag:tag,line:'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:5px">'+line+'</div>'};
+              }
               function sgBox(){return document.getElementById('cs-suggest');}
               window.sgDismiss=function(){var b=sgBox();if(b)b.style.display='none';sgHidden=val('c-name')+'|'+val('c-phone1');};
               window.csUse=function(i){csList=sgList.slice();csPick(i);var b=sgBox();if(b)b.style.display='none';};
@@ -1822,8 +1837,8 @@ tbody tr:hover .row-actions{display:flex}
               var head=sgList[0].score>=0.9?'Returning customer':'Possible returning customer';
               b.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7c3aed">'+head+'<span onclick="sgDismiss()" style="cursor:pointer;font-size:18px;line-height:1;color:#9090b8">&times;</span></div>'+
               sgList.map(function(c,i){
-              var sub=[c.nickname?c.name:'',c.phone,c.city,c.address].filter(Boolean).join(' · ');
-              return '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #efe7ff"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800;color:#18182b">'+esc(c.nickname||c.name)+'</div><div style="font-size:11.5px;font-weight:600;color:#9090b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(sub)+'</div></div><button type="button" onclick="csUse('+i+')" style="padding:7px 14px;border:none;border-radius:9px;background:linear-gradient(90deg,#7c3aed,#d946ef);color:#fff;font-size:12px;font-weight:800;cursor:pointer">Use</button></div>';
+              var h=bh(c);var sub=[c.nickname?c.name:'',c.phone,c.city,c.address].filter(Boolean).join(' · ');
+              return '<div style="display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #efe7ff"><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:800;color:#18182b">'+esc(c.nickname||c.name)+' '+h.tag+'</div><div style="font-size:11.5px;font-weight:600;color:#9090b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(sub)+'</div>'+h.line+'</div><button type="button" onclick="csUse('+i+')" style="padding:7px 14px;border:none;border-radius:9px;background:linear-gradient(90deg,#7c3aed,#d946ef);color:#fff;font-size:12px;font-weight:800;cursor:pointer">Use</button></div>';
               }).join('');
               b.style.display='block';
               }
