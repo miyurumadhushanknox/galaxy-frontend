@@ -1902,7 +1902,19 @@ tbody tr:hover .row-actions{display:flex}
         dupRender(Array.isArray(r)?r:[],sig);
       }).catch(function(){});
     }
-    setInterval(dupCheck,1500);            
+    setInterval(dupCheck,1500);
+        (function(){
+      var pg=document.getElementById('page-placeorder');
+      if(!pg||!window.MutationObserver)return;
+      var was=!!pg.offsetParent;
+      new MutationObserver(function(){
+        var vis=!!pg.offsetParent;
+        if(vis===was)return;
+        was=vis;
+        if(!vis){sgList=[];sgRender();dupSig='';dupHide='';dupRender([],'');}
+        else{sgCheck();}
+      }).observe(pg,{attributes:true,attributeFilter:['class','style']});
+    })();            
             })();
             
             </script>
