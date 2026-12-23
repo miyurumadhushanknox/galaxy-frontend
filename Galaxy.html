@@ -1884,6 +1884,7 @@ tbody tr:hover .row-actions{display:flex}
       b.style.display='block';
     }
     function dupCheck(){
+      var sn=val('c-name'),sp=clean(val('c-phone1'));if(sgList.length&&sn.length<3&&sp.length<6){sgList=[];sgRender();}
       var page=document.getElementById('page-placeorder');
       if(!page||!page.offsetParent)return;
       var a=api();if(!a||!a.duplicateCheck||typeof orderItems==='undefined')return;
