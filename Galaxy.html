@@ -3043,8 +3043,9 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
 
 (function(){
   var ids=['m-view','m-edit','m-refill','pm-detail'],order=['m-refill','m-edit','pm-detail','m-view'];
-  var was={},skip=0,tm=null,cur=null,restoring=false;
+  var was={},skip=0,tm=null,cur=null,restoring=false,armed=false,at=null;
   function isOpen(id){var el=document.getElementById(id);return !!(el&&el.classList.contains('open'));}
+  function hint(){var d=document.getElementById('bk-hint');if(!d){d=document.createElement('div');d.id='bk-hint';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(24,24,43,.92);color:#fff;font:600 13px sans-serif;padding:10px 16px;border-radius:20px;z-index:2000;display:none';document.body.appendChild(d);}d.textContent='Press Back again to exit';d.style.display='block';clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none';},2000);}
 
   // 1) Pop-ups (Product details, Edit, Refill): each one uses a history entry
   function sync(){
@@ -3061,7 +3062,7 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
   if(typeof orig==='function'){
     window.navigate=function(page){
       if(!restoring){
-        if(cur===null){try{history.replaceState({gp:page},'');}catch(e){}}
+        if(cur===null){try{history.replaceState({gp:page,base:1},'');history.pushState({gp:page},'');}catch(e){}}
         else if(page!==cur){try{history.pushState({gp:page},'');}catch(e){}}
       }
       cur=page;
@@ -3082,6 +3083,13 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
       }
     }
     var st=ev.state;
+    if(st&&st.base){
+      if(armed){armed=false;history.back();return;}
+      armed=true;clearTimeout(at);at=setTimeout(function(){armed=false;},2000);
+      history.pushState({gp:cur||'dashboard'},'');
+      hint();
+      return;
+    }
     if(st&&st.gp&&st.gp!==cur&&typeof window.navigate==='function'){
       restoring=true;
       try{window.navigate(st.gp);}finally{restoring=false;}
