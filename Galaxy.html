@@ -9005,17 +9005,7 @@ function renderReportsPage(){
     <!-- Orders by city (left) + Returning customers (right) -->
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
       <div class="card" style="margin-bottom:0;padding:14px">
-        <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Orders by city</div>
-        <div class="table-scroll" style="max-height:260px">
-          <table><thead><tr><th>City</th><th>Orders</th><th>Revenue</th></tr></thead><tbody>
-          ${cityData.map(c=>`<tr>
-            <td style="font-weight:700;font-size:12px">${c.city}</td>
-            <td style="font-weight:700">${c.orders}</td>
-            <td style="color:#9090b8">${L(c.rev)}</td>
-          </tr>
-          <tr><td colspan="3" style="padding:0 12px 8px;border-bottom:none"><div style="height:3px;background:#f0f0f6;border-radius:2px;overflow:hidden"><div style="height:100%;background:#ff5a30;border-radius:2px;width:${Math.round(c.rev/Math.max(totalRev,1)*100)}%"></div></div></td></tr>`).join('')||'<tr><td colspan="3" style="text-align:center;color:#c0c0d8;padding:24px">No data</td></tr>'}
-          </tbody></table>
-        </div>
+        ${rptCityKick()}<div id="rpt-city">${rptCityInner()}</div>
       </div>
       <div class="card" style="margin-bottom:0;padding:14px">
         <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Returning customers</div>
@@ -9510,6 +9500,55 @@ async function rptCustExport(kind){
       a.download='customer-orders-'+stamp+'.csv'; document.body.appendChild(a); a.click(); a.remove();
     }
   }catch(e){ toast('Download failed','err'); }
+}
+
+function rptCityRange(){
+  var f=(typeof reportDateFilter!=='undefined')?reportDateFilter:null;
+  var p=function(n){return n<10?'0'+n:''+n;};
+  var fm=function(d){d=new Date(d);return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());};
+  if(f&&f.from&&f.to) return {from:fm(f.from),to:fm(f.to)};
+  return {from:'2000-01-01',to:'2100-12-31'};
+}
+function rptCityKick(){ setTimeout(rptCityLoad,0); return ''; }
+function rptCityLoad(){
+  var r=rptCityRange(), qs='?from='+r.from+'&to='+r.to, S=window._rptCity;
+  if(S&&S.base===qs&&(S.busy||(S.at&&Date.now()-S.at<30000))) return;
+  S=window._rptCity={base:qs,data:null,busy:true,err:false,at:0};
+  rptCityPaint();
+  window.GalaxyAPI.OrdersAPI.reportCustomersByCity(qs).then(function(res){
+    if(window._rptCity!==S) return;
+    S.busy=false; S.err=false; S.at=Date.now(); S.data=res||{}; rptCityPaint();
+  }).catch(function(){
+    if(window._rptCity!==S) return;
+    S.busy=false; S.err=true; rptCityPaint();
+  });
+}
+function rptCityPaint(){
+  var el=document.getElementById('rpt-city'); if(el) el.innerHTML=rptCityInner();
+}
+function rptCityInner(){
+  var S=window._rptCity||{}, d=S.data||{}, cs=d.cities||[];
+  var head='<div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase;margin-bottom:10px">Customer by city'
+    +rptInfo('Number of different customers who ordered from each city in the selected date range. The grey number is the order count. Customers are matched by phone number.')
+    +(d.total_customers!=null?' <span style="color:#9090b8;letter-spacing:0;text-transform:none">· '+Number(d.total_customers)+' customers</span>':'')+'</div>';
+  var body;
+  if(S.err){
+    body='<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">Could not load. <span onclick="rptCityLoad()" style="color:#e8220e;font-weight:800;cursor:pointer">Try again</span></div>';
+  }else if(!S.data){
+    body='<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">Loading…</div>';
+  }else if(!cs.length){
+    body='<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">No customers in this range</div>';
+  }else{
+    var mx=Math.max.apply(null,cs.map(function(c){return Number(c.customers)||0;}))||1;
+    body='<div style="max-height:300px;overflow:auto">'+cs.map(function(c){
+      var n=Number(c.customers)||0, pc=Math.min(100,Math.max(4,n/mx*100));
+      return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:#18182b">'
+        +'<span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(c.city||'Unknown')+' <span style="color:#9090b8;font-size:11px;font-weight:700">· '+(Number(c.orders)||0)+' orders</span></span>'
+        +'<span style="flex-shrink:0">'+n+' customers</span></div>'
+        +'<div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:'+pc.toFixed(1)+'%;background:linear-gradient(90deg,#6d8be8,#2f5de0)"></div></div></div>';
+    }).join('')+'</div>';
+  }
+  return head+body;
 }
 
 function exportChart(canvasId, filename){
