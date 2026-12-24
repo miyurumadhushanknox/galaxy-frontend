@@ -2964,8 +2964,7 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
     var whs=warehouses.map(function(w){var n=wStk(p,w.id);return R(e(w.name),N(n),n===0?'#d92020':'');}).join('');
     d.innerHTML=
       '<div class="pm-top"><button class="pm-back" onclick="pmClose()">'+ARROW+'</button><div class="pm-ttl">Product details</div></div>'+
-      '<div class="pm-actions">'+
-        (canAct?'<button class="pm-refill" onclick="pmRefill()">+ Refill stock</button>':'')+
+      '<div class="pm-actions">'+(canAct?'<button class="pm-btn" onclick="pmEdit(\''+id+'\')">✎ Edit</button><button class="pm-btn pm-refill" onclick="pmRefill()">+ Refill</button>':'')+
         '<div class="pm-sw"><span style="color:'+(p.on?'#16a34a':'#9090b8')+'">'+(p.on?'ON':'OFF')+'</span><div class="tgl'+(p.on?' on':'')+'" onclick="pmToggle()" style="'+(canAct?'':'opacity:.4;pointer-events:none')+'"><div class="tgl-dot"></div></div></div>'+
       '</div>'+
       '<div class="pm-body">'+
@@ -3021,6 +3020,25 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
     renderCards();
   }
   init();
+})();
+
+(function(){
+  var s=document.createElement('style');
+  s.textContent='@media(max-width:768px){'
+   +'#m-refill,#m-edit{z-index:500!important}'
+   +'.pm-actions{display:flex!important;align-items:stretch!important;gap:8px!important}'
+   +'.pm-actions>*{flex:1 1 0!important;min-width:0!important;margin:0!important;height:42px!important;box-sizing:border-box!important}'
+   +'.pm-btn{border:1.5px solid #e4e4f0;background:#fff;color:#18182b;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer}'
+   +'.pm-actions .pm-refill{border-radius:10px;font-size:13px}'
+   +'.pm-sw{display:flex!important;align-items:center;justify-content:center;gap:8px;border:1.5px solid #e4e4f0;border-radius:10px;background:#fff}'
+   +'}';
+  document.head.appendChild(s);
+  window.pmEdit=function(id){
+    var p=products.find(function(x){return String(x.id)===String(id);});
+    if(!p)return;
+    _viewId=p.id;
+    editFromView();
+  };
 })();
 
 function pLoad(msg){
