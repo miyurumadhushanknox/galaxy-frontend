@@ -9359,58 +9359,53 @@ function rptCustTable(S){
   S=S||{};
   const rows=S.rows||[], total=Number(S.total)||0;
   const tzn=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
-  const fmt=function(iso){try{return new Date(iso).toLocaleDateString('en-GB',{timeZone:tzn}).replace(/\//g,'.');}catch(e){return '';}};
-  const cols='minmax(0,2.2fr) minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,2.4fr) minmax(0,1.5fr) 70px 112px 96px 64px';
+  const fmtD=function(iso){try{return new Date(iso).toLocaleDateString('en-GB',{timeZone:tzn}).replace(/\//g,'.');}catch(e){return '';}};
+  const fmtT=function(iso){try{return new Date(iso).toLocaleTimeString('en-GB',{timeZone:tzn,hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
+  const cols='minmax(0,1.7fr) minmax(0,1.5fr) minmax(0,2.3fr) 140px 120px 100px 64px';
   const cellSt='font-size:12px;font-weight:700;color:#5b5b86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
   const subSt='font-size:10px;font-weight:700;color:#9090b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
   const TG={new:['New','#2563eb'],returning:['Returning','#16a34a'],mixed:['Mixed','#c07800'],risky:['Risky','#e8220e']};
-  const pill=function(t,c){return '<span style="padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap;background:'+c+'1f;color:'+c+'">'+t+'</span>';};
+  const pill=function(t,c){return '<span style="display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;white-space:nowrap;background:'+c+'1f;color:'+c+'">'+t+'</span>';};
+  const dash='<span style="color:#c0c0d8">—</span>';
   const list=rows.map(function(r){
     const tg=TG[r.tag]||TG.returning;
-    const nm=r.name||'—';
-    const ol=r.order_list||[];
-    const nOrd=Number(r.orders)||0;
-    const pills=ol.map(function(o){
-      const s=(typeof ORDER_STATUSES!=='undefined'?ORDER_STATUSES.find(function(x){return x.key===o.status;}):null)||{};
-      return pill(rptEsc(o.code||'')+' · '+rptEsc(s.label||o.status||''),s.color||'#9090b8');
+    const s=(typeof ORDER_STATUSES!=='undefined'?ORDER_STATUSES.find(function(x){return x.key===r.status;}):null)||{};
+    const its=r.items||[];
+    const itHtml=its.slice(0,3).map(function(i){
+      return '<div style="min-width:0;margin:1px 0"><div style="font-size:12px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+rptEsc(i.name||'')+'">'+rptEsc(i.name||'—')+'</div>'
+        +'<div style="'+subSt+'">'+rptEsc(i.code||'')+' · <span style="color:#e8220e;font-weight:800">× '+(Number(i.qty)||0)+'</span></div></div>';
     }).join('');
-    const more=nOrd>ol.length?'<span style="font-size:10px;font-weight:700;color:#9090b8">+'+(nOrd-ol.length)+' more</span>':'';
-    const prods=(r.products||[]).join(', ');
-    const allT=Number(r.orders_all)||0, bad=Number(r.problem_orders)||0;
-    const sub2=(allT>nOrd?'of '+allT+' all time':'')+(bad>0?(allT>nOrd?' · ':'')+'<span style="color:#e8220e">'+bad+' failed</span>':'');
-    const viewBtn=ol.length?'<span onclick="rptFailView(\''+ol[0].id+'\')" style="padding:3px 10px;border:1.5px solid #e8220e;border-radius:8px;color:#e8220e;font-size:11px;font-weight:800;cursor:pointer">View</span>':'';
+    const moreIt=its.length>3?'<div style="'+subSt+'">+'+(its.length-3)+' more items</div>':'';
     return '<div style="display:grid;grid-template-columns:'+cols+';gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(24,24,43,.07)">'
-      +'<div style="display:flex;align-items:center;gap:12px;min-width:0">'
-      +'<div style="width:46px;height:46px;border-radius:12px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0">'+rptEsc(nm.charAt(0).toUpperCase())+'</div>'
-      +'<div style="min-width:0;flex:1">'
-      +'<div style="display:flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:#18182b"><span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(nm)+'</span>'+pill(tg[0],tg[1])+'</div>'
-      +'<div style="'+cellSt+'">'+rptEsc(r.phone||'—')+'</div></div></div>'
-      +'<div style="min-width:0"><div style="'+cellSt+'">'+rptEsc(r.city||'—')+'</div><div style="'+subSt+'" title="'+rptEsc(r.address||'')+'">'+rptEsc(r.address||'')+'</div></div>'
-      +'<div style="min-width:0"><div style="'+cellSt+'">'+rptEsc(r.phone2||'—')+'</div><div style="'+subSt+'" title="'+rptEsc(r.email||'')+'">'+rptEsc(r.email||'')+'</div></div>'
-      +'<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center">'+(pills||'<span style="'+subSt+'">—</span>')+more+'</div>'
-      +'<div style="'+cellSt+'" title="'+rptEsc(prods)+'">'+rptEsc(prods||'—')+'</div>'
-      +'<div><div style="font-size:14px;font-weight:800;color:#18182b">'+nOrd+'×</div><div style="'+subSt+'">'+sub2+'</div></div>'
-      +'<div style="font-size:14px;font-weight:800;color:#18182b">'+L(r.spent||0)+'</div>'
-      +'<div style="font-size:10px;font-weight:700;color:#9090b8;line-height:1.5">'+fmt(r.last_at)+'</div>'
-      +'<div style="text-align:right">'+viewBtn+'</div></div>';
+      +'<div style="min-width:0"><div style="font-size:14px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(r.name||'—')+'</div>'
+      +'<div style="'+cellSt+'" title="'+rptEsc(r.address||'')+'">'+(r.address?rptEsc(r.address):dash)+'</div>'
+      +'<div style="'+subSt+'">'+(r.city?rptEsc(r.city):'—')+'</div></div>'
+      +'<div style="min-width:0"><div style="'+cellSt+'">'+(r.phone?rptEsc(r.phone):dash)+'</div>'
+      +'<div style="'+cellSt+'">'+(r.phone2?rptEsc(r.phone2):dash)+'</div>'
+      +'<div style="'+subSt+'" title="'+rptEsc(r.email||'')+'">'+(r.email?rptEsc(r.email):'—')+'</div></div>'
+      +'<div style="min-width:0">'+(itHtml||dash)+moreIt+'</div>'
+      +'<div>'+pill(rptEsc(s.label||r.status||''),s.color||'#9090b8')+'<div style="'+subSt+';margin-top:3px">'+rptEsc(r.code||'')+'</div></div>'
+      +'<div>'+pill(tg[0],tg[1])+'<div style="'+subSt+';margin-top:3px">'+(Number(r.orders_all)||0)+' orders in total</div></div>'
+      +'<div><div style="font-size:12px;font-weight:800;color:#18182b">'+fmtD(r.created_at)+'</div><div style="'+subSt+'">'+fmtT(r.created_at)+'</div></div>'
+      +'<div style="text-align:right"><span onclick="rptFailView(\''+r.id+'\')" style="padding:3px 10px;border:1.5px solid #e8220e;border-radius:8px;color:#e8220e;font-size:11px;font-weight:800;cursor:pointer">View</span></div></div>';
   }).join('');
-  const head='<div style="position:sticky;top:0;z-index:2;background:#fff;display:grid;grid-template-columns:'+cols+';gap:12px;padding:6px 4px;font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid rgba(24,24,43,.1)"><div>Customer</div><div>City / address</div><div>2nd phone / email</div><div>Order code &amp; status</div><div>Products bought</div><div>Orders</div><div>Total spent</div><div>Last order</div><div></div></div>';
+  const head='<div style="position:sticky;top:0;z-index:2;background:#fff;display:grid;grid-template-columns:'+cols+';gap:12px;padding:6px 4px;font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.06em;text-transform:uppercase;border-bottom:1.5px solid rgba(24,24,43,.1)"><div>Customer</div><div>Contact</div><div>Product</div><div>Order status</div><div>Behaviour</div><div>Order date</div><div></div></div>';
   let empty='';
   if(!rows.length){
-    empty='<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">'+(S.busy?'Loading…':(S.err?'Could not load customers. <span onclick="rptCustLoad(false)" style="color:#e8220e;font-weight:800;cursor:pointer">Try again</span>':'No customers in this range'))+'</div>';
+    empty='<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">'+(S.busy?'Loading…':(S.err?'Could not load orders. <span onclick="rptCustLoad(false)" style="color:#e8220e;font-weight:800;cursor:pointer">Try again</span>':'No orders in this range'))+'</div>';
   }
   let foot='';
   if(rows.length&&rows.length<total){
     foot='<div style="text-align:center;padding:12px 0 2px"><button onclick="rptCustLoad(true)" '+(S.busy?'disabled ':'')+'style="padding:7px 18px;border:1.5px solid #e8220e;border-radius:10px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:\'Plus Jakarta Sans\',sans-serif">'+(S.busy?'Loading…':'Load more ('+(total-rows.length)+' left)')+'</button></div>';
   }
-  return '<div style="max-height:560px;overflow:auto"><div style="min-width:1280px">'+head+list+empty+'</div></div>'+foot;
+  return '<div style="max-height:600px;overflow:auto"><div style="min-width:1180px">'+head+list+empty+'</div></div>'+foot;
 }
 function rptCustPaint(){
   var el=document.getElementById('rpt-cust-body'); if(!el) return;
   var S=rptCustCur();
   el.innerHTML=rptCustTable(S);
   var c=document.getElementById('rpt-cust-count');
-  if(c) c.textContent=(S&&!S.err&&(S.at||S.rows.length))?('· '+S.total+' customers'):'';
+  if(c) c.textContent=(S&&!S.err&&(S.at||S.rows.length))?('· '+S.total+' orders'):'';
 }
 function rptCustInner(){
   var q=window._rptCustQ||'';
@@ -9436,48 +9431,44 @@ function rptCustMenu(ev){
 }
 document.addEventListener('click',function(){ var m=document.getElementById('rpt-cust-menu'); if(m) m.style.display='none'; });
 async function rptCustExport(kind){
-  var m=document.getElementById('rpt-cust-menu'); if(m) m.style.display='none';
-  if(window._rptCustExporting) return;
-  window._rptCustExporting=true;
   try{
-    toast('Preparing report…','ok');
-    var all=[], off=0, tot=1, guard=0;
-    while(off<tot && guard<50){
-      guard++;
-      var res=await window.GalaxyAPI.OrdersAPI.reportCustomers(rptCustQS(off,1000));
-      tot=Number(res.total)||0;
-      var rs=res.rows||[];
-      if(!rs.length) break;
-      for(var i=0;i<rs.length;i++) all.push(rs[i]);
-      off+=rs.length;
+    var mn=document.getElementById('rpt-cust-menu'); if(mn) mn.style.display='none';
+    toast('Preparing download…','ok');
+    var all=[], off=0, guard=0, total=0;
+    while(guard++<50){
+      var d=await window.GalaxyAPI.OrdersAPI.reportCustomers(rptCustQS(off,1000));
+      var rs=(d&&d.rows)||[]; total=Number(d&&d.total)||0;
+      all=all.concat(rs); off+=rs.length;
+      if(!rs.length||off>=total) break;
     }
-    if(!all.length){ toast('Nothing to export'); return; }
+    if(!all.length){ toast('No orders in this range','err'); return; }
     var tzn=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
     var fd=function(iso){try{return new Date(iso).toLocaleDateString('en-GB',{timeZone:tzn}).replace(/\//g,'.');}catch(e){return '';}};
-    var data=[['Customer','Tag','Phone','2nd phone','Email','City','Address','Orders','Order codes','Order status','Products bought','Total spent','Last order']];
-    all.forEach(function(r){
-      var ol=r.order_list||[];
-      data.push([r.name||'',r.tag||'',r.phone||'',r.phone2||'',r.email||'',r.city||'',r.address||'',Number(r.orders)||0,
-        ol.map(function(o){return o.code;}).join(', '),
-        ol.map(function(o){return rptCustLab(o.status);}).join(', '),
-        (r.products||[]).join(', '),Number(r.spent)||0,r.last_at?fd(r.last_at):'']);
+    var ft=function(iso){try{return new Date(iso).toLocaleTimeString('en-GB',{timeZone:tzn,hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
+    var tagL={new:'New',returning:'Returning',mixed:'Mixed',risky:'Risky'};
+    var head=['Order code','Customer','Address','City','Phone','2nd phone','Email','Products','Product codes','Qty','Order status','Customer behaviour','Order total','Order date','Order time'];
+    var data=all.map(function(r){
+      var it=r.items||[];
+      return [r.code||'',r.name||'',r.address||'',r.city||'',r.phone||'',r.phone2||'',r.email||'',
+        it.map(function(i){return i.name||'';}).join('; '),
+        it.map(function(i){return i.code||'';}).join('; '),
+        it.map(function(i){return Number(i.qty)||0;}).join('; '),
+        rptCustLab(r.status), tagL[r.tag]||'', Number(r.total)||0, fd(r.created_at), ft(r.created_at)];
     });
     var stamp=new Date().toISOString().slice(0,10);
     if(kind==='xlsx'){
       await rptLoadXlsx();
-      var ws=XLSX.utils.aoa_to_sheet(data), wb=XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb,ws,'Customers');
-      XLSX.writeFile(wb,'customers-'+stamp+'.xlsx');
-    } else {
-      var csv=data.map(function(row){return row.map(function(c){var s=String(c).replace(/"/g,'""');return /[",\n]/.test(s)?'"'+s+'"':s;}).join(',');}).join('\n');
+      var ws=XLSX.utils.aoa_to_sheet([head].concat(data));
+      var wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Customer orders');
+      XLSX.writeFile(wb,'customer-orders-'+stamp+'.xlsx');
+    }else{
+      var esc=function(v){v=String(v==null?'':v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+      var csv='\ufeff'+[head].concat(data).map(function(row){return row.map(esc).join(',');}).join('\r\n');
       var a=document.createElement('a');
-      a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
-      a.download='customers-'+stamp+'.csv';
-      document.body.appendChild(a); a.click(); a.remove();
+      a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+      a.download='customer-orders-'+stamp+'.csv'; document.body.appendChild(a); a.click(); a.remove();
     }
-    toast('Report exported!','ok');
-  }catch(e){ console.error('Export failed',e); toast('Export failed. Please try again.'); }
-  finally{ window._rptCustExporting=false; }
+  }catch(e){ toast('Download failed','err'); }
 }
 
 function exportChart(canvasId, filename){
