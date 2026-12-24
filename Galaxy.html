@@ -9596,18 +9596,15 @@ function rptCityStats(){
 }
 function rptCityInner(){
   var itemSt='padding:9px 14px;cursor:pointer;font-size:12px;font-weight:700;color:#18182b';
-  return '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px">'
-    +'<div style="flex:1;min-width:200px">'
-    +'<div style="font-size:19px;font-weight:800;color:#18182b;line-height:1.35">Customer by city'+rptInfo('Revenue generated from each city in the selected date range (cancelled, returned and refunded orders are not counted). Grey text shows the order count and the number of different customers.')+'</div>'
-    +'<input id="rpt-city-q" autocomplete="off" type="text" value="'+rptEsc(window._rptCityQ||'')+'" placeholder="Search city…" oninput="rptCitySearch(this.value)" style="width:100%;max-width:300px;box-sizing:border-box;margin-top:12px;padding:9px 12px;border:1.5px solid rgba(24,24,43,.12);border-radius:10px;font-size:12px;font-weight:600;color:#18182b;background:#fff;outline:none;font-family:\'Plus Jakarta Sans\',sans-serif">'
-    +'</div>'
-    +'<div style="text-align:right;flex-shrink:0">'
-    +'<div id="rpt-city-count">'+rptCityStats()+'</div>'
-    +'<div style="position:relative;display:inline-block;margin-top:8px"><button onclick="rptCityMenu(event)" style="white-space:nowrap;padding:7px 14px;border:1.5px solid #e8220e;border-radius:10px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:\'Plus Jakarta Sans\',sans-serif">Download ▾</button>'
-    +'<div id="rpt-city-menu" style="display:none;position:absolute;right:0;top:38px;z-index:20;min-width:160px;text-align:left;background:#fff;border:1px solid rgba(24,24,43,.1);border-radius:12px;box-shadow:0 8px 24px rgba(24,24,43,.15);overflow:hidden">'
+  return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:10px;align-items:center;margin-bottom:14px">'
+    +'<div style="align-self:start;font-size:19px;font-weight:800;color:#18182b;line-height:1.35">Customer by city'+rptInfo('Revenue generated from each city in the selected date range (cancelled, returned and refunded orders are not counted). Grey text shows the order count and the number of different customers.')+'</div>'
+    +'<div id="rpt-city-count" style="align-self:start;text-align:right">'+rptCityStats()+'</div>'
+    +'<input id="rpt-city-q" autocomplete="off" type="text" value="'+rptEsc(window._rptCityQ||'')+'" placeholder="Search city…" oninput="rptCitySearch(this.value)" style="width:100%;max-width:300px;box-sizing:border-box;padding:9px 12px;border:1.5px solid rgba(24,24,43,.12);border-radius:10px;font-size:12px;font-weight:600;color:#18182b;background:#fff;outline:none;font-family:\'Plus Jakarta Sans\',sans-serif">'
+    +'<div style="position:relative;justify-self:end"><button onclick="rptCityMenu(event)" style="white-space:nowrap;padding:8px 14px;border:1.5px solid #e8220e;border-radius:10px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:\'Plus Jakarta Sans\',sans-serif">Download ▾</button>'
+    +'<div id="rpt-city-menu" style="display:none;position:absolute;right:0;top:40px;z-index:20;min-width:160px;text-align:left;background:#fff;border:1px solid rgba(24,24,43,.1);border-radius:12px;box-shadow:0 8px 24px rgba(24,24,43,.15);overflow:hidden">'
     +'<div onclick="rptCityExport(\'xlsx\')" style="'+itemSt+'">Excel (.xlsx)</div>'
     +'<div onclick="rptCityExport(\'csv\')" style="'+itemSt+';border-top:1px solid rgba(24,24,43,.07)">CSV (.csv)</div></div></div>'
-    +'</div></div>'
+    +'</div>'
     +'<div id="rpt-city-list">'+rptCityList()+'</div>';
 }
 
