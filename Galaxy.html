@@ -2982,6 +2982,22 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
   window.pmToggle=function(){var p=fp(window._pmId);if(p){toggleOn(p.id);detail(p.id);}};
   window.pmRefill=function(){var p=fp(window._pmId);if(p)openRefill(p.id);};
 
+  var pcIO=null;
+  function pcWatch(){
+    if(pcIO){pcIO.disconnect();pcIO=null;}
+    var s=document.getElementById('pc-sentinel');
+    if(!s||!('IntersectionObserver' in window))return;
+    pcIO=new IntersectionObserver(function(en){
+      if(!en[0].isIntersecting)return;
+      pcIO.disconnect();pcIO=null;
+      setTimeout(function(){
+        window._pShown=(window._pShown||50)+50;
+        renderProducts();
+      },250);
+    },{rootMargin:'200px'});
+    pcIO.observe(s);
+  }
+
   function renderCards(){
     var ts=document.querySelector('#page-itemstock .table-scroll');
     if(!ts)return;
@@ -2990,7 +3006,8 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
     if(!mq.matches)return;
     var all=getF(),list=all.slice(0,window._pShown||50);
     c.innerHTML=list.length?list.map(card).join(''):'<div class="pc-empty">'+(window._pSearching?'Loading...':'No products found')+'</div>';
-    if(all.length>list.length)c.innerHTML+='<div class="pc-more" onclick="window._pShown=(window._pShown||50)+50;renderProducts()">Show more</div>';
+    if(all.length>list.length)c.insertAdjacentHTML('beforeend','<div class="pc-more" id="pc-sentinel">Loading...</div>');
+    pcWatch();
     var d=document.getElementById('pm-detail');
     if(d&&d.classList.contains('open')&&window._pmId!=null)detail(window._pmId);
   }
