@@ -9554,7 +9554,7 @@ function rptCityPaint(){
   if(!lst){ var w=document.getElementById('rpt-city'); if(w) w.innerHTML=rptCityInner(); return; }
   lst.innerHTML=rptCityList();
   var c=document.getElementById('rpt-city-count'), S=window._rptCity||{}, d=S.data||{};
-  if(c) c.textContent=(S.data&&!S.err)?((d.cities||[]).length+' cities · '+L(Number(d.total_revenue)||0)+' revenue · '+(Number(d.total_customers)||0)+' customers'):'';
+  if(c) c.innerHTML=rptCityStats();
 }
 function rptCitySearch(v){
   window._rptCityQ=v;
@@ -9588,19 +9588,26 @@ async function rptCityExport(kind){
     }
   }catch(e){ toast('Download failed','err'); }
 }
-function rptCityInner(){
+function rptCityStats(){
   var S=window._rptCity||{}, d=S.data||{};
+  if(!S.data||S.err) return '';
+  var ln=function(v,t){return '<div style="font-size:12px;font-weight:700;color:#9090b8;line-height:1.7"><span style="color:#18182b;font-size:13px;font-weight:800">'+v+'</span> '+t+'</div>';};
+  return ln((d.cities||[]).length,'cities')+ln(L(Number(d.total_revenue)||0),'revenue')+ln(Number(d.total_customers)||0,'customers');
+}
+function rptCityInner(){
   var itemSt='padding:9px 14px;cursor:pointer;font-size:12px;font-weight:700;color:#18182b';
-  var cnt=(S.data&&!S.err)?((d.cities||[]).length+' cities · '+L(Number(d.total_revenue)||0)+' revenue · '+(Number(d.total_customers)||0)+' customers'):'';
-  return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px">'
+  return '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px">'
+    +'<div style="flex:1;min-width:200px">'
     +'<div style="font-size:19px;font-weight:800;color:#18182b">Customer by city'+rptInfo('Revenue generated from each city in the selected date range (cancelled, returned and refunded orders are not counted). Grey text shows the order count and the number of different customers.')+'</div>'
-    +'<div style="display:flex;align-items:center;gap:8px;flex:1;justify-content:flex-end;min-width:0">'
-    +'<input id="rpt-city-q" autocomplete="off" type="text" value="'+rptEsc(window._rptCityQ||'')+'" placeholder="Search city…" oninput="rptCitySearch(this.value)" style="flex:1;min-width:110px;max-width:180px;padding:7px 12px;border:1.5px solid rgba(24,24,43,.12);border-radius:10px;font-size:12px;font-weight:600;color:#18182b;background:#fff;outline:none;font-family:\'Plus Jakarta Sans\',sans-serif">'
-    +'<div style="position:relative"><button onclick="rptCityMenu(event)" style="padding:7px 14px;border:1.5px solid #e8220e;border-radius:10px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:\'Plus Jakarta Sans\',sans-serif">Download ▾</button>'
-    +'<div id="rpt-city-menu" style="display:none;position:absolute;right:0;top:38px;z-index:20;min-width:160px;background:#fff;border:1px solid rgba(24,24,43,.1);border-radius:12px;box-shadow:0 8px 24px rgba(24,24,43,.15);overflow:hidden">'
+    +'<input id="rpt-city-q" autocomplete="off" type="text" value="'+rptEsc(window._rptCityQ||'')+'" placeholder="Search city…" oninput="rptCitySearch(this.value)" style="width:100%;max-width:300px;box-sizing:border-box;margin-top:12px;padding:9px 12px;border:1.5px solid rgba(24,24,43,.12);border-radius:10px;font-size:12px;font-weight:600;color:#18182b;background:#fff;outline:none;font-family:\'Plus Jakarta Sans\',sans-serif">'
+    +'</div>'
+    +'<div style="text-align:right;flex-shrink:0">'
+    +'<div id="rpt-city-count">'+rptCityStats()+'</div>'
+    +'<div style="position:relative;display:inline-block;margin-top:8px"><button onclick="rptCityMenu(event)" style="white-space:nowrap;padding:7px 14px;border:1.5px solid #e8220e;border-radius:10px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:800;cursor:pointer;font-family:\'Plus Jakarta Sans\',sans-serif">Download ▾</button>'
+    +'<div id="rpt-city-menu" style="display:none;position:absolute;right:0;top:38px;z-index:20;min-width:160px;text-align:left;background:#fff;border:1px solid rgba(24,24,43,.1);border-radius:12px;box-shadow:0 8px 24px rgba(24,24,43,.15);overflow:hidden">'
     +'<div onclick="rptCityExport(\'xlsx\')" style="'+itemSt+'">Excel (.xlsx)</div>'
-    +'<div onclick="rptCityExport(\'csv\')" style="'+itemSt+';border-top:1px solid rgba(24,24,43,.07)">CSV (.csv)</div></div></div></div></div>'
-    +'<div id="rpt-city-count" style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:14px">'+cnt+'</div>'
+    +'<div onclick="rptCityExport(\'csv\')" style="'+itemSt+';border-top:1px solid rgba(24,24,43,.07)">CSV (.csv)</div></div></div>'
+    +'</div></div>'
     +'<div id="rpt-city-list">'+rptCityList()+'</div>';
 }
 
