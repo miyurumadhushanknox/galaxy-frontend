@@ -9038,33 +9038,7 @@ function renderReportsPage(){
 
     <!-- Customer details full width -->
     <div class="card" style="padding:14px">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
-        <div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase">Customer details</div>
-        ${exportBtn('cust-table','Customers CSV')}
-      </div>
-      <div class="table-scroll">
-        <table><thead><tr>
-          <th style="min-width:130px">Customer</th>
-          <th style="min-width:110px">Phone</th>
-          <th style="min-width:150px">Email</th>
-          <th style="min-width:90px">City</th>
-          <th style="min-width:110px">Address</th>
-          <th style="min-width:60px">Orders</th>
-          <th style="min-width:200px">Products bought</th>
-          <th style="min-width:100px">Total spent</th>
-        </tr></thead><tbody>
-        ${custData.length?custData.map(c=>`<tr>
-          <td style="font-weight:800;font-size:12px">${c.name}</td>
-          <td style="color:#9090b8;font-size:11px">${c.phone}</td>
-          <td style="color:#9090b8;font-size:11px">${c.email||'—'}</td>
-          <td style="font-size:12px">${c.city}</td>
-          <td style="font-size:11px;color:#9090b8">${c.address||'—'}</td>
-          <td style="font-weight:700">${c.orders}</td>
-          <td style="font-size:11px;color:#9090b8">${(c.products||[]).join(', ')||'—'}</td>
-          <td style="font-weight:700;color:#e8220e">${L(c.spent)}</td>
-        </tr>`).join(''):'<tr><td colspan="8" style="text-align:center;color:#c0c0d8;padding:24px">No customers yet</td></tr>'}
-        </tbody></table>
-      </div>
+      ${rptCustKick()}<div id="rpt-cust">${rptCustInner()}</div>
     </div>`;
   }
 
@@ -9319,6 +9293,183 @@ function drawAllReportCharts(filtOrders,allOrders,cityData,totalRev){
 
 }
 
+}
+// ═══ Reports > Customers: customer details table (calculated inside the database) ═══
+function rptCustRange(){
+  var f=(typeof reportDateFilter!=='undefined')?reportDateFilter:null;
+  var p2=function(n){return (n<10?'0':'')+n;};
+  var fm=function(d){d=new Date(d);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());};
+  if(f&&f.from&&f.to) return {from:fm(f.from),to:fm(f.to)};
+  return {from:'2000-01-01',to:'2100-12-31'};
+}
+function rptCustBase(){var r=rptCustRange();return r.from+'|'+r.to+'|'+(window._rptCustQ||'').trim();}
+function rptCustQS(off,lim){
+  var r=rptCustRange();
+  return '?from='+r.from+'&to='+r.to+'&q='+encodeURIComponent((window._rptCustQ||'').trim())+'&limit='+lim+'&offset='+off;
+}
+function rptCustCur(){var S=window._rptCust;return (S&&S.base===rptCustBase())?S:null;}
+function rptCustKick(){ setTimeout(function(){ rptCustLoad(false); },0); return ''; }
+function rptCustLoad(more){
+  var S;
+  if(more){
+    S=rptCustCur();
+    if(!S||S.busy||S.rows.length>=S.total) return;
+    S.busy=true; rptCustPaint();
+  } else {
+    S=rptCustCur();
+    if(S&&(S.busy||(S.at&&Date.now()-S.at<30000))) return;
+    S={base:rptCustBase(),rows:[],total:0,busy:true,err:false,at:0};
+    window._rptCust=S; rptCustPaint();
+  }
+  var off=more?S.rows.length:0;
+  window.GalaxyAPI.OrdersAPI.reportCustomers(rptCustQS(off,50)).then(function(res){
+    if(window._rptCust!==S) return;
+    S.busy=false; S.err=false; S.at=Date.now();
+    S.total=Number(res.total)||0;
+    S.rows=more?S.rows.concat(res.rows||[]):(res.rows||[]);
+    rptCustPaint();
+  }).catch(function(){
+    if(window._rptCust!==S) return;
+    S.busy=false; S.err=true; rptCustPaint();
+  });
+}
+function rptCustSearch(v){
+  window._rptCustQ=v;
+  clearTimeout(window._rptCustT);
+  window._rptCustT=setTimeout(function(){ rptCustLoad(false); },350);
+}
+function rptCustSt(s){
+  s=String(s||'').toLowerCase();
+  if(s==='delivered') return ['#e8f8ee','#16a34a'];
+  if(/cancel|return|refund/.test(s)) return ['#fde8e8','#d92020'];
+  if(s==='processing') return ['#fff4dc','#c07800'];
+  if(/hold|resched/.test(s)) return ['#f1e8ff','#7c3aed'];
+  if(/deliver|ship|ready/.test(s)) return ['#e8f0ff','#2563eb'];
+  return ['#f0f0f8','#6b6b8f'];
+}
+function rptCustLab(k){
+  var s=(typeof ORDER_STATUSES!=='undefined')?ORDER_STATUSES.find(function(x){return x.key===k;}):null;
+  return s?s.label:(k?String(k).charAt(0).toUpperCase()+String(k).slice(1):'');
+}
+function rptCustTag(t){
+  var m={'new':['#eef2ff','#4f46e5','New'],'returning':['#e8f8ee','#16a34a','Returning'],'mixed':['#fff4dc','#c07800','Mixed'],'risky':['#fde8e8','#d92020','Risky']}[t]||['#f0f0f8','#9090b8',String(t||'')];
+  return '<span style="display:inline-block;margin-top:3px;padding:2px 8px;border-radius:20px;background:'+m[0]+';color:'+m[1]+';font-size:10px;font-weight:800">'+m[2]+'</span>';
+}
+function rptCustTable(S){
+  var E=rptEsc;
+  var msg=function(t){return '<div style="padding:28px;text-align:center;color:#9090b8;font-size:13px;font-weight:600">'+t+'</div>';};
+  if(!S||(S.busy&&!S.rows.length)) return msg('Loading…');
+  if(S.err&&!S.rows.length) return msg('Could not load. <a href="#" onclick="window._rptCust=null;rptCustLoad(false);return false" style="color:#e8220e;font-weight:800">Try again</a>');
+  if(!S.rows.length) return msg('No customers found for this date range');
+  var tzn=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
+  var fd=function(iso){try{return new Date(iso).toLocaleDateString('en-GB',{timeZone:tzn}).replace(/\//g,'.');}catch(e){return '';}};
+  var dash='<span style="color:#c0c0d8">—</span>';
+  var h='<div class="table-scroll"><table><thead><tr>'
+    +'<th style="min-width:150px">Customer</th><th style="min-width:110px">Phone</th><th style="min-width:100px">2nd phone</th>'
+    +'<th style="min-width:140px">Email</th><th style="min-width:90px">City</th><th style="min-width:130px">Address</th>'
+    +'<th style="min-width:60px">Orders</th><th style="min-width:230px">Order code &amp; status</th>'
+    +'<th style="min-width:180px">Products bought</th><th style="min-width:100px">Total spent</th><th style="min-width:90px">Last order</th>'
+    +'</tr></thead><tbody>';
+  S.rows.forEach(function(r){
+    var list=r.order_list||[];
+    var oc=list.map(function(o){
+      var c=rptCustSt(o.status);
+      return '<span style="display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;background:'+c[0]+';color:'+c[1]+';font-size:10.5px;font-weight:800;margin:2px 4px 2px 0;white-space:nowrap">'+E(o.code||'')+' · '+E(rptCustLab(o.status))+'</span>';
+    }).join('');
+    var more=(Number(r.orders)||0)-list.length;
+    if(more>0) oc+='<span style="font-size:10.5px;font-weight:700;color:#9090b8">+'+more+' more</span>';
+    h+='<tr>'
+      +'<td><div style="font-weight:800;font-size:12px">'+E(r.name||'—')+'</div>'+rptCustTag(r.tag)+'</td>'
+      +'<td style="color:#9090b8;font-size:11px">'+(r.phone?E(r.phone):dash)+'</td>'
+      +'<td style="color:#9090b8;font-size:11px">'+(r.phone2?E(r.phone2):dash)+'</td>'
+      +'<td style="color:#9090b8;font-size:11px">'+(r.email?E(r.email):dash)+'</td>'
+      +'<td style="font-size:12px">'+(r.city?E(r.city):dash)+'</td>'
+      +'<td style="color:#9090b8;font-size:11px">'+(r.address?E(r.address):dash)+'</td>'
+      +'<td><span style="padding:2px 8px;border-radius:20px;font-size:11px;font-weight:800;background:#fff8f6;color:#e8220e">'+(Number(r.orders)||0)+'x</span></td>'
+      +'<td>'+oc+'</td>'
+      +'<td style="font-size:11px;color:#9090b8">'+((r.products||[]).map(E).join(', ')||'—')+'</td>'
+      +'<td style="font-weight:700;color:#e8220e">'+L(Number(r.spent)||0)+'</td>'
+      +'<td style="color:#9090b8;font-size:11px">'+(r.last_at?fd(r.last_at):'—')+'</td>'
+      +'</tr>';
+  });
+  h+='</tbody></table></div>';
+  if(S.busy) h+=msg('Loading…');
+  else if(S.rows.length<S.total) h+='<div style="text-align:center;padding:12px"><button onclick="rptCustLoad(true)" style="padding:8px 18px;border:1.5px solid #e8220e;border-radius:10px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer">Load more ('+(S.total-S.rows.length)+' left)</button></div>';
+  return h;
+}
+function rptCustPaint(){
+  var el=document.getElementById('rpt-cust-body'); if(!el) return;
+  var S=rptCustCur();
+  el.innerHTML=rptCustTable(S);
+  var c=document.getElementById('rpt-cust-count');
+  if(c) c.textContent=(S&&!S.err&&(S.at||S.rows.length))?('· '+S.total+' customers'):'';
+}
+function rptCustInner(){
+  var q=window._rptCustQ||'';
+  return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">'
+    +'<div style="font-size:11px;font-weight:800;color:#e8220e;letter-spacing:.07em;text-transform:uppercase">Customer details <span id="rpt-cust-count" style="color:#9090b8;letter-spacing:0;text-transform:none;font-weight:700"></span></div>'
+    +'<div style="position:relative"><button onclick="rptCustMenu(event)" style="padding:8px 16px;border:1.5px solid #e8220e;border-radius:10px;background:#fff8f6;color:#e8220e;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer">Download ▾</button>'
+    +'<div id="rpt-cust-menu" style="display:none;position:absolute;right:0;top:40px;z-index:20;min-width:160px;background:#fff;border:1px solid rgba(24,24,43,.1);border-radius:12px;box-shadow:0 8px 24px rgba(24,24,43,.12);overflow:hidden">'
+    +'<div onclick="rptCustExport(\'xlsx\')" style="padding:9px 14px;cursor:pointer;font-size:12px;font-weight:700;color:#18182b">Excel (.xlsx)</div>'
+    +'<div onclick="rptCustExport(\'csv\')" style="padding:9px 14px;cursor:pointer;font-size:12px;font-weight:700;color:#18182b;border-top:1px solid rgba(24,24,43,.07)">CSV (.csv)</div></div></div></div>'
+    +'<div style="margin-bottom:6px;border-radius:999px;padding:2px;background:linear-gradient(90deg,#4f8df5,#7c3aed,#d946ef)">'
+    +'<div style="display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:0 8px 0 16px;height:44px">'
+    +'<svg viewBox="0 0 24 24" fill="none" style="width:18px;height:18px;flex:none"><circle cx="11" cy="11" r="7" stroke="#6b6b8f" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="#6b6b8f" stroke-width="2" stroke-linecap="round"/></svg>'
+    +'<input id="rpt-cust-in" type="text" autocomplete="off" value="'+rptEsc(q)+'" placeholder="Search customers" oninput="rptCustSearch(this.value)" style="flex:1;min-width:0;border:none;outline:none;font-size:13px;font-weight:600;font-family:inherit;background:transparent;color:#18182b">'
+    +'<div style="width:30px;height:30px;border-radius:50%;background:#f3f1fb;display:flex;align-items:center;justify-content:center;flex:none"><svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M12 2l2.2 6.3 6.3 2.2-6.3 2.2L12 19l-2.2-6.3L3.5 10.5l6.3-2.2z" fill="#7c3aed"/></svg></div>'
+    +'</div></div>'
+    +'<div style="font-size:11px;color:#9090b8;font-weight:600;margin:0 4px 12px">Search by name, phone, city, order code or product. Follows the date range at the top.</div>'
+    +'<div id="rpt-cust-body">'+rptCustTable(rptCustCur())+'</div>';
+}
+function rptCustMenu(ev){
+  ev.stopPropagation();
+  var m=document.getElementById('rpt-cust-menu');
+  if(m) m.style.display=(m.style.display==='block'?'none':'block');
+}
+document.addEventListener('click',function(){ var m=document.getElementById('rpt-cust-menu'); if(m) m.style.display='none'; });
+async function rptCustExport(kind){
+  var m=document.getElementById('rpt-cust-menu'); if(m) m.style.display='none';
+  if(window._rptCustExporting) return;
+  window._rptCustExporting=true;
+  try{
+    toast('Preparing report…','ok');
+    var all=[], off=0, tot=1, guard=0;
+    while(off<tot && guard<50){
+      guard++;
+      var res=await window.GalaxyAPI.OrdersAPI.reportCustomers(rptCustQS(off,1000));
+      tot=Number(res.total)||0;
+      var rs=res.rows||[];
+      if(!rs.length) break;
+      for(var i=0;i<rs.length;i++) all.push(rs[i]);
+      off+=rs.length;
+    }
+    if(!all.length){ toast('Nothing to export'); return; }
+    var tzn=(Intl.DateTimeFormat().resolvedOptions().timeZone)||'UTC';
+    var fd=function(iso){try{return new Date(iso).toLocaleDateString('en-GB',{timeZone:tzn}).replace(/\//g,'.');}catch(e){return '';}};
+    var data=[['Customer','Tag','Phone','2nd phone','Email','City','Address','Orders','Order codes','Order status','Products bought','Total spent','Last order']];
+    all.forEach(function(r){
+      var ol=r.order_list||[];
+      data.push([r.name||'',r.tag||'',r.phone||'',r.phone2||'',r.email||'',r.city||'',r.address||'',Number(r.orders)||0,
+        ol.map(function(o){return o.code;}).join(', '),
+        ol.map(function(o){return rptCustLab(o.status);}).join(', '),
+        (r.products||[]).join(', '),Number(r.spent)||0,r.last_at?fd(r.last_at):'']);
+    });
+    var stamp=new Date().toISOString().slice(0,10);
+    if(kind==='xlsx'){
+      await rptLoadXlsx();
+      var ws=XLSX.utils.aoa_to_sheet(data), wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,ws,'Customers');
+      XLSX.writeFile(wb,'customers-'+stamp+'.xlsx');
+    } else {
+      var csv=data.map(function(row){return row.map(function(c){var s=String(c).replace(/"/g,'""');return /[",\n]/.test(s)?'"'+s+'"':s;}).join(',');}).join('\n');
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+      a.download='customers-'+stamp+'.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    toast('Report exported!','ok');
+  }catch(e){ console.error('Export failed',e); toast('Export failed. Please try again.'); }
+  finally{ window._rptCustExporting=false; }
 }
 
 function exportChart(canvasId, filename){

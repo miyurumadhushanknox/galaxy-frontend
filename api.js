@@ -174,6 +174,7 @@ const OrdersAPI = {
   reportFailed: (qs = '') => apiFetch(`/orders/report-failed${qs}`),
   reportStock: (qs='') => apiFetch(`/orders/report-stock${qs}`),
   reportStockHealth: (qs='') => apiFetch(`/orders/report-stock-health${qs}`),
+  reportCustomers: (qs='') => apiFetch(`/orders/report-customers${qs}`),
   searchPage: (search, limit = 200) => apiFetch(`/orders/page?offset=0&limit=${limit}&search=${encodeURIComponent(search)}`),
   reportWarehouseCapacity: () => apiFetch('/orders/report-warehouse-capacity'),
 
