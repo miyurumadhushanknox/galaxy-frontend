@@ -3043,8 +3043,10 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
 
 (function(){
   var ids=['m-view','m-edit','m-refill','pm-detail'],order=['m-refill','m-edit','pm-detail','m-view'];
-  var was={},skip=0,tm=null;
+  var was={},skip=0,tm=null,cur=null,restoring=false;
   function isOpen(id){var el=document.getElementById(id);return !!(el&&el.classList.contains('open'));}
+
+  // 1) Pop-ups (Product details, Edit, Refill): each one uses a history entry
   function sync(){
     var o=0,c=0;
     ids.forEach(function(id){var n=isOpen(id);if(n&&!was[id]){was[id]=1;o++;}else if(!n&&was[id]){was[id]=0;c++;}});
@@ -3053,7 +3055,22 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
     if(net<0){skip+=1;history.go(net);}
   }
   new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(sync,0);}).observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
-  window.addEventListener('popstate',function(){
+
+  // 2) Pages: every navigate() call uses a history entry
+  var orig=window.navigate;
+  if(typeof orig==='function'){
+    window.navigate=function(page){
+      if(!restoring){
+        if(cur===null){try{history.replaceState({gp:page},'');}catch(e){}}
+        else if(page!==cur){try{history.pushState({gp:page},'');}catch(e){}}
+      }
+      cur=page;
+      return orig.apply(this,arguments);
+    };
+  }
+
+  // 3) One Back handler: close the top pop-up first, otherwise go to the previous page
+  window.addEventListener('popstate',function(ev){
     if(skip>0){skip--;return;}
     for(var i=0;i<order.length;i++){
       var id=order[i];
@@ -3061,8 +3078,13 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
         was[id]=0;
         if(id==='pm-detail'&&window.pmClose)window.pmClose();
         else document.getElementById(id).classList.remove('open');
-        break;
+        return;
       }
+    }
+    var st=ev.state;
+    if(st&&st.gp&&st.gp!==cur&&typeof window.navigate==='function'){
+      restoring=true;
+      try{window.navigate(st.gp);}finally{restoring=false;}
     }
   });
 })();
