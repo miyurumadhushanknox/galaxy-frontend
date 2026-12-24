@@ -3086,7 +3086,7 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
     if(st&&st.base){
       if(armed){armed=false;history.back();return;}
       armed=true;clearTimeout(at);at=setTimeout(function(){armed=false;},2000);
-      history.pushState({gp:cur||'dashboard'},'');
+      history.forward();
       hint();
       return;
     }
