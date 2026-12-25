@@ -9780,7 +9780,7 @@ var RSM_CSS='<style>@media(max-width:768px){'
   +'#rpt-sm .rsm-left>.card:nth-child(2) span[style*="font-size:11px"]{display:none!important}'
   +'#rpt-sm .rsm-grid>.card div[style*="font-size:13px"]{font-size:12px!important}'
   +'}</style>';
-var RPT_OL_COLS='grid-template-columns:minmax(120px,.9fr) minmax(140px,1.1fr) minmax(200px,1.8fr) minmax(100px,.8fr) minmax(110px,.9fr) minmax(90px,.7fr) minmax(110px,.8fr) minmax(90px,.7fr)';
+var RPT_OL_COLS='grid-template-columns:minmax(0,2.3fr) minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.8fr)';
 function rptSmHTML(){ return rptSmKick()+rptOlKick()+RSM_CSS+'<div id="rpt-sm">'+rptSmInner()+'</div>'+rptOlCard(); }
 function rptOlKick(){ setTimeout(function(){ rptOlLoad(); },0); return ''; }
 function rptOlFmtDate(s){
@@ -9794,26 +9794,24 @@ function rptOlChip(st){
   return '<span style="display:inline-block;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;background:'+c[0]+';color:'+c[1]+'">'+rptEsc(t||'-')+'</span>';
 }
 function rptOlRow(o){
-  var it=o.items||[], gr='font-size:11px;font-weight:700;color:#9090b8;margin-top:2px';
-  var th=it.slice(0,3).map(function(p,i){
-    var ml=i?'margin-left:-10px;':'';
-    return p.img?'<img src="'+rptEsc(p.img)+'" style="width:34px;height:34px;border-radius:9px;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 4px rgba(24,24,43,.15);flex-shrink:0;'+ml+'">'
-      :'<div style="width:34px;height:34px;border-radius:9px;background:#fff1ed;color:#e8220e;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-sizing:border-box;flex-shrink:0;'+ml+'">'+rptIni(p.name)+'</div>';
+  var it=o.items||[], gr='font-size:11px;font-weight:700;color:#9090b8;line-height:1.35';
+  var th=it.slice(0,2).map(function(p,i){
+    var ml=i?'margin-left:-12px;':'';
+    return p.img?'<img src="'+rptEsc(p.img)+'" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 4px rgba(24,24,43,.15);flex-shrink:0;'+ml+'">'
+      :'<div style="width:36px;height:36px;border-radius:10px;background:#fff1ed;color:#e8220e;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;box-sizing:border-box;flex-shrink:0;'+ml+'">'+rptIni(p.name)+'</div>';
   }).join('');
-  var tx=it.slice(0,2).map(function(p){
-    return '<div style="font-size:12px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(p.name||'')+' <span style="color:#e8220e">× '+(Number(p.qty)||0)+'</span></div>';
-  }).join('')+(it.length>2?'<div style="'+gr+'">+'+(it.length-2)+' more</div>':'');
+  var names=it.slice(0,2).map(function(p){ return rptEsc(p.name||'')+' <span style="color:#e8220e">× '+(Number(p.qty)||0)+'</span>'; }).join(', ')+(it.length>2?' <span style="color:#9090b8">+'+(it.length-2)+' more</span>':'');
   var disc=Number(o.discount)||0;
   var cell=function(x){ return '<div style="min-width:0">'+x+'</div>'; };
-  return '<div style="display:grid;'+RPT_OL_COLS+';gap:12px;align-items:center;padding:12px 4px;border-top:1.5px solid rgba(24,24,43,.08)">'
-    +cell('<div style="font-size:13px;font-weight:800;color:#18182b">'+rptEsc(o.code||'')+'</div><div style="'+gr+'">'+rptOlFmtDate(o.at)+'</div>')
-    +cell('<div style="font-size:13px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(o.customer||'-')+'</div><div style="'+gr+'">'+rptEsc(o.phone||'')+'</div><div style="'+gr+';white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+rptEsc(o.address||'')+'">'+rptEsc(o.city||'')+'</div>')
-    +cell('<div style="display:flex;align-items:center;gap:10px"><div style="display:flex;flex-shrink:0">'+th+'</div><div style="min-width:0;flex:1">'+tx+'</div></div>')
-    +cell('<div style="font-size:12px;font-weight:800;color:#18182b">'+rptEsc(o.delivery||'-')+'</div><div style="'+gr+'">'+rptEsc(o.payment||'-')+'</div>')
-    +cell('<div style="'+gr+';margin-top:0">Items '+L(Number(o.subtotal)||0)+'</div><div style="'+gr+'">Delivery '+L(Number(o.delivery_fee)||0)+'</div>'+(disc>0?'<div style="font-size:11px;font-weight:700;color:#16a34a;margin-top:2px">Discount -'+L(disc)+'</div>':''))
+  var ell='white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+  return '<div style="display:grid;'+RPT_OL_COLS+';gap:12px;align-items:center;height:64px;box-sizing:border-box;padding:0 4px;border-top:1.5px solid rgba(24,24,43,.08);overflow:hidden">'
+    +cell('<div style="display:flex;align-items:center;gap:10px"><div style="display:flex;flex-shrink:0">'+th+'</div><div style="min-width:0;flex:1"><div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap"><span style="font-size:13px;font-weight:800;color:#18182b">'+rptEsc(o.code||'')+'</span><span style="'+gr+'">'+rptOlFmtDate(o.at)+'</span></div><div style="font-size:12px;font-weight:700;color:#18182b;margin-top:2px;'+ell+'">'+names+'</div></div></div>')
+    +cell('<div style="font-size:13px;font-weight:800;color:#18182b;'+ell+'">'+rptEsc(o.customer||'-')+'</div><div style="'+gr+'">'+rptEsc(o.phone||'')+'</div><div style="'+gr+';'+ell+'" title="'+rptEsc(o.address||'')+'">'+rptEsc(o.city||'')+'</div>')
+    +cell('<div style="font-size:12px;font-weight:800;color:#18182b;'+ell+'">'+rptEsc(o.delivery||'-')+'</div><div style="'+gr+';'+ell+'">'+rptEsc(o.payment||'-')+'</div>')
+    +cell('<div style="'+gr+'">Items '+L(Number(o.subtotal)||0)+'</div><div style="'+gr+'">Delivery '+L(Number(o.delivery_fee)||0)+'</div>'+(disc>0?'<div style="font-size:11px;font-weight:700;color:#16a34a;line-height:1.35">Discount -'+L(disc)+'</div>':''))
     +cell('<div style="font-size:14px;font-weight:900;color:#18182b;white-space:nowrap">'+L(Number(o.total)||0)+'</div>')
-    +cell(rptOlChip(o.status)+(o.reason?'<div style="font-size:11px;font-weight:700;color:#dc2626;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="'+rptEsc(o.reason)+'">'+rptEsc(o.reason)+'</div>':''))
-    +cell('<div style="font-size:12px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(o.by||'-')+'</div>')
+    +cell(rptOlChip(o.status)+(o.reason?'<div style="font-size:11px;font-weight:700;color:#dc2626;margin-top:2px;'+ell+'" title="'+rptEsc(o.reason)+'">'+rptEsc(o.reason)+'</div>':''))
+    +cell('<div style="font-size:12px;font-weight:800;color:#18182b;'+ell+'">'+rptEsc(o.by||'-')+'</div>')
     +'</div>';
 }
 function rptOlBody(){
@@ -9822,12 +9820,22 @@ function rptOlBody(){
   if(S.err) return msg('Could not load. <span onclick="rptOlLoad()" style="color:#e8220e;font-weight:800;cursor:pointer">Try again</span>');
   if(!rows.length) return msg(S.busy?'Loading…':(S.q?'No orders match "'+rptEsc(S.q)+'"':'No orders in this range'));
   var lbl='font-size:11px;font-weight:800;color:#9090b8;text-transform:uppercase;letter-spacing:.4px';
-  var head='<div style="display:grid;'+RPT_OL_COLS+';gap:12px;padding:0 4px 8px"><div style="'+lbl+'">Order</div><div style="'+lbl+'">Customer</div><div style="'+lbl+'">Products</div><div style="'+lbl+'">Delivery / payment</div><div style="'+lbl+'">Amounts</div><div style="'+lbl+'">Total</div><div style="'+lbl+'">Status</div><div style="'+lbl+'">Added by</div></div>';
-  var more=rows.length<tot?'<button type="button" onclick="rptOlLoad(true)" style="height:36px;border:1.5px solid rgba(24,24,43,.18);background:#fff;border-radius:12px;padding:0 16px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer">'+(S.busy?'Loading…':'Show more')+'</button>':'';
-  return '<div style="overflow-x:auto"><div style="min-width:1080px">'+head+rows.map(rptOlRow).join('')+'</div></div>'
-    +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1.5px solid rgba(24,24,43,.08)"><span style="font-size:12px;font-weight:700;color:#9090b8">Showing '+rows.length+' of '+tot.toLocaleString('en-US')+' orders</span>'+more+'</div>';
+  var head='<div style="display:grid;'+RPT_OL_COLS+';gap:12px;padding:0 4px 8px"><div style="'+lbl+'">Order / products</div><div style="'+lbl+'">Customer</div><div style="'+lbl+'">Delivery / payment</div><div style="'+lbl+'">Amounts</div><div style="'+lbl+'">Total</div><div style="'+lbl+'">Status</div><div style="'+lbl+'">Added by</div></div>';
+  var ld=(S.busy&&rows.length<tot)?'<div style="text-align:center;padding:12px;font-size:12px;font-weight:700;color:#9090b8">Loading…</div>':'';
+  return '<div id="rpt-ol-scroll" onscroll="rptOlScroll(this)" style="max-height:640px;overflow-y:auto;padding-right:4px"><div style="position:sticky;top:0;z-index:2;background:#fff">'+head+'</div>'+rows.map(rptOlRow).join('')+ld+'</div>'
+    +'<div style="padding-top:12px;border-top:1.5px solid rgba(24,24,43,.08);font-size:12px;font-weight:700;color:#9090b8">Showing '+rows.length+' of '+tot.toLocaleString('en-US')+' orders</div>';
 }
-function rptOlPaint(){ var el=document.getElementById('rpt-ol-body'); if(el) el.innerHTML=rptOlBody(); }
+function rptOlScroll(el){
+  var S=window._rptOl||{};
+  if(S.busy||!S.rows||S.rows.length>=(Number(S.total)||0)) return;
+  if(el.scrollTop+el.clientHeight>=el.scrollHeight-150) rptOlLoad(true);
+}
+function rptOlPaint(){
+  var el=document.getElementById('rpt-ol-body'); if(!el) return;
+  var sc=document.getElementById('rpt-ol-scroll'), top=sc?sc.scrollTop:0;
+  el.innerHTML=rptOlBody();
+  var s2=document.getElementById('rpt-ol-scroll'); if(s2&&top) s2.scrollTop=top;
+}
 async function rptOlLoad(more){
   var S=window._rptOl||(window._rptOl={q:'',rows:[],total:0});
   var r=rptCityRange(), base='?from='+r.from+'&to='+r.to, key=base+'|'+(S.q||'');
