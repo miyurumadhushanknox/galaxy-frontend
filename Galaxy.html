@@ -2579,41 +2579,41 @@ tbody tr:hover .row-actions{display:flex}
 
 <!-- DATE RANGE MODAL -->
 <div class="modal-bg" id="m-daterange">
-  <div style="background:#fff;border-radius:18px;width:860px;max-width:97vw;box-shadow:0 8px 48px rgba(0,0,0,.15);animation:mIn .18s ease;overflow:hidden">
+  <div style="background:#fff;border-radius:22px;width:920px;max-width:97vw;box-shadow:0 12px 56px rgba(0,0,0,.18);animation:mIn .18s ease;overflow:hidden">
     <div style="display:flex">
       <!-- Left presets -->
-      <div style="width:200px;flex-shrink:0;border-right:1px solid #f0f0f6;padding:20px 0">
+      <div style="width:216px;flex-shrink:0;border-right:1px solid #f0f0f6;padding:22px 12px;box-sizing:border-box">
         <div id="dr-presets"></div>
       </div>
       <!-- Right calendars -->
-      <div style="flex:1;padding:20px 24px">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px">
-          <button onclick="drNavMonth(-1)" style="width:30px;height:30px;border-radius:8px;border:1.5px solid #e4e4f0;background:#fff;cursor:pointer;font-size:16px;color:#18182b;display:flex;align-items:center;justify-content:center">&lsaquo;</button>
-          <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div style="flex:1;min-width:0;padding:26px 32px 24px;display:flex;flex-direction:column;box-sizing:border-box">
+        <div style="position:relative;display:flex;align-items:center;height:34px;margin-bottom:18px">
+          <button onclick="drNavMonth(-1)" style="position:absolute;left:0;top:0;width:34px;height:34px;border-radius:10px;border:1.5px solid #e4e4f0;background:#fff;cursor:pointer;font-size:17px;color:#18182b;display:flex;align-items:center;justify-content:center;z-index:2">&lsaquo;</button>
+          <div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:32px">
             <div style="display:flex;align-items:center;gap:6px;justify-content:center">
-              <select id="dr-m1" onchange="drRender()" style="border:none;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif"></select>
-              <select id="dr-y1" onchange="drRender()" style="border:none;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif"></select>
+              <select id="dr-m1" onchange="drRender()" style="border:none;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;outline:none;background:transparent;field-sizing:content;font-family:'Plus Jakarta Sans',sans-serif"></select>
+              <select id="dr-y1" onchange="drRender()" style="border:none;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;outline:none;background:transparent;field-sizing:content;font-family:'Plus Jakarta Sans',sans-serif"></select>
             </div>
             <div style="display:flex;align-items:center;gap:6px;justify-content:center">
-              <select id="dr-m2" onchange="drRender()" style="border:none;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif"></select>
-              <select id="dr-y2" onchange="drRender()" style="border:none;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;outline:none;background:transparent;font-family:'Plus Jakarta Sans',sans-serif"></select>
+              <select id="dr-m2" onchange="drRender()" style="border:none;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;outline:none;background:transparent;field-sizing:content;font-family:'Plus Jakarta Sans',sans-serif"></select>
+              <select id="dr-y2" onchange="drRender()" style="border:none;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;outline:none;background:transparent;field-sizing:content;font-family:'Plus Jakarta Sans',sans-serif"></select>
             </div>
           </div>
-          <button onclick="drNavMonth(1)" style="width:30px;height:30px;border-radius:8px;border:1.5px solid #e4e4f0;background:#fff;cursor:pointer;font-size:16px;color:#18182b;display:flex;align-items:center;justify-content:center">&rsaquo;</button>
+          <button onclick="drNavMonth(1)" style="position:absolute;right:0;top:0;width:34px;height:34px;border-radius:10px;border:1.5px solid #e4e4f0;background:#fff;cursor:pointer;font-size:17px;color:#18182b;display:flex;align-items:center;justify-content:center;z-index:2">&rsaquo;</button>
         </div>
         <!-- Two calendar grids -->
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:18px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:22px">
           <div id="dr-cal1"></div>
           <div id="dr-cal2"></div>
         </div>
-        <!-- Selected range display -->
-        <div style="display:flex;align-items:center;gap:10px;padding:12px;background:#f8f8fc;border-radius:10px;margin-bottom:6px">
-          <span style="font-size:11px;font-weight:700;color:#9090b8">Selected:</span>
-          <span id="dr-range-label" style="font-size:13px;font-weight:700;color:#18182b">—</span>
-        </div>
-        <div style="display:flex;justify-content:flex-end;gap:10px">
-          <button onclick="document.getElementById('m-daterange').classList.remove('open')" style="padding:10px 22px;border:1.5px solid #e4e4f0;border-radius:10px;background:#fff;color:#7a7a9a;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Cancel</button>
-          <button onclick="drApply()" style="padding:10px 22px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Update</button>
+        <!-- Selected range + buttons -->
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:auto;padding-top:18px;border-top:1px solid #f0f0f6">
+          <div style="flex:1 1 220px;min-width:0;display:flex;align-items:center;gap:10px;padding:11px 16px;background:#f8f8fc;border-radius:12px">
+            <span style="font-size:11px;font-weight:700;color:#9090b8">Selected:</span>
+            <span id="dr-range-label" style="font-size:13px;font-weight:700;color:#18182b">—</span>
+          </div>
+          <button onclick="document.getElementById('m-daterange').classList.remove('open')" style="padding:11px 24px;border:1.5px solid #e4e4f0;border-radius:12px;background:#fff;color:#7a7a9a;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Cancel</button>
+          <button onclick="drApply()" style="padding:11px 26px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Update</button>
         </div>
       </div>
     </div>
@@ -5763,7 +5763,7 @@ function drBuildCal(yr,mo){
     const isFrom=drSelFrom&&cur.getTime()===new Date(drSelFrom.getFullYear(),drSelFrom.getMonth(),drSelFrom.getDate()).getTime();
     const isTo=drSelTo&&cur.getTime()===new Date(drSelTo.getFullYear(),drSelTo.getMonth(),drSelTo.getDate()).getTime();
     const inRange=drSelFrom&&drSelTo&&cur>drSelFrom&&cur<drSelTo;
-    let style='width:30px;height:30px;border-radius:50%;border:none;cursor:pointer;font-size:13px;font-weight:600;margin:1px auto;display:flex;align-items:center;justify-content:center;font-family:Plus Jakarta Sans,sans-serif;transition:all .12s;';
+    let style='width:34px;height:34px;border-radius:50%;border:none;cursor:pointer;font-size:13px;font-weight:600;margin:1px auto;display:flex;align-items:center;justify-content:center;font-family:Plus Jakarta Sans,sans-serif;transition:all .12s;';
     if(isFrom||isTo) style+='background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-weight:800;';
     else if(inRange) style+='background:#fff0ec;color:#e8220e;';
     else style+='background:transparent;color:#18182b;';
