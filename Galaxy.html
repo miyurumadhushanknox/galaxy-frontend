@@ -10087,6 +10087,7 @@ function rptOlpOpenPicker(){
     var n=new Date();
     drLabel=(rptOlpYmd(new Date(n.getFullYear(),n.getMonth(),1))===P.from&&rptOlpYmd(n)===P.to)?'This month':'Custom';
     drSet(new Date(P.from+'T00:00:00'),new Date(P.to+'T00:00:00'));
+    drRenderPresets();
   }
 }
 function rptOlpHook(){
