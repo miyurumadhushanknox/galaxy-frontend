@@ -9758,11 +9758,27 @@ function rptSmInner(){
   var msg=function(t){return rptSmCard('<div style="text-align:center;color:#c0c0d8;padding:30px;font-size:12px">'+t+'</div>');};
   if(S.err) return head+msg('Could not load. <span onclick="rptSmLoad()" style="color:#e8220e;font-weight:800;cursor:pointer">Try again</span>');
   if(!d) return head+msg('Loading…');
-  return head+'<div style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;align-items:stretch;margin-bottom:14px">'
-    +'<div style="display:flex;flex-direction:column;gap:14px;min-width:0">'+rptSmGauge(d)+rptSmCities(d)+'</div>'
+    return head+'<div class="rsm-grid" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;align-items:stretch;margin-bottom:14px">'
+    +'<div class="rsm-left" style="display:flex;flex-direction:column;gap:14px;min-width:0">'+rptSmGauge(d)+rptSmCities(d)+'</div>'
     +rptSmTop(d)+'</div>';
 }
-function rptSmHTML(){ return rptSmKick()+'<div id="rpt-sm">'+rptSmInner()+'</div>'; }
+var RSM_CSS='<style>@media(max-width:768px){'
+  +'#rpt-sm>div[style*="font-size:22px"]{font-size:18px!important;margin:4px 0 10px!important}'
+  +'#rpt-sm .rsm-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}'
+  +'#rpt-sm .rsm-left{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important}'
+  +'#rpt-sm .card{padding:12px!important}'
+  +'#rpt-sm .card>div[style*="font-size:19px"]{font-size:14px!important;margin-bottom:6px!important}'
+  +'#rpt-sm .rsm-left>.card:nth-child(1)>div:nth-child(2){max-width:150px!important}'
+  +'#rpt-sm .rsm-left>.card:nth-child(1) div[style*="font-size:30px"]{font-size:20px!important}'
+  +'#rpt-sm .rsm-left>.card:nth-child(1) div[style*="font-size:12px"]{font-size:10px!important}'
+  +'#rpt-sm .rsm-left>.card:nth-child(1) div[style*="font-size:13px"]{font-size:11px!important}'
+  +'#rpt-sm .rsm-left>.card:nth-child(2)>div:nth-child(2){display:none!important}'
+  +'#rpt-sm .rsm-left>.card:nth-child(2)>div:nth-child(3){height:192px!important;padding-right:6px!important}'
+  +'#rpt-sm .rsm-left>.card:nth-child(2) div[style*="font-size:13px"]{font-size:11px!important}'
+  +'#rpt-sm .rsm-left>.card:nth-child(2) span[style*="font-size:11px"]{display:none!important}'
+  +'#rpt-sm .rsm-grid>.card div[style*="font-size:13px"]{font-size:12px!important}'
+  +'}</style>';
+function rptSmHTML(){ return rptSmKick()+RSM_CSS+'<div id="rpt-sm">'+rptSmInner()+'</div>'; }
 
 function cityLev(a,b){
   var m=a.length,n=b.length,d=[],i,j;
