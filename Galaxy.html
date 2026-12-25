@@ -9917,7 +9917,7 @@ function rptOlpKey(e){ if(e.key==='Escape') rptOlCloseP(); }
 function rptOlCloseP(){ var e=document.getElementById('rpt-olp'); if(e) e.remove(); document.removeEventListener('keydown',rptOlpKey); window._rptOlP=null; }
 function rptOlOpenPage(){
   if(document.getElementById('rpt-olp')) return;
-  var r=rptCityRange();
+  var r=window._olpRange||{from:'2000-01-01',to:'2100-12-31'};
   window._rptOlP={q:'',rows:[],total:0,from:r.from,to:r.to,label:rptOlpLabel(r.from,r.to)};
   var d=document.createElement('div'); d.id='rpt-olp';
   d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;display:flex;flex-direction:column;background:linear-gradient(135deg,#fdeede,#fbe6ee 50%,#dff1fb);overflow:hidden';
@@ -10072,6 +10072,7 @@ function rptOlpFit(d){
 function rptOlpPicked(a,b){
   var P=window._rptOlP; if(!P) return;
   P.from=rptOlpYmd(a); P.to=rptOlpYmd(b); P.label=rptOlpLabel(P.from,P.to);
+  window._olpRange={from:P.from,to:P.to};
   var l=document.getElementById('rptp-drlbl'); if(l) l.textContent=P.label;
   rptOlpLoad();
 }
