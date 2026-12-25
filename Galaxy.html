@@ -9678,8 +9678,8 @@ function rptSmCityRows(d){
   return all.map(function(c){
     var v=Number(c.rev)||0, n=Number(c.orders)||0;
     var tag=c._sg?'<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;background:#f1e8ff;color:#7c3aed;margin-left:6px">Suggested</span>':'';
-    return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(c.city||'Unknown')+' <span style="font-size:11px;font-weight:700;color:#9090b8">· '+n+' order'+(n===1?'':'s')+'</span>'+tag+'</span><span style="flex-shrink:0">'+L(v)+'</span></div>'
-      +'<div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:'+Math.max(4,Math.round(v/mx*100))+'%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div></div>';
+    return '<div style="height:64px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid rgba(24,24,43,.07)"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(c.city||'Unknown')+' <span style="font-size:11px;font-weight:700;color:#9090b8">· '+n+' order'+(n===1?'':'s')+'</span>'+tag+'</span><span style="flex-shrink:0">'+L(v)+'</span></div>'
+      +'<div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:7px"><div style="height:6px;border-radius:6px;width:'+Math.max(4,Math.round(v/mx*100))+'%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div></div>';
   }).join('');
 }
 function rptSmCitySearch(v){
@@ -9708,17 +9708,20 @@ async function rptSmCityExport(kind){
 }
 function rptSmCities(d){
   var S=window._rptSm||{};
-  var bar='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">'
-    +'<div style="position:relative;flex:1;max-width:240px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#9090b8" stroke-width="2.4" stroke-linecap="round" style="position:absolute;left:11px;top:50%;transform:translateY(-50%)"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
-    +'<input type="text" value="'+rptEsc(S.q||'')+'" oninput="rptSmCitySearch(this.value)" placeholder="Search city" style="width:100%;box-sizing:border-box;border:1.5px solid rgba(24,24,43,.13);border-radius:10px;padding:8px 12px 8px 33px;font-size:13px;font-weight:700;color:#18182b;outline:none;background:#fff"></div>'
-    +'<div style="position:relative;flex-shrink:0"><button type="button" onclick="rptSmCityMenu(event)" style="border:1.5px solid rgba(24,24,43,.13);background:#fff;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer">Download ▾</button>'
-    +'<div id="rpt-sm-dl" style="display:none;position:absolute;right:0;top:100%;margin-top:4px;z-index:20;background:#fff;border:1.5px solid rgba(24,24,43,.13);border-radius:10px;box-shadow:0 8px 20px rgba(24,24,43,.12);overflow:hidden;min-width:120px">'
-    +'<div onclick="rptSmCityExport(\'xlsx\')" style="padding:9px 14px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer">Excel (.xlsx)</div>'
-    +'<div onclick="rptSmCityExport(\'csv\')" style="padding:9px 14px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer;border-top:1px solid rgba(24,24,43,.08)">CSV (.csv)</div>'
+  var inp='width:100%;box-sizing:border-box;height:40px;border:1.5px solid rgba(24,24,43,.12);border-radius:12px;padding:0 12px 0 36px;font-size:13px;font-weight:700;color:#18182b;outline:none;background:#f6f6fa';
+  var btn='height:40px;display:flex;align-items:center;gap:7px;border:1.5px solid rgba(24,24,43,.18);background:#fff;border-radius:12px;padding:0 14px;font-size:13px;font-weight:800;color:#18182b;cursor:pointer';
+  var bar='<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">'
+    +'<div style="position:relative;flex:1;min-width:0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#6b6b8d" stroke-width="2.4" stroke-linecap="round" style="position:absolute;left:12px;top:50%;transform:translateY(-50%)"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
+    +'<input type="text" value="'+rptEsc(S.q||'')+'" oninput="rptSmCitySearch(this.value)" onfocus="this.style.borderColor=\'rgba(24,24,43,.4)\'" onblur="this.style.borderColor=\'rgba(24,24,43,.12)\'" placeholder="Search city" style="'+inp+'"></div>'
+    +'<div style="position:relative;flex-shrink:0"><button type="button" onclick="rptSmCityMenu(event)" style="'+btn+'"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#18182b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Export</button>'
+    +'<div id="rpt-sm-dl" style="display:none;position:absolute;right:0;top:100%;margin-top:4px;z-index:20;background:#fff;border:1.5px solid rgba(24,24,43,.13);border-radius:12px;box-shadow:0 8px 20px rgba(24,24,43,.12);overflow:hidden;min-width:130px">'
+    +'<div onclick="rptSmCityExport(\'xlsx\')" style="padding:10px 14px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer">Excel (.xlsx)</div>'
+    +'<div onclick="rptSmCityExport(\'csv\')" style="padding:10px 14px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer;border-top:1px solid rgba(24,24,43,.08)">CSV (.csv)</div>'
     +'</div></div></div>';
-  var list='<div id="rpt-sm-citylist" style="max-height:300px;overflow:auto;padding-right:10px">'+rptSmCityRows(d)+'</div>';
+  var list='<div id="rpt-sm-citylist" style="height:512px;overflow:auto;padding-right:10px">'+rptSmCityRows(d)+'</div>';
   return rptSmCard(rptSmHd('Sales by city','Revenue from each city in the selected date range. Cancelled, returned and refunded orders are not counted.')+bar+list,'flex:1');
 }
+
 function rptSmTop(d){
   var P=d.products||[];
   var hd=rptSmHd('Top selling products','Best sellers in the selected date range, ranked by units sold. Cancelled, returned and refunded orders are not counted.');
@@ -9742,12 +9745,12 @@ function rptSmTop(d){
   var rows=P.slice(3).map(function(p,i){
     var img=p.img?'<img src="'+rptEsc(p.img)+'" style="width:40px;height:40px;border-radius:10px;object-fit:cover;flex-shrink:0">'
       :'<div style="width:40px;height:40px;border-radius:10px;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0">'+rptIni(p.name)+'</div>';
-    return '<div style="display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1.5px solid rgba(24,24,43,.08)">'
+    return '<div style="display:flex;align-items:center;gap:12px;height:64px;box-sizing:border-box;padding:0 4px;border-top:1.5px solid rgba(24,24,43,.08)">'
       +'<span style="width:24px;height:24px;border-radius:50%;background:#fff1ed;color:#e8220e;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0">'+(i+4)+'</span>'+img
       +'<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(p.name)+'</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">'+(Number(p.qty)||0)+' sold</div></div>'
       +'<div style="text-align:right;white-space:nowrap;flex-shrink:0"><div style="font-size:13px;font-weight:800;color:#18182b">'+L(Number(p.rev)||0)+'</div><div style="font-size:11px;font-weight:800;color:#16a34a;margin-top:2px">Profit '+L(Number(p.profit)||0)+'</div></div></div>';
   }).join('');
-  return rptSmCard(hd+podium+(rows?'<div style="flex:1;min-height:150px;position:relative;margin-top:6px"><div style="position:absolute;left:0;right:0;top:0;bottom:0;overflow:auto;padding-right:6px">'+rows+'</div></div>':''));
+  return rptSmCard(hd+podium+(rows?'<div style="max-height:512px;overflow:auto;margin-top:6px;padding-right:6px">'+rows+'</div>':''));
 }
 function rptSmInner(){
   var S=window._rptSm||{}, d=S.data;
