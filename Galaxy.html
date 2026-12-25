@@ -9634,9 +9634,9 @@ function cityMatch(name,q){
     var w=qw[k], ok=false;
     if(name.indexOf(w)>-1) continue;
     if(w.length<3) return 0;
-    var tol=w.length>=6?2:1;
+    var tol=w.length>=9?3:(w.length>=6?2:1);
     for(var j=0;j<nw.length&&!ok;j++){
-      if(cityLev(nw[j],w)<=tol||cityLev(nw[j].slice(0,w.length),w)<=1) ok=true;
+    if(cityLev(nw[j],w)<=tol||cityLev(nw[j].slice(0,w.length),w)<=tol) ok=true;
     }
     if(!ok) return 0;
   }
