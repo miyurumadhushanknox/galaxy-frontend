@@ -9612,6 +9612,76 @@ function rptCityInner(){
     +'<div id="rpt-city-list">'+rptCityList()+'</div>';
 }
 
+function cityPickTxt(){
+  var sel=document.getElementById('c-city'), t=document.getElementById('c-city-txt');
+  if(!sel||!t) return;
+  var o=sel.options[sel.selectedIndex];
+  var txt=(o&&sel.value)?o.text:'Select city';
+  if(t.textContent!==txt) t.textContent=txt;
+}
+function cityPickBuild(q){
+  var sel=document.getElementById('c-city'), lst=document.getElementById('c-city-list');
+  if(!sel||!lst) return;
+  q=String(q||'').trim().toLowerCase();
+  var h='';
+  for(var i=0;i<sel.options.length;i++){
+    var o=sel.options[i];
+    if(!o.value) continue;
+    if(q && o.text.toLowerCase().indexOf(q)<0) continue;
+    var on=(o.value===sel.value), bg=on?'#fff8f6':'transparent';
+    var tx=o.text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    h+='<div data-i="'+i+'" style="padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:'+(on?800:600)+';color:#18182b;background:'+bg+'" onmouseover="this.style.background=\'#f4f4fb\'" onmouseout="this.style.background=\''+bg+'\'">'+tx+'</div>';
+  }
+  lst.innerHTML=h||'<div style="padding:12px;text-align:center;color:#c0c0d8;font-size:12px">No city matches</div>';
+}
+function cityPickClose(){ var p=document.getElementById('c-city-pop'); if(p) p.style.display='none'; }
+function cityPickToggle(){
+  var p=document.getElementById('c-city-pop'); if(!p) return;
+  if(p.style.display==='block'){ p.style.display='none'; return; }
+  p.style.display='block';
+  var q=document.getElementById('c-city-q'); if(q){ q.value=''; }
+  cityPickBuild('');
+  if(q) q.focus();
+}
+function cityPick(i){
+  var sel=document.getElementById('c-city'); if(!sel) return;
+  sel.selectedIndex=i;
+  sel.dispatchEvent(new Event('change',{bubbles:true}));
+  cityPickClose();
+  cityPickTxt();
+}
+function cityPickInit(){
+  var sel=document.getElementById('c-city'), box=document.getElementById('city-field');
+  if(!sel||!box||sel._cp) return;
+  sel._cp=1;
+  sel.style.display='none';
+  var btn=document.createElement('div');
+  btn.id='c-city-btn';
+  btn.onclick=cityPickToggle;
+  btn.style.cssText='width:100%;box-sizing:border-box;padding:10px 12px 10px 34px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:\'Plus Jakarta Sans\',sans-serif;font-weight:600;color:#18182b;background:#fff;cursor:pointer;display:flex;justify-content:space-between;align-items:center;line-height:18px';
+  btn.innerHTML='<span id="c-city-txt">Select city</span><span style="color:#9090b8;font-size:10px">▾</span>';
+  var pop=document.createElement('div');
+  pop.id='c-city-pop';
+  pop.style.cssText='display:none;position:absolute;left:0;right:0;top:46px;z-index:50;background:#fff;border:1.5px solid #e4e4f0;border-radius:10px;box-shadow:0 8px 24px rgba(24,24,43,.15);padding:8px';
+  pop.innerHTML='<input id="c-city-q" autocomplete="off" placeholder="Search city…" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid #e4e4f0;border-radius:8px;font-size:13px;font-weight:600;color:#18182b;outline:none;font-family:\'Plus Jakarta Sans\',sans-serif"><div id="c-city-list" style="max-height:220px;overflow:auto;margin-top:6px"></div>';
+  box.appendChild(btn);
+  box.appendChild(pop);
+  var q=document.getElementById('c-city-q'), lst=document.getElementById('c-city-list');
+  q.oninput=function(){ cityPickBuild(q.value); };
+  q.onkeydown=function(e){
+    if(e.key==='Escape'){ cityPickClose(); }
+    else if(e.key==='Enter'){ e.preventDefault(); var d=lst.querySelector('[data-i]'); if(d) cityPick(+d.getAttribute('data-i')); }
+  };
+  lst.addEventListener('click',function(e){
+    var d=e.target.closest('[data-i]'); if(d) cityPick(+d.getAttribute('data-i'));
+  });
+  document.addEventListener('click',function(e){ if(!box.contains(e.target)) cityPickClose(); });
+  setInterval(cityPickTxt,400);
+  cityPickTxt();
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',cityPickInit); else cityPickInit();
+setTimeout(cityPickInit,1500);
+
 function exportChart(canvasId, filename){
   // Try CSV export based on canvasId
   exportReport(canvasId.includes('city')||canvasId.includes('prod')||canvasId.includes('trend')?'sales':canvasId.includes('stock')?'stock':canvasId.includes('order')?'orders':'customers', filename);
