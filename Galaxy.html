@@ -9532,9 +9532,16 @@ function rptCityPaint(){
 
 function rptCityFiltered(){
   var S=window._rptCity||{}, cs=(S.data&&S.data.cities)||[];
-  var q=String(window._rptCityQ||'').trim().toLowerCase();
-  return q?cs.filter(function(c){return String(c.city||'').toLowerCase().indexOf(q)>-1;}):cs;
+  var q=String(window._rptCityQ||'').trim();
+  if(!q) return cs;
+  var ex=[], sg=[];
+  cs.forEach(function(c){
+    var m=cityMatch(c.city||'',q);
+    if(m===1) ex.push(c); else if(m===2) sg.push(Object.assign({},c,{_sg:true}));
+  });
+  return ex.concat(sg);
 }
+
 function rptCityList(){
   var S=window._rptCity||{}, all=(S.data&&S.data.cities)||[];
   var msg=function(t){return '<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">'+t+'</div>';};
@@ -9547,7 +9554,7 @@ function rptCityList(){
   return '<div style="max-height:360px;overflow:auto;padding-right:12px">'+cs.map(function(c){
     var rv=Number(c.revenue)||0, pc=Math.min(100,Math.max(4,rv/mx*100));
     return '<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;font-weight:800;color:#18182b">'
-      +'<span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(c.city||'Unknown')+' <span style="color:#9090b8;font-size:11px;font-weight:700">· '+(Number(c.orders)||0)+' orders · '+(Number(c.customers)||0)+' customers</span></span>'
+      +'<span style="min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(c.city||'Unknown')+(c._sg?' <span style="padding:1px 7px;border-radius:20px;font-size:10px;font-weight:800;background:#f3edff;color:#7c3aed">Suggested</span>':'')+' <span style="color:#9090b8;font-size:11px;font-weight:700">· '+(Number(c.orders)||0)+' orders · '+(Number(c.customers)||0)+' customers</span></span>'
       +'<span style="flex-shrink:0">'+L(rv)+'</span></div>'
       +'<div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:'+pc.toFixed(1)+'%;background:linear-gradient(90deg,#6d8be8,#2f5de0)"></div></div></div>';
   }).join('')+'</div>';
@@ -9612,6 +9619,30 @@ function rptCityInner(){
     +'<div id="rpt-city-list">'+rptCityList()+'</div>';
 }
 
+function cityLev(a,b){
+  var m=a.length,n=b.length,d=[],i,j;
+  for(i=0;i<=m;i++){d[i]=[i];}
+  for(j=1;j<=n;j++){d[0][j]=j;}
+  for(i=1;i<=m;i++){for(j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1));}}
+  return d[m][n];
+}
+function cityMatch(name,q){
+  name=String(name||'').toLowerCase(); q=String(q||'').trim().toLowerCase();
+  if(!q||name.indexOf(q)>-1) return 1;
+  var nw=name.split(/\s+/), qw=q.split(/\s+/);
+  for(var k=0;k<qw.length;k++){
+    var w=qw[k], ok=false;
+    if(name.indexOf(w)>-1) continue;
+    if(w.length<3) return 0;
+    var tol=w.length>=6?2:1;
+    for(var j=0;j<nw.length&&!ok;j++){
+      if(cityLev(nw[j],w)<=tol||cityLev(nw[j].slice(0,w.length),w)<=1) ok=true;
+    }
+    if(!ok) return 0;
+  }
+  return 2;
+}
+
 function cityPickTxt(){
   var sel=document.getElementById('c-city'), t=document.getElementById('c-city-txt');
   if(!sel||!t) return;
@@ -9623,15 +9654,20 @@ function cityPickBuild(q){
   var sel=document.getElementById('c-city'), lst=document.getElementById('c-city-list');
   if(!sel||!lst) return;
   q=String(q||'').trim().toLowerCase();
-  var h='';
+  var ex=[], sg=[];
   for(var i=0;i<sel.options.length;i++){
     var o=sel.options[i];
     if(!o.value) continue;
-    if(q && o.text.toLowerCase().indexOf(q)<0) continue;
-    var on=(o.value===sel.value), bg=on?'#fff8f6':'transparent';
-    var tx=o.text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
-    h+='<div data-i="'+i+'" style="padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:'+(on?800:600)+';color:#18182b;background:'+bg+'" onmouseover="this.style.background=\'#f4f4fb\'" onmouseout="this.style.background=\''+bg+'\'">'+tx+'</div>';
+    var m=cityMatch(o.text,q);
+    if(m===1) ex.push([i,0]); else if(m===2) sg.push([i,1]);
   }
+  var h='';
+  ex.concat(sg).forEach(function(p){
+    var o=sel.options[p[0]], on=(o.value===sel.value), bg=on?'#fff8f6':'transparent';
+    var tx=o.text.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    var tag=p[1]?' <span style="padding:1px 7px;border-radius:20px;font-size:10px;font-weight:800;background:#f3edff;color:#7c3aed">Suggested</span>':'';
+    h+='<div data-i="'+p[0]+'" style="padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:'+(on?800:600)+';color:#18182b;background:'+bg+'" onmouseover="this.style.background=\'#f4f4fb\'" onmouseout="this.style.background=\''+bg+'\'">'+tx+tag+'</div>';
+  });
   lst.innerHTML=h||'<div style="padding:12px;text-align:center;color:#c0c0d8;font-size:12px">No city matches</div>';
 }
 function cityPickClose(){ var p=document.getElementById('c-city-pop'); if(p) p.style.display='none'; }
