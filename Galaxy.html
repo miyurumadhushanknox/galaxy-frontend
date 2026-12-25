@@ -9718,8 +9718,8 @@ function rptSmCities(d){
     +'<div onclick="rptSmCityExport(\'xlsx\')" style="padding:10px 14px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer">Excel (.xlsx)</div>'
     +'<div onclick="rptSmCityExport(\'csv\')" style="padding:10px 14px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer;border-top:1px solid rgba(24,24,43,.08)">CSV (.csv)</div>'
     +'</div></div></div>';
-  var list='<div id="rpt-sm-citylist" style="height:384px;overflow:auto;padding-right:10px">'+rptSmCityRows(d)+'</div>';
-  return rptSmCard(rptSmHd('Sales by city','Revenue from each city in the selected date range. Cancelled, returned and refunded orders are not counted.')+bar+list,'flex:1');
+  var list='<div id="rpt-sm-citylist" style="height:256px;overflow:auto;padding-right:10px">'+rptSmCityRows(d)+'</div>';
+  return rptSmCard(rptSmHd('Sales by city','Revenue from each city in the selected date range. Cancelled, returned and refunded orders are not counted.')+bar+list,'flex:0 0 auto');
 }
 
 function rptSmTop(d){
@@ -9752,6 +9752,13 @@ function rptSmTop(d){
   }).join('');
   return rptSmCard(hd+podium+(rows?'<div style="display:flex;flex-direction:column;flex:1 1 auto;margin-top:6px;overflow:auto;padding-right:6px">'+rows+'</div>':''));
 }
+
+function rptSmViewAll(){
+  return '<div class="rsm-vall" onclick="rptOlOpenPage()" style="flex:1 1 auto;display:flex;min-height:100px;cursor:pointer">'
+    +rptSmCard('<div style="font-size:19px;font-weight:800;color:#18182b">View All Orders →</div><div style="font-size:12px;font-weight:700;color:#9090b8;margin-top:4px">Every order with search, date range and export</div>','flex:1;display:flex;flex-direction:column;justify-content:center')
+    +'</div>';
+}
+
 function rptSmInner(){
   var S=window._rptSm||{}, d=S.data;
   var head='<div style="font-size:22px;font-weight:800;color:#18182b;margin:6px 0 12px">Sales movement</div>';
@@ -9759,12 +9766,13 @@ function rptSmInner(){
   if(S.err) return head+msg('Could not load. <span onclick="rptSmLoad()" style="color:#e8220e;font-weight:800;cursor:pointer">Try again</span>');
   if(!d) return head+msg('Loading…');
     return head+'<div class="rsm-grid" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;align-items:stretch;margin-bottom:14px">'
-    +'<div class="rsm-left" style="display:flex;flex-direction:column;gap:14px;min-width:0">'+rptSmGauge(d)+rptSmCities(d)+'</div>'
+    +'<div class="rsm-left" style="display:flex;flex-direction:column;gap:14px;min-width:0">'+rptSmGauge(d)+rptSmCities(d)+rptSmViewAll()+'</div>'
     +rptSmTop(d)+'</div>';
 }
 var RSM_CSS='<style>@media(max-width:768px){'
   +'#rpt-sm>div[style*="font-size:22px"]{font-size:18px!important;margin:4px 0 10px!important}'
   +'#rpt-sm .rsm-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}'
+  +'#rpt-sm .rsm-left>.rsm-vall{grid-column:1 / -1!important;min-height:0!important}'
   +'#rpt-sm .rsm-left{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important}'
   +'#rpt-sm .card{padding:12px!important}'
   +'#rpt-sm .card>div[style*="font-size:19px"]{font-size:14px!important;margin-bottom:6px!important}'
@@ -9781,7 +9789,7 @@ var RSM_CSS='<style>@media(max-width:768px){'
   +'#rpt-sm .rsm-grid>.card div[style*="font-size:13px"]{font-size:12px!important}'
   +'}</style>';
 var RPT_OL_COLS='grid-template-columns:minmax(0,2.3fr) minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.8fr)';
-function rptSmHTML(){ return rptSmKick()+RSM_CSS+'<div id="rpt-sm">'+rptSmInner()+'</div>'+rptOlCard(); }
+function rptSmHTML(){ return rptSmKick()+RSM_CSS+'<div id="rpt-sm">'+rptSmInner()+'</div>'; }
 function rptOlKick(){ setTimeout(function(){ rptOlLoad(); },0); return ''; }
 function rptOlFmtDate(s){
   try{ return new Date(s).toLocaleString('en-GB',{timeZone:'Asia/Colombo',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).replace(',',' ·'); }catch(e){ return ''; }
