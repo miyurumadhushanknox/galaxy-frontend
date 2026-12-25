@@ -9668,15 +9668,56 @@ function rptSmGauge(d){
   }
   return rptSmCard(rptSmHd('Sales comparison','Orders and revenue in the selected date range, compared with the period of the same length right before it. Revenue does not count cancelled, returned or refunded orders.')+body);
 }
-function rptSmCities(d){
-  var cs=d.cities||[];
-  var mx=cs.length?(Number(cs[0].rev)||1):1;
-  var list=cs.length?'<div style="max-height:300px;overflow:auto;padding-right:10px">'+cs.map(function(c){
+function rptSmCityRows(d){
+  var S=window._rptSm||{}, q=String(S.q||'').trim(), cs=d.cities||[];
+  var mx=cs.length?(Number(cs[0].rev)||1):1, ex=[], fz=[];
+  if(q){ cs.forEach(function(c){ var m=cityMatch(c.city||'',q); if(m===1) ex.push(c); else if(m===2) fz.push(c); }); }
+  else ex=cs;
+  var all=ex.concat(fz.map(function(c){ return Object.assign({},c,{_sg:true}); }));
+  if(!all.length) return '<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">'+(q?'No city matches "'+rptEsc(q)+'"':'No city sales in this range')+'</div>';
+  return all.map(function(c){
     var v=Number(c.rev)||0, n=Number(c.orders)||0;
-    return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(c.city||'Unknown')+' <span style="font-size:11px;font-weight:700;color:#9090b8">· '+n+' order'+(n===1?'':'s')+'</span></span><span style="flex-shrink:0">'+L(v)+'</span></div>'
+    var tag=c._sg?'<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;background:#f1e8ff;color:#7c3aed;margin-left:6px">Suggested</span>':'';
+    return '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18182b"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(c.city||'Unknown')+' <span style="font-size:11px;font-weight:700;color:#9090b8">· '+n+' order'+(n===1?'':'s')+'</span>'+tag+'</span><span style="flex-shrink:0">'+L(v)+'</span></div>'
       +'<div style="height:6px;border-radius:6px;background:rgba(24,24,43,.08);margin-top:5px"><div style="height:6px;border-radius:6px;width:'+Math.max(4,Math.round(v/mx*100))+'%;background:linear-gradient(90deg,#f08a4b,#e8220e)"></div></div></div>';
-  }).join('')+'</div>':'<div style="text-align:center;color:#c0c0d8;padding:24px;font-size:12px">No city sales in this range</div>';
-  return rptSmCard(rptSmHd('Sales by city','Revenue from each city in the selected date range. Cancelled, returned and refunded orders are not counted.')+list,'flex:1');
+  }).join('');
+}
+function rptSmCitySearch(v){
+  var S=window._rptSm||(window._rptSm={}); S.q=v;
+  var el=document.getElementById('rpt-sm-citylist'); if(el&&S.data) el.innerHTML=rptSmCityRows(S.data);
+}
+function rptSmCityMenu(ev){
+  if(ev) ev.stopPropagation();
+  var m=document.getElementById('rpt-sm-dl'); if(!m) return;
+  var open=m.style.display==='block'; m.style.display=open?'none':'block';
+  if(!open) setTimeout(function(){ document.addEventListener('click',function h(){ var x=document.getElementById('rpt-sm-dl'); if(x) x.style.display='none'; document.removeEventListener('click',h); }); },0);
+}
+async function rptSmCityExport(kind){
+  var d=(window._rptSm||{}).data; if(!d) return;
+  var m=document.getElementById('rpt-sm-dl'); if(m) m.style.display='none';
+  var rows=[['City','Revenue','Orders']].concat((d.cities||[]).map(function(c){ return [c.city||'Unknown',Number(c.rev)||0,Number(c.orders)||0]; }));
+  if(kind==='xlsx'){
+    try{ await rptLoadXlsx(); }catch(e){}
+    if(window.XLSX){
+      var ws=XLSX.utils.aoa_to_sheet(rows), wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,ws,'Sales by city'); XLSX.writeFile(wb,'Sales-by-city.xlsx'); return;
+    }
+  }
+  var csv=rows.map(function(r){ return r.map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'})); a.download='Sales-by-city.csv'; a.click();
+}
+function rptSmCities(d){
+  var S=window._rptSm||{};
+  var bar='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">'
+    +'<div style="position:relative;flex:1;max-width:240px"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="#9090b8" stroke-width="2.4" stroke-linecap="round" style="position:absolute;left:11px;top:50%;transform:translateY(-50%)"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
+    +'<input type="text" value="'+rptEsc(S.q||'')+'" oninput="rptSmCitySearch(this.value)" placeholder="Search city" style="width:100%;box-sizing:border-box;border:1.5px solid rgba(24,24,43,.13);border-radius:10px;padding:8px 12px 8px 33px;font-size:13px;font-weight:700;color:#18182b;outline:none;background:#fff"></div>'
+    +'<div style="position:relative;flex-shrink:0"><button type="button" onclick="rptSmCityMenu(event)" style="border:1.5px solid rgba(24,24,43,.13);background:#fff;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer">Download ▾</button>'
+    +'<div id="rpt-sm-dl" style="display:none;position:absolute;right:0;top:100%;margin-top:4px;z-index:20;background:#fff;border:1.5px solid rgba(24,24,43,.13);border-radius:10px;box-shadow:0 8px 20px rgba(24,24,43,.12);overflow:hidden;min-width:120px">'
+    +'<div onclick="rptSmCityExport(\'xlsx\')" style="padding:9px 14px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer">Excel (.xlsx)</div>'
+    +'<div onclick="rptSmCityExport(\'csv\')" style="padding:9px 14px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer;border-top:1px solid rgba(24,24,43,.08)">CSV (.csv)</div>'
+    +'</div></div></div>';
+  var list='<div id="rpt-sm-citylist" style="max-height:300px;overflow:auto;padding-right:10px">'+rptSmCityRows(d)+'</div>';
+  return rptSmCard(rptSmHd('Sales by city','Revenue from each city in the selected date range. Cancelled, returned and refunded orders are not counted.')+bar+list,'flex:1');
 }
 function rptSmTop(d){
   var P=d.products||[];
@@ -9706,7 +9747,7 @@ function rptSmTop(d){
       +'<div style="min-width:0;flex:1"><div style="font-size:13px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+rptEsc(p.name)+'</div><div style="font-size:11px;font-weight:700;color:#9090b8;margin-top:2px">'+(Number(p.qty)||0)+' sold</div></div>'
       +'<div style="text-align:right;white-space:nowrap;flex-shrink:0"><div style="font-size:13px;font-weight:800;color:#18182b">'+L(Number(p.rev)||0)+'</div><div style="font-size:11px;font-weight:800;color:#16a34a;margin-top:2px">Profit '+L(Number(p.profit)||0)+'</div></div></div>';
   }).join('');
-  return rptSmCard(hd+podium+(rows?'<div style="margin-top:6px;max-height:260px;overflow:auto;padding-right:6px">'+rows+'</div>':''));
+  return rptSmCard(hd+podium+(rows?'<div style="flex:1;min-height:150px;position:relative;margin-top:6px"><div style="position:absolute;left:0;right:0;top:0;bottom:0;overflow:auto;padding-right:6px">'+rows+'</div></div>':''));
 }
 function rptSmInner(){
   var S=window._rptSm||{}, d=S.data;
