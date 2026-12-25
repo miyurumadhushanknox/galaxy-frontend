@@ -2618,8 +2618,44 @@ tbody tr:hover .row-actions{display:flex}
       </div>
     </div>
   </div>
+  <!-- Mobile bottom sheet (phones only) -->
+  <div id="drm-sheet">
+    <div id="drm-list" style="display:none;flex-direction:column;min-height:0">
+      <div style="position:relative;padding:18px 20px;text-align:center;border-bottom:1px solid #f0f0f6;font-size:16px;font-weight:800;color:#18182b">Filter by date
+        <button type="button" onclick="drmClose()" style="position:absolute;right:14px;top:12px;width:34px;height:34px;border:none;background:#f5f5fa;border-radius:50%;font-size:18px;color:#7a7a9a;cursor:pointer">&times;</button>
+      </div>
+      <div id="drm-items" style="overflow-y:auto;padding:8px 12px;-webkit-overflow-scrolling:touch"></div>
+      <div onclick="drmShow('cal')" style="margin:0 12px;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #f0f0f6;display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:800;color:#18182b;cursor:pointer">Custom date range <span style="font-size:22px;color:#9090b8;line-height:1">&rsaquo;</span></div>
+    </div>
+    <div id="drm-calv" style="display:none;flex-direction:column;min-height:0">
+      <div style="position:relative;padding:18px 20px;text-align:center;border-bottom:1px solid #f0f0f6;font-size:16px;font-weight:800;color:#18182b">
+        <button type="button" onclick="drmShow('list')" style="position:absolute;left:14px;top:12px;width:34px;height:34px;border:none;background:#f5f5fa;border-radius:50%;font-size:18px;color:#7a7a9a;cursor:pointer">&lsaquo;</button>Filter by date
+        <button type="button" onclick="drmClose()" style="position:absolute;right:14px;top:12px;width:34px;height:34px;border:none;background:#f5f5fa;border-radius:50%;font-size:18px;color:#7a7a9a;cursor:pointer">&times;</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid #f0f0f6">
+        <div><div id="drm-sum" style="font-size:16px;font-weight:800;color:#18182b">—</div><div id="drm-days" style="font-size:12px;font-weight:700;color:#9090b8;margin-top:2px"></div></div>
+        <button type="button" onclick="drCustom()" style="padding:9px 18px;border:1.5px solid #e4e4f0;border-radius:11px;background:#fff;color:#7a7a9a;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit">Clear</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:22px;padding:14px 0 6px">
+        <button type="button" onclick="drmNav(-1)" style="width:34px;height:34px;border-radius:10px;border:1.5px solid #e4e4f0;background:#fff;cursor:pointer;font-size:17px;color:#18182b">&lsaquo;</button>
+        <div id="drm-month" style="min-width:130px;text-align:center;font-size:15px;font-weight:800;color:#18182b"></div>
+        <button type="button" onclick="drmNav(1)" style="width:34px;height:34px;border-radius:10px;border:1.5px solid #e4e4f0;background:#fff;cursor:pointer;font-size:17px;color:#18182b">&rsaquo;</button>
+      </div>
+      <div id="drm-cal" style="padding:6px 16px 8px;overflow-y:auto"></div>
+      <div id="drm-chips" style="display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-top:1px solid #f0f0f6"></div>
+      <div style="padding:6px 16px calc(16px + env(safe-area-inset-bottom))">
+        <button type="button" onclick="drmDone()" style="width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit">Done</button>
+      </div>
+    </div>
+  </div>
+  <style>
+  #drm-sheet{display:none}
+  @media(max-width:768px){
+    #m-daterange>div:first-of-type{display:none!important}
+    #drm-sheet{display:flex;flex-direction:column;position:fixed;left:0;right:0;bottom:0;max-height:90vh;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.18);z-index:2;font-family:'Plus Jakarta Sans',sans-serif;overflow:hidden}
+  }
+  </style>
 </div>
-
 <!-- VIEW ORDER MODAL -->
     <div class="modal-bg" id="m-vieworder">
       <div onclick="event.stopPropagation()" style="background:#fff;border-radius:18px;width:860px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,0.18);padding:0">
@@ -10111,6 +10147,65 @@ openDateRange=function(){
   }
   return _origOpenDR.apply(this,arguments);
 };
+
+var _drmY=0,_drmM=0;
+const _drmMonths=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function drmIs(){ return !!(window.matchMedia&&window.matchMedia('(max-width:768px)').matches); }
+function drmFmtD(d){ return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}); }
+function drmFmtR(a,b){ if(!a) return 'Select a date range'; if(!b) return drmFmtD(a)+' – …'; return a.toDateString()===b.toDateString()?drmFmtD(a):drmFmtD(a)+' – '+drmFmtD(b); }
+function drmShow(v){
+  window._drmView=v;
+  var l=document.getElementById('drm-list'),c=document.getElementById('drm-calv');
+  if(!l||!c) return;
+  l.style.display=v==='list'?'flex':'none';
+  c.style.display=v==='cal'?'flex':'none';
+  if(v==='cal'){ var b=drSelTo||drSelFrom||new Date(); _drmY=b.getFullYear(); _drmM=b.getMonth(); drLabel='Custom'; }
+  drmPaint();
+}
+function drmPaint(){ if(window._drmView==='cal') drmCal(); else drmList(); }
+function drmList(){
+  var box=document.getElementById('drm-items'); if(!box) return;
+  var k={f:drSelFrom,t:drSelTo,y:drViewYear,m:drViewMonth,s:drSelecting,l:drLabel};
+  var cf=k.f?k.f.toDateString():'', ct=k.t?k.t.toDateString():'';
+  var html='';
+  window._drmBusy=true;
+  try{
+    DR_PRESETS.forEach(function(p,i){
+      if(p.label==='Custom') return;
+      p.fn();
+      var on=!!(drSelFrom&&drSelTo&&drSelFrom.toDateString()===cf&&drSelTo.toDateString()===ct);
+      html+='<div onclick="drmPick('+i+')" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;margin-bottom:4px;cursor:pointer;background:'+(on?'#fff0ec':'transparent')+'"><div><div style="font-size:14px;font-weight:800;color:'+(on?'#e8220e':'#18182b')+'">'+p.label+'</div><div style="font-size:12px;font-weight:600;color:#9090b8;margin-top:2px">'+drmFmtR(drSelFrom,drSelTo)+'</div></div><span style="flex-shrink:0;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid '+(on?'#e8220e':'#d6d6e6')+';display:flex;align-items:center;justify-content:center">'+(on?'<span style="width:10px;height:10px;border-radius:50%;background:#e8220e"></span>':'')+'</span></div>';
+    });
+  }catch(e){}
+  drSelFrom=k.f;drSelTo=k.t;drViewYear=k.y;drViewMonth=k.m;drSelecting=k.s;drLabel=k.l;
+  var m1=document.getElementById('dr-m1'),y1=document.getElementById('dr-y1');
+  if(m1) m1.value=drViewMonth; if(y1) y1.value=drViewYear;
+  window._drmBusy=false;
+  box.innerHTML=html;
+  _origDrRender();
+}
+function drmCal(){
+  var s=document.getElementById('drm-sum'); if(!s) return;
+  s.textContent=drmFmtR(drSelFrom,drSelTo);
+  var n=(drSelFrom&&drSelTo)?Math.round((new Date(drSelTo.getFullYear(),drSelTo.getMonth(),drSelTo.getDate())-new Date(drSelFrom.getFullYear(),drSelFrom.getMonth(),drSelFrom.getDate()))/86400000)+1:0;
+  document.getElementById('drm-days').textContent=n?('Selected '+n+(n===1?' day':' days')):'Tap a start date, then an end date';
+  document.getElementById('drm-month').textContent=_drmMonths[_drmM]+' '+_drmY;
+  document.getElementById('drm-cal').innerHTML=drBuildCal(_drmY,_drmM);
+  var ch=document.getElementById('drm-chips');
+  if(ch&&!ch.children.length){
+    var want={'Today':1,'Yesterday':1,'Last 7 days':1,'Last 30 days':1,'This week':1,'Last week':1,'This month':1,'Last month':1};
+    DR_PRESETS.forEach(function(p,i){ if(want[p.label]) ch.innerHTML+='<button type="button" onclick="drmChip('+i+')" style="flex-shrink:0;white-space:nowrap;padding:9px 14px;border:1.5px solid #e4e4f0;border-radius:11px;background:#fff;color:#18182b;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">'+p.label+'</button>'; });
+  }
+}
+function drmPick(i){ var p=DR_PRESETS[i]; drLabel=p.label; p.fn(); drApply(); }
+function drmChip(i){ var p=DR_PRESETS[i]; drLabel=p.label; p.fn(); var b=drSelTo||drSelFrom; if(b){ _drmY=b.getFullYear(); _drmM=b.getMonth(); } drmPaint(); }
+function drmNav(d){ _drmM+=d; if(_drmM<0){_drmM=11;_drmY--;} if(_drmM>11){_drmM=0;_drmY++;} drmCal(); }
+function drmDone(){ if(!drSelFrom||!drSelTo){ toast('Select an end date','err'); return; } drApply(); }
+function drmClose(){ var m=document.getElementById('m-daterange'); if(m) m.classList.remove('open'); }
+const _origDrRender=drRender;
+drRender=function(){ _origDrRender.apply(this,arguments); if(!window._drmBusy&&window._drmView&&drmIs()) drmPaint(); };
+const _origOpenDR2=openDateRange;
+openDateRange=function(){ var r=_origOpenDR2.apply(this,arguments); if(drmIs()) drmShow('list'); return r; };
 
 function cityLev(a,b){
   var m=a.length,n=b.length,d=[],i,j;
