@@ -9918,7 +9918,7 @@ function rptOlpKey(e){ if(e.key==='Escape') rptOlCloseP(); }
 function rptOlCloseP(){ var e=document.getElementById('rpt-olp'); if(e) e.remove(); document.removeEventListener('keydown',rptOlpKey); window._rptOlP=null; }
 function rptOlOpenPage(){
   if(document.getElementById('rpt-olp')) return;
-  var r=window._olpRange||{from:'2000-01-01',to:'2100-12-31'};
+  var _n=new Date(), r={from:rptOlpYmd(new Date(_n.getFullYear(),_n.getMonth(),1)),to:rptOlpYmd(_n)};
   window._rptOlP={q:'',rows:[],total:0,from:r.from,to:r.to,label:rptOlpLabel(r.from,r.to)};
   var d=document.createElement('div'); d.id='rpt-olp';
   d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9000;display:flex;flex-direction:column;background:linear-gradient(135deg,#fdeede,#fbe6ee 50%,#dff1fb);overflow:hidden';
@@ -10082,12 +10082,34 @@ function rptOlpOpenPicker(){
   var m=document.getElementById('m-daterange');
   if(m) m.style.setProperty('z-index','9500','important');
   openDateRange();
+  var P=window._rptOlP;
+  if(P&&P.from>'2001-01-01'){
+    var n=new Date();
+    drLabel=(rptOlpYmd(new Date(n.getFullYear(),n.getMonth(),1))===P.from&&rptOlpYmd(n)===P.to)?'This month':'Custom';
+    drSet(new Date(P.from+'T00:00:00'),new Date(P.to+'T00:00:00'));
+  }
 }
 function rptOlpHook(){
   var lb=document.getElementById('rptp-drlbl');
   var bt=lb&&lb.closest('[onclick]');
   if(bt) bt.onclick=function(e){ if(e&&e.stopPropagation) e.stopPropagation(); rptOlpOpenPicker(); };
 }
+
+const _origOpenDR=openDateRange;
+openDateRange=function(){
+  if(window._rptPickMode){
+    const f=(typeof reportDateFilter!=='undefined')?reportDateFilter:null;
+    const n=new Date();
+    if(f&&f.from&&f.to){
+      drSelFrom=new Date(f.from); drSelTo=new Date(f.to); drSelecting=false;
+      const a=new Date(n.getFullYear(),n.getMonth(),1);
+      drLabel=(f.from.toDateString()===a.toDateString()&&f.to.toDateString()===n.toDateString())?'This month':'Custom';
+    } else {
+      drSelFrom=new Date(2020,0,1); drSelTo=new Date(n); drSelecting=false; drLabel='Maximum';
+    }
+  }
+  return _origOpenDR.apply(this,arguments);
+};
 
 function cityLev(a,b){
   var m=a.length,n=b.length,d=[],i,j;
