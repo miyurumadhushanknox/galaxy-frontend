@@ -10171,7 +10171,7 @@ function drmList(){
   window._drmBusy=true;
   try{
     DR_PRESETS.forEach(function(p,i){
-      if(p.label==='Custom') return;
+      if({'Custom':1,'Today and yesterday':1,'Last week':1,'Last 14 days':1,'Last 28 days':1,'Last month':1}[p.label]) return;
       p.fn();
       var on=!!(drSelFrom&&drSelTo&&drSelFrom.toDateString()===cf&&drSelTo.toDateString()===ct);
       html+='<div onclick="drmPick('+i+')" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;margin-bottom:4px;cursor:pointer;background:'+(on?'#fff0ec':'transparent')+'"><div><div style="font-size:14px;font-weight:800;color:'+(on?'#e8220e':'#18182b')+'">'+p.label+'</div><div style="font-size:12px;font-weight:600;color:#9090b8;margin-top:2px">'+drmFmtR(drSelFrom,drSelTo)+'</div></div><span style="flex-shrink:0;width:22px;height:22px;border-radius:50%;box-sizing:border-box;border:2px solid '+(on?'#e8220e':'#d6d6e6')+';display:flex;align-items:center;justify-content:center">'+(on?'<span style="width:10px;height:10px;border-radius:50%;background:#e8220e"></span>':'')+'</span></div>';
