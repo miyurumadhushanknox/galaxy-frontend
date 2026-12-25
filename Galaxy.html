@@ -10033,6 +10033,7 @@ function rptOlpCards(rows,tot,P){
   var ld=(P.busy&&rows.length<tot)?'<div style="text-align:center;padding:12px;font-size:12px;font-weight:700;color:#9090b8">Loading…</div>':'';
   return '<div id="rptp-scroll" onscroll="rptOlpScroll(this)" style="flex:1;min-height:0;overflow-y:auto">'+h+ld+'<div style="padding:4px 0 8px;font-size:12px;font-weight:700;color:#9090b8;text-align:center">Showing '+rows.length+' of '+tot.toLocaleString('en-US')+' orders</div></div>';
 }
+
 function rptOlpOdClose(){ var e=document.getElementById('rpt-odp'); if(e) e.remove(); }
 async function rptOlpOpenOrder(i){
   var P=window._rptOlP; if(!P||!P.rows||!P.rows[i]) return;
@@ -10044,7 +10045,13 @@ async function rptOlpOpenOrder(i){
     +'<div id="rpt-odb" style="flex:1;min-height:0;overflow-y:auto;padding:0 12px 24px;-webkit-overflow-scrolling:touch"><div style="padding:60px 20px;text-align:center;color:#9090b8;font-size:13px;font-weight:700">Loading order…</div></div>';
   document.body.appendChild(d);
   try{
-    var raw=await window.GalaxyAPI.OrdersAPI.get(row.id);
+    var raw=null;
+    try{
+      var r=await window.GalaxyAPI.OrdersAPI.searchPage(row.code,20);
+      var arr=Array.isArray(r)?r:((r&&r.orders)||[]);
+      raw=arr.find(function(x){ return x.id===row.id||x.order_code===row.code; })||null;
+    }catch(e0){}
+    if(!raw) raw=await window.GalaxyAPI.OrdersAPI.get(row.id);
     var b=document.getElementById('rpt-odb'); if(!b) return;
     b.innerHTML=rptOlpOdBody(window._mapApiOrder(raw),row);
   }catch(e){
