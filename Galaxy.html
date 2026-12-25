@@ -9915,7 +9915,7 @@ function rptOlpYmd(d){ var p=function(n){ return String(n).padStart(2,'0'); }; r
 function rptOlpFmt(s){ try{ return new Date(s+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){ return s; } }
 function rptOlpLabel(f,t){ if(f<='2001-01-01') return 'All time'; return f===t?rptOlpFmt(f):rptOlpFmt(f)+' – '+rptOlpFmt(t); }
 function rptOlpKey(e){ if(e.key==='Escape') rptOlCloseP(); }
-function rptOlCloseP(silent){ var e=document.getElementById('rpt-olp'); if(e) e.remove(); document.removeEventListener('keydown',rptOlpKey); window._rptOlP=null; if(silent!==true){ var n=new Date(); reportDateFilter={from:new Date(n.getFullYear(),n.getMonth(),1,0,0,0,0),to:new Date(n.getFullYear(),n.getMonth(),n.getDate(),23,59,59,999)}; if(typeof renderReportsPage==='function') renderReportsPage(); } }
+function rptOlCloseP(silent){ var e=document.getElementById('rpt-olp'); if(e) e.remove(); document.removeEventListener('keydown',rptOlpKey); window._rptOlP=null; if(silent!==true){ var n=new Date(); reportDateFilter={from:new Date(n.getFullYear(),n.getMonth(),1,0,0,0,0),to:new Date(n.getFullYear(),n.getMonth(),n.getDate(),23,59,59,999)}; drLabel='This month'; if(typeof renderReportsPage==='function') renderReportsPage(); } }
 function rptOlOpenPage(){
   if(document.getElementById('rpt-olp')) return;
   var _n=new Date(), r={from:rptOlpYmd(new Date(_n.getFullYear(),_n.getMonth(),1)),to:rptOlpYmd(_n)};
