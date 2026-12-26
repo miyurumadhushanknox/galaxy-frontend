@@ -4896,7 +4896,7 @@ function renderOrdersPage(){
             </div>
           </div>`;
           }).join('') : '<div class="mo-mempty">No more orders</div>'}
-        ${filtered.length ? (()=>{const d=(window._oDone||(window._oDone===undefined&&orders.length<50))?'No more orders':'';return `<div class="mo-mfoot" id="mo-mfoot" data-def="${d}">${d}</div>`})() : ''}
+        ${filtered.length ? (()=>{const d=(window._oDone||moDateFilter||(window._oDone===undefined&&orders.length<50))?'No more orders':'';return `<div class="mo-mfoot" id="mo-mfoot" data-def="${d}">${d}</div>`})() : ''}
       </div>
       <div class="table-scroll">
         <table>
@@ -5051,6 +5051,7 @@ function oPill(msg){
 }
 
 async function oMore(scroller){
+  if(moDateFilter)return;
   if(window._oBusy||window._oDone)return;
   if(window._oDone===undefined&&orders.length<50){window._oDone=true;return;}
   window._oBusy=true;
