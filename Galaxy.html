@@ -3828,24 +3828,27 @@ function renderWhMain(){
     <!-- Topbar with buttons -->
     <style>
     @media(max-width:768px){
-      #wh-main-view .wh-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
-      #wh-main-view .wh-grid>.card{min-width:0;box-sizing:border-box}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"]){padding:14px!important}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child{gap:10px!important;margin-bottom:12px!important}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:first-child{width:40px!important;height:40px!important}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:last-child{min-width:0;flex:1}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:last-child>div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:last-child>div:last-child{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child svg{margin-right:4px}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px!important}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2)>div:first-child{grid-column:1 / -1}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2)>div:first-child>div:first-child{font-size:22px!important}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(3){flex-wrap:wrap;gap:8px!important}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(3)>div:first-child{flex:1 0 100%!important}
-      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(3)>span:last-child{margin-left:auto}
-      #wh-main-view .wh-grid>.card[style*="dashed"]{grid-column:1 / -1;min-height:84px;padding:14px!important}
-    }
-    </style>
+  #wh-main-view .wh-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+  #wh-main-view .wh-grid>.card{min-width:0;box-sizing:border-box}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"]){padding:14px!important}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child{gap:10px!important;margin-bottom:12px!important}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:first-child{width:40px!important;height:40px!important}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:last-child{min-width:0;flex:1}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:last-child>div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:last-child>div:last-child{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child svg{margin-right:4px}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2){display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px!important;margin-bottom:10px!important}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2)>div{display:flex!important;flex-direction:column-reverse;justify-content:flex-end;background:#f4f4f9;border-radius:14px;padding:10px 12px;min-width:0}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2)>div:first-child{grid-column:1 / -1}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2)>div>div:last-child{text-transform:uppercase;letter-spacing:.05em;font-size:10px!important;font-weight:700!important;color:#9090b8!important;margin-bottom:2px}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2)>div>div:first-child{font-size:18px!important;line-height:1.15}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2)>div:first-child>div:first-child{font-size:20px!important}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(3){flex-wrap:wrap;gap:8px!important;background:#f4f4f9;border-radius:14px;padding:10px 12px}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(3)>div:first-child{flex:1 0 100%!important}
+  #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(3)>span:last-child{margin-left:auto}
+  #wh-main-view .wh-grid>.card[style*="dashed"]{grid-column:1 / -1;min-height:84px;padding:14px!important}
+}
+</style>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
       <div style="font-size:13px;color:#9090b8;font-weight:500">${warehouses.length} locations · ${N(totalUnits)} total units</div>
       <div style="display:flex;gap:10px">
