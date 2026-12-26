@@ -4821,9 +4821,9 @@ function renderOrdersPage(){
       #mo-root .table-scroll{display:none!important}
       #mo-root .mo-mlist{display:block}
       #mo-root .toolbar{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75);border-bottom:none;border-radius:18px 18px 0 0;padding:12px 12px 6px!important;margin-bottom:0!important}
-      #mo-root .toolbar .search-input{background:rgba(255,255,255,.75)!important}
+      #mo-root .toolbar .search-input{background:rgba(255,255,255,.75)!important;border-radius:999px!important;border-color:rgba(255,255,255,.9)!important}
       #mo-root .table-card{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5))!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75)!important;border-top:none!important;border-radius:0 0 18px 18px!important;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12)!important;margin-top:0!important}
-      #mo-root .mo-mrow{display:flex;align-items:center;gap:10px;padding:12px;border-top:1px solid rgba(255,255,255,.7);cursor:pointer}
+      #mo-root .mo-mrow{display:flex;align-items:center;gap:10px;padding:12px;border-top:1px solid rgba(140,140,185,.3);cursor:pointer}
       #mo-root .mo-mrow:first-child{border-top:none}
       #mo-root .mo-mimg{width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:rgba(255,255,255,.7);overflow:hidden;box-shadow:0 3px 8px rgba(110,90,160,.15)}
       #mo-root .mo-mimg img{width:100%;height:100%;object-fit:cover;display:block}
@@ -4836,6 +4836,9 @@ function renderOrdersPage(){
       #mo-root .mo-mt{font-size:13px;font-weight:900;color:#18182b;white-space:nowrap}
       #mo-root .mo-mstat{margin-top:4px;padding:3px 9px;border-radius:20px;border:none;font-size:10px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
       #mo-root .mo-mempty{padding:36px 12px;text-align:center;color:#9090b8;font-weight:700}
+      #mo-root .table-card{height:auto!important;max-height:none!important;overflow:visible!important;flex:none!important}
+      #mo-root .table-card table,#mo-root .table-card thead{display:none!important}
+      #mo-root .mo-mfoot{padding:16px 12px;text-align:center;font-size:12px;font-weight:700;color:#9090b8;border-top:1px solid rgba(140,140,185,.3);min-height:18px}
     }
     </style>
     <div class="mo-sum" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px">
@@ -4892,7 +4895,8 @@ function renderOrdersPage(){
               <button class="mo-mstat" onclick="event.stopPropagation();openStatusChange('${o.id}')" style="background:${st.bg};color:${st.color}${currentUser.role==='accountant'?';pointer-events:none;opacity:.4':''}">${st.label}</button>
             </div>
           </div>`;
-        }).join('') : '<div class="mo-mempty">No orders found</div>'}
+          }).join('') : '<div class="mo-mempty">No more orders</div>'}
+        ${filtered.length ? (()=>{const d=(window._oDone||(window._oDone===undefined&&orders.length<50))?'No more orders':'';return `<div class="mo-mfoot" id="mo-mfoot" data-def="${d}">${d}</div>`})() : ''}
       </div>
       <div class="table-scroll">
         <table>
@@ -5035,6 +5039,8 @@ async function oRange(){
 
 // ===== Orders: load more from the server while scrolling =====
 function oPill(msg){
+  const mf=document.getElementById("mo-mfoot");
+  if(mf&&window.matchMedia("(max-width:768px)").matches){mf.textContent=msg||mf.getAttribute("data-def")||"";return;}
   let el=document.getElementById("o-pill");
   if(!el){
     el=document.createElement("div");el.id="o-pill";
