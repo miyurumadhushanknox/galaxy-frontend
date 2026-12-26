@@ -3826,6 +3826,20 @@ function renderWhMain(){
 
   document.getElementById('wh-main-view').innerHTML = `
     <!-- Topbar with buttons -->
+    <style>
+    @media(max-width:768px){
+      #wh-main-view .wh-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+      #wh-main-view .wh-grid>.card{min-width:0;box-sizing:border-box}
+      #wh-main-view .wh-grid>.card:not([style*="dashed"]){padding:16px!important}
+      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:last-child{min-width:0;flex:1}
+      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:last-child>div:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child>div:last-child>div:last-child{display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:first-child svg{margin-right:4px}
+      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2){display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:10px!important}
+      #wh-main-view .wh-grid>.card:not([style*="dashed"])>div:nth-child(2)>div>div:first-child{font-size:18px!important}
+      #wh-main-view .wh-grid>.card[style*="dashed"]{min-height:84px;padding:14px!important}
+    }
+    </style>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
       <div style="font-size:13px;color:#9090b8;font-weight:500">${warehouses.length} locations · ${N(totalUnits)} total units</div>
       <div style="display:flex;gap:10px">
@@ -3885,7 +3899,7 @@ function renderWhMain(){
     </div>
     
     <!-- Warehouse cards (3-col + add card) -->
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+    <div class="wh-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
       ${warehouses.map(w=>{
         const units = products.reduce((a,p)=>a+(p.stock[w.id]||0),0);
         const skus  = products.filter(p=>(p.stock[w.id]||0)>0).length;
