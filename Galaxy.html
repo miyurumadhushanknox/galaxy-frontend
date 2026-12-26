@@ -4803,9 +4803,9 @@ function renderOrdersPage(){
       #mo-root .mo-st>.card{display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:center;min-width:0;width:auto!important;padding:6px 0 8px!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:12px}
       #mo-root .mo-st>.card[style*="#e4e4f0"]{border-color:transparent!important}
       #mo-root .mo-st>.card>div:nth-child(2){grid-row:1;grid-column:1;font-size:12px!important;letter-spacing:-.02em;margin:0 0 5px!important;text-align:center}
-      #mo-root .mo-st>.card>div:last-child{grid-row:2;grid-column:1;box-sizing:border-box;width:28px!important;height:150px!important;background:#eceef8!important;border:none;border-radius:14px!important;display:flex;align-items:flex-end;overflow:hidden}
+      #mo-root .mo-st>.card>div:last-child{grid-row:2;grid-column:1;box-sizing:border-box;width:28px!important;height:150px!important;background:#e0e4f3!important;border:none;border-radius:14px!important;display:flex;align-items:flex-end;overflow:hidden}
       #mo-root .mo-st>.card>div:last-child>div{width:100%!important;height:var(--h,0%)!important;border-radius:12px!important}
-      #mo-root .mo-st>.card>div:first-child{grid-row:2;grid-column:1;z-index:2;align-self:center;writing-mode:vertical-rl;transform:rotate(180deg);height:auto!important;max-height:140px;margin:0!important;font-size:10px!important;font-weight:700!important;letter-spacing:.04em;color:rgba(110,110,160,.4)!important;pointer-events:none;text-overflow:ellipsis}
+      #mo-root .mo-st>.card>div:first-child{grid-row:2;grid-column:1;z-index:2;justify-self:center;width:28px;height:150px!important;line-height:28px;text-align:center;writing-mode:vertical-rl;transform:rotate(180deg);margin:0!important;font-size:10px!important;font-weight:700!important;letter-spacing:.04em;pointer-events:none;background:linear-gradient(to bottom,#fff var(--h,0%),rgba(110,110,160,.4) var(--h,0%));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important}
     }
     </style>
     <div class="mo-sum" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px">
@@ -4821,7 +4821,7 @@ function renderOrdersPage(){
     <!-- Status stat cards — 9 statuses -->
     <div class="mo-st" style="display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin-bottom:14px">
       ${ORDER_STATUSES.map(s=>`
-        <div class="card" style="margin-bottom:0;padding:14px 14px;cursor:pointer;border:1.5px solid ${moStatusFilter===s.key?s.color:'#e4e4f0'};transition:border-color .15s"
+          <div class="card" style="margin-bottom:0;padding:14px 14px;cursor:pointer;border:1.5px solid ${moStatusFilter===s.key?s.color:'#e4e4f0'};transition:border-color .15s;--h:${(counts[s.key]||0)?Math.max(10,Math.round((counts[s.key]/Math.max(1,...ORDER_STATUSES.map(x=>counts[x.key]||0)))*100)):0}%"
           onclick="moStatusFilter=moStatusFilter==='${s.key}'?'all':'${s.key}';renderOrdersPage()">
           <div style="font-size:10px;font-weight:700;color:#9090b8;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.label}</div>
           <div style="font-size:22px;font-weight:900;color:${s.color};margin-bottom:2px">${counts[s.key]||0}</div>
