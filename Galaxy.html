@@ -4793,6 +4793,7 @@ function renderOrdersPage(){
     #mo-root .mo-st>.card{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5))!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12)!important}
     #mo-root .mo-st>.card[style*="#e4e4f0"]{border-color:rgba(255,255,255,.75)!important}
     #mo-root .mo-add-top{display:none!important}
+    #mo-root .mo-mlist{display:none}
     #mo-root .mo-topbar>button:not(.mo-add-top){background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.5))!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:rgba(255,255,255,.85)!important;color:#18182b!important;border-radius:999px!important;box-shadow:0 8px 20px rgba(110,90,160,.16),inset 0 1px 0 rgba(255,255,255,.6)!important}
     #mo-root .mo-add-top{border-radius:999px!important;background:linear-gradient(135deg,#ff5a30,#e8220e)!important;border:none!important;box-shadow:0 8px 20px rgba(232,34,14,.3),inset 0 1px 0 rgba(255,255,255,.3)!important}
     @media(max-width:768px){
@@ -4817,6 +4818,25 @@ function renderOrdersPage(){
       #mo-root .mo-topbar>button:not(.mo-add-top){padding:8px 10px!important;font-size:11px!important}
       #mo-root .toolbar .btn-add{display:none!important}
       #mo-root .mo-add-top,#mo-root .mo-topbar>button:not(.mo-add-top){height:auto!important;box-sizing:border-box;padding:8px 12px!important;font-size:11px!important;font-weight:700!important;display:inline-flex!important;align-items:center;gap:6px!important;line-height:1.2}
+      // — ORDER table
+      #mo-root .table-scroll{display:none!important}
+      #mo-root .mo-mlist{display:block}
+      #mo-root .toolbar{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75);border-bottom:none;border-radius:18px 18px 0 0;padding:12px 12px 6px!important;margin-bottom:0!important}
+      #mo-root .toolbar .search-input{background:rgba(255,255,255,.75)!important}
+      #mo-root .table-card{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5))!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75)!important;border-top:none!important;border-radius:0 0 18px 18px!important;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12)!important;margin-top:0!important}
+      #mo-root .mo-mrow{display:flex;align-items:center;gap:10px;padding:12px;border-top:1px solid rgba(255,255,255,.7);cursor:pointer}
+      #mo-root .mo-mrow:first-child{border-top:none}
+      #mo-root .mo-mimg{width:46px;height:46px;flex:0 0 46px;border-radius:12px;background:rgba(255,255,255,.7);overflow:hidden;box-shadow:0 3px 8px rgba(110,90,160,.15)}
+      #mo-root .mo-mimg img{width:100%;height:100%;object-fit:cover;display:block}
+      #mo-root .mo-mleft{flex:1;min-width:0}
+      #mo-root .mo-mname{font-size:13px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #mo-root .mo-msub{font-size:11px;font-weight:700;color:#9090b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+      #mo-root .mo-mprod{font-size:11px;font-weight:600;color:#6b6b94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+      #mo-root .mo-mright{flex:0 0 auto;max-width:48%;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+      #mo-root .mo-ms{font-size:10px;font-weight:600;color:#9090b8;white-space:nowrap}
+      #mo-root .mo-mt{font-size:13px;font-weight:900;color:#18182b;white-space:nowrap}
+      #mo-root .mo-mstat{margin-top:4px;padding:3px 9px;border-radius:20px;border:none;font-size:10px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap}
+      #mo-root .mo-mempty{padding:36px 12px;text-align:center;color:#9090b8;font-weight:700}
     }
     </style>
     <div class="mo-sum" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px">
@@ -4852,6 +4872,29 @@ function renderOrdersPage(){
 
     <!-- Table -->
     <div class="table-card">
+      <div class="mo-mlist">
+        ${filtered.length ? filtered.map(o=>{
+          const st=ORDER_STATUSES.find(s=>s.key===o.status)||ORDER_STATUSES[0];
+          const sp=o.items.reduce((a,i)=>a+i.sp*i.qty,0);
+          const disc=o._raw?.discount_amount||0;
+          const fees=(o._raw?.delivery_price||0)+(o._raw?.processing_fee||0)+(o._raw?.tax_amount||0)+(o._raw?.payment_service_charge||0);
+          const code=o._raw?.order_code||o.order_code||o.code;
+          const img=(o.items[0]&&o.items[0].image)||'';
+          return `<div class="mo-mrow" onclick="openViewOrder('${o.id}')">
+            <div class="mo-mimg">${img?`<img src="${img}" alt="" onerror="this.style.display='none'">`:''}</div>
+            <div class="mo-mleft">
+              <div class="mo-mname">${o.customer}</div>
+              <div class="mo-msub">${o.city||'-'}, ${code}</div>
+              <div class="mo-mprod">${o.items.map(i=>`${i.name||i.code}×${i.qty}`).join(', ')}</div>
+            </div>
+            <div class="mo-mright">
+              <div class="mo-ms">Sale ${L(sp)}</div>
+              <div class="mo-mt">Total ${L(sp-disc+fees)}</div>
+              <button class="mo-mstat" onclick="event.stopPropagation();openStatusChange('${o.id}')" style="background:${st.bg};color:${st.color}${currentUser.role==='accountant'?';pointer-events:none;opacity:.4':''}">${st.label}</button>
+            </div>
+          </div>`;
+        }).join('') : '<div class="mo-mempty">No orders found</div>'}
+      </div>
       <div class="table-scroll">
         <table>
           <thead>
