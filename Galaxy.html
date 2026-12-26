@@ -4799,6 +4799,13 @@ function renderOrdersPage(){
       #mo-root .mo-sum>.card:first-child>div:first-child{grid-column:1;grid-row:1;margin-bottom:0!important}
       #mo-root .mo-sum>.card:first-child>div:nth-child(2){grid-column:2;grid-row:1 / 3;font-size:22px!important}
       #mo-root .mo-sum>.card:first-child>div:last-child{grid-column:1;grid-row:2;margin-top:2px!important}
+      #mo-root .mo-st{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:4px!important;overflow:visible!important;padding:12px 6px!important;margin-bottom:14px!important;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75);border-radius:18px;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12)}
+      #mo-root .mo-st>.card{display:flex!important;flex-direction:column;align-items:center;min-width:0;width:auto!important;padding:6px 0 8px!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:12px}
+      #mo-root .mo-st>.card[style*="#e4e4f0"]{border-color:transparent!important}
+      #mo-root .mo-st>.card>div:nth-child(2){order:1;font-size:12px!important;letter-spacing:-.02em;margin:0 0 5px!important;text-align:center}
+      #mo-root .mo-st>.card>div:last-child{order:2;width:20px!important;height:92px!important;background:#f1f1f7!important;border-radius:10px!important;display:flex;align-items:flex-end;overflow:hidden}
+      #mo-root .mo-st>.card>div:last-child>div{width:100%!important;height:var(--h,0%)!important;border-radius:10px!important}
+      #mo-root .mo-st>.card>div:first-child{order:3;writing-mode:vertical-rl;transform:rotate(180deg);height:70px;margin:8px 0 0!important;font-size:10px!important;text-overflow:ellipsis}
     }
     </style>
     <div class="mo-sum" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:18px">
@@ -4811,14 +4818,14 @@ function renderOrdersPage(){
       ${window._canAddOrder !== false && currentUser.role!=='sales' && currentUser.role!=='delivery' ? `<div class="card" style="margin-bottom:0;padding:14px 16px"><div style="font-size:11px;font-weight:700;color:#9090b8;margin-bottom:6px">Expected Revenue (all orders)</div><div style="font-size:24px;font-weight:900;color:#18182b">${L(expRev)}</div><div style="font-size:11px;color:#9090b8;font-weight:600;margin-top:2px">Expected profit: ${L(expProfit)}</div></div>` : ""}
     </div>
 
-    <!-- Status stat cards — 7 statuses -->
-    <div style="display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin-bottom:14px">
+    <!-- Status stat cards — 9 statuses -->
+    <div class="mo-st" style="display:grid;grid-template-columns:repeat(9,1fr);gap:10px;margin-bottom:14px">
       ${ORDER_STATUSES.map(s=>`
         <div class="card" style="margin-bottom:0;padding:14px 14px;cursor:pointer;border:1.5px solid ${moStatusFilter===s.key?s.color:'#e4e4f0'};transition:border-color .15s"
           onclick="moStatusFilter=moStatusFilter==='${s.key}'?'all':'${s.key}';renderOrdersPage()">
           <div style="font-size:10px;font-weight:700;color:#9090b8;margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.label}</div>
           <div style="font-size:22px;font-weight:900;color:${s.color};margin-bottom:2px">${counts[s.key]||0}</div>
-          <div style="width:100%;height:3px;background:#f0f0f6;border-radius:2px"><div style="height:100%;background:${s.color};border-radius:2px;width:${Math.min(100,Math.round(((counts[s.key]||0)/Math.max(1,orders.length))*100))}%"></div></div>
+          <div style="width:100%;height:3px;background:#f0f0f6;border-radius:2px"><div style="height:100%;background:${s.color};border-radius:2px;width:${Math.min(100,Math.round(((counts[s.key]||0)/Math.max(1,orders.length))*100))}%;--h:${(counts[s.key]||0)?Math.max(10,Math.round((counts[s.key]/Math.max(1,...ORDER_STATUSES.map(x=>counts[x.key]||0)))*100)):0}%"></div></div>
         </div>`).join('')}
     </div>
 
