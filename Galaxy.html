@@ -533,10 +533,12 @@ tbody tr:hover .row-actions{display:flex}
 #mob-bottom-nav .mob-nav-item{
   flex:1;height:44px;margin:0 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   cursor:pointer;color:#9090b8;font-size:9.5px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;
-  border:none;border-radius:14px;background:none;padding:0;white-space:nowrap;outline:none;
+  border:none;border-radius:22px;background:none;padding:0;white-space:nowrap;outline:none;
   transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent;
 }
 #mob-bottom-nav .mob-nav-item.active{color:#fff;background:#18182b;font-weight:800;box-shadow:0 6px 14px rgba(24,24,43,.28)}
+#mob-bottom-nav.menu-open #mob-nav-more{color:#fff;background:#18182b;box-shadow:0 6px 14px rgba(24,24,43,.28)}
+#mob-bottom-nav.menu-open .mob-nav-item.active:not(#mob-nav-more){color:#9090b8;background:none;box-shadow:none}
 #mob-bottom-nav .mob-nav-item svg{width:19px;height:19px;flex-shrink:0}
 
 /* Bottom nav centre: raised rocket button + popup */
@@ -13493,6 +13495,7 @@ function mobToggleSidebar(){
   const open = sb.classList.contains('mob-open');
   if(open){ mobCloseSidebar(); }
   else { sb.classList.add('mob-open'); if(ov) ov.classList.add('visible'); }
+  mobSyncMenuTab();
 }
 
 function mobCloseSidebar(){
@@ -13500,6 +13503,14 @@ function mobCloseSidebar(){
   const ov = document.getElementById('sidebar-overlay');
   if(sb) sb.classList.remove('mob-open');
   if(ov) ov.classList.remove('visible');
+  mobSyncMenuTab();
+}
+
+// Menu tab looks selected while the sidebar is open (the page tab steps back)
+function mobSyncMenuTab(){
+  const sb  = document.querySelector('.sidebar');
+  const nav = document.getElementById('mob-bottom-nav');
+  if(nav) nav.classList.toggle('menu-open', !!(sb && sb.classList.contains('mob-open')));
 }
 
 // Highlight the active bottom-nav tab (the rocket lights up on its two pages)
