@@ -513,53 +513,56 @@ tbody tr:hover .row-actions{display:flex}
     scrollbar-width:none;padding-bottom:2px
   }
 
-    /* Bottom nav: floating glass bar (phone only) */
+      /* Bottom nav: floating glass bar (phone only) */
   #mob-bottom-nav{
     display:flex;align-items:center;position:fixed;left:12px;right:12px;
-    bottom:calc(10px + env(safe-area-inset-bottom));height:64px;padding:0 6px;z-index:150;
-    border-radius:24px;border:1.5px solid rgba(255,255,255,.75);
+    bottom:calc(10px + env(safe-area-inset-bottom));height:54px;padding:0 7px;z-index:150;
+    border-radius:22px;border:1.5px solid rgba(255,255,255,.75);
     background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));
     -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
     box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12);
   }
   /* keep the last rows above the floating bar (patch: overrides the older page padding) */
-  .content{padding-bottom:110px!important}
+  .content{padding-bottom:96px!important}
 }
 
-/* Bottom nav tabs */
+/* Bottom nav tabs: icon only; the active tab becomes a dark pill with its name */
 #mob-bottom-nav .mob-nav-item{
-  flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  cursor:pointer;color:#9090b8;font-size:10px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;
-  border:none;background:none;padding:0;transition:color .15s;-webkit-tap-highlight-color:transparent;
+  flex:1;height:40px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:0;
+  cursor:pointer;color:#9090b8;font-size:0;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;
+  border:none;border-radius:20px;background:none;padding:0;white-space:nowrap;
+  transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent;
 }
-#mob-bottom-nav .mob-nav-item.active{color:#e8220e}
-#mob-bottom-nav .mob-nav-item svg{width:20px;height:20px}
+#mob-bottom-nav .mob-nav-item.active{flex:0 0 auto;gap:6px;padding:0 14px;background:#18182b;color:#fff;font-size:11px}
+#mob-bottom-nav .mob-nav-item svg{width:20px;height:20px;flex-shrink:0}
 
 /* Bottom nav centre: raised rocket button + popup */
-#mob-bottom-nav .mob-nav-center{flex:1;height:100%;display:flex;justify-content:center;align-items:flex-start;position:relative}
+#mob-bottom-nav .mob-nav-center{flex:0 0 70px;height:100%;display:flex;justify-content:center;align-items:flex-start;position:relative}
 .mob-nav-rocket{
-  width:58px;height:58px;margin-top:-18px;padding:0;border-radius:50%;
+  width:52px;height:52px;margin-top:-16px;padding:0;border-radius:50%;
   border:3px solid rgba(255,255,255,.9);background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;
   display:flex;align-items:center;justify-content:center;cursor:pointer;
   box-shadow:0 10px 22px rgba(232,34,14,.4);transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;
 }
-.mob-nav-rocket svg{width:26px;height:26px}
+.mob-nav-rocket svg{width:24px;height:24px}
 .mob-nav-rocket:active{transform:scale(.94)}
 .mob-nav-rocket.active{box-shadow:0 0 0 4px rgba(232,34,14,.18),0 10px 22px rgba(232,34,14,.4)}
+/* Popup: two square glass tiles in one row */
 #mob-rocket-menu{
-  display:none;position:absolute;left:50%;bottom:calc(100% + 26px);transform:translateX(-50%);
-  flex-direction:column;gap:8px;width:190px;z-index:160;
+  display:none;position:absolute;left:50%;bottom:calc(100% + 24px);transform:translateX(-50%);
+  flex-direction:row;gap:10px;width:178px;z-index:160;
 }
 #mob-rocket-menu.is-open{display:flex}
 .mob-rocket-item{
-  display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;cursor:pointer;
+  flex:0 0 84px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:0;border-radius:18px;cursor:pointer;
   border:1.5px solid rgba(255,255,255,.75);
   background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(236,239,252,.8));
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   box-shadow:0 10px 26px rgba(110,90,160,.24);
-  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:800;color:#18182b;
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:800;color:#18182b;
 }
-.mob-rocket-item svg{width:18px;height:18px;color:#e8220e;flex-shrink:0}
+.mob-rocket-item svg{width:24px;height:24px;color:#e8220e;flex-shrink:0}
 
 .sidebar-nav{flex:1;overflow-y:auto}
 </style>
@@ -13562,11 +13565,11 @@ setInterval(()=>{const el=document.getElementById("clock");if(!el)return;const d
     <div id="mob-rocket-menu">
       <button type="button" class="mob-rocket-item" id="mob-rocket-place" onclick="navigate('placeorder');mobUpdateBottomNav('placeorder')">
         <svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.4"/><path d="M9 5.5v7M5.5 9h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        Place Order
+        New Order
       </button>
       <button type="button" class="mob-rocket-item" onclick="navigate('manageorders');mobUpdateBottomNav('manageorders')">
         <svg viewBox="0 0 18 18" fill="none"><path d="M3 4h12M3 8h8M3 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        Manage Orders
+        Orders
       </button>
     </div>
     <button type="button" class="mob-nav-rocket" id="mob-nav-rocket" aria-label="Orders" onclick="mobRocketToggle(event)">
