@@ -10397,7 +10397,7 @@ async function moEnsureOrderLoaded(row){
 // Click on a suggestion: show that order in the table
 async function moSugPick(i){
   var S=moSugState(), row=S.rows[i]; if(!row) return;
-  S.open=false; S.seq++;
+  clearTimeout(S.timer); S.open=false; S.rows=[]; S.done=false; S.seq++;
   try{ await moEnsureOrderLoaded(row); }
   catch(e){ console.error('Could not load suggested order:',e); if(typeof toast==='function') toast('Could not open that order','err'); return; }
   moStatusFilter='all'; moSearch=row.code||'';
