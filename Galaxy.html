@@ -5526,7 +5526,6 @@ function mDdOpen(ev,selId){
 }
 
 function mCityOpen(ev,selId){
-  if(!(window.matchMedia&&window.matchMedia('(max-width:768px)').matches))return;
   if(ev){ev.preventDefault();ev.stopPropagation();}
   const s=document.getElementById(selId);if(!s)return;
   mDdClose();
@@ -5535,7 +5534,7 @@ function mCityOpen(ev,selId){
   w.id='sc-sheet';
   w.style.cssText='position:fixed;inset:0;z-index:100000';
   w.onclick=mDdClose;
-  w.innerHTML=`<div id="sc-sheet-box" onclick="event.stopPropagation()" style="position:fixed;left:${r.left}px;width:${r.width}px;top:${r.bottom+6}px;border-radius:16px;box-shadow:0 12px 32px rgba(24,24,43,.22);padding:10px"><input id="mcity-q" type="text" placeholder="Search city…" autocomplete="off" oninput="mCityFilter('${selId}')" style="width:100%;box-sizing:border-box;padding:11px 14px;border:1.5px solid #e4e4f0;border-radius:12px;font-size:14px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;outline:none;background:#fff"><div id="mcity-list" style="max-height:min(40vh,300px);overflow-y:auto;margin-top:8px"></div></div>`;
+  w.innerHTML=`<div id="sc-sheet-box" onclick="event.stopPropagation()" style="position:fixed;left:${r.left}px;width:${r.width}px;top:${r.bottom+6}px;background:#fff;border:1.5px solid #e4e4f0;border-radius:16px;box-shadow:0 12px 32px rgba(24,24,43,.22);padding:10px"><input id="mcity-q" type="text" placeholder="Search city…" autocomplete="off" oninput="mCityFilter('${selId}')" style="width:100%;box-sizing:border-box;padding:11px 14px;border:1.5px solid #e4e4f0;border-radius:12px;font-size:14px;font-weight:600;font-family:'Plus Jakarta Sans',sans-serif;outline:none;background:#fff"><div id="mcity-list" style="max-height:min(40vh,300px);overflow-y:auto;margin-top:8px"></div></div>`;
   document.body.appendChild(w);
   mCityFilter(selId);
   const b=document.getElementById('sc-sheet-box');
