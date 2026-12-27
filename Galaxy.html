@@ -2659,6 +2659,8 @@ tbody tr:hover .row-actions{display:flex}
 <!-- VIEW ORDER MODAL -->
     <div class="modal-bg" id="m-vieworder">
       <style>
+        #m-vieworder .vo-mob{display:none}
+        #m-vieworder-body .vo-strow{display:none}
 @media(max-width:768px){
 #m-vieworder{padding:0!important;align-items:stretch!important;justify-content:stretch!important}
 #m-vieworder>div{width:100vw!important;max-width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:#f7f7fb!important;box-shadow:none!important}
@@ -2684,6 +2686,16 @@ tbody tr:hover .row-actions{display:flex}
 #m-vieworder-body [style*="border-bottom:1px solid #f0f0f6"]{border-bottom-color:rgba(140,140,185,.2)!important}
 #m-vieworder-body span[style*="background:#f5f5fb"]{background:rgba(255,255,255,.6)!important}
 #m-vieworder-body>div:last-of-type{background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(236,239,252,.62))!important}
+#m-vieworder>div>div:first-child{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-bottom:1px solid #ececf5!important;grid-template-columns:auto minmax(0,1fr) auto auto!important}
+#m-vieworder #m-vieworder-status,#m-vieworder>div>div:first-child>div:last-child>button:nth-of-type(1){display:none!important}
+#m-vieworder>div>div:first-child>div:first-child{grid-column:2;grid-row:1}
+#m-vieworder #vo-edit{display:inline-flex!important;grid-column:3;grid-row:1}
+#m-vieworder #vo-dl{display:inline-flex!important;grid-column:4;grid-row:1;width:36px;padding:0!important}
+#m-vieworder .vo-mob{align-items:center;justify-content:center;gap:6px;height:36px;padding:0 16px;border-radius:999px;border:1.5px solid #ececf5;background:#fff;color:#18182b;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(110,90,160,.14)}
+#m-vieworder .vo-mob:disabled{opacity:.45;cursor:not-allowed}
+#m-vieworder-body .vo-strow{display:flex!important;gap:10px;margin-bottom:12px}
+#m-vieworder-body .vo-pill{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 8px;border-radius:999px;border:1.5px solid rgba(255,255,255,.85);background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.5));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 20px rgba(110,90,160,.16),inset 0 1px 0 rgba(255,255,255,.6);font-size:12px;font-weight:800;font-family:inherit;cursor:pointer}
+#m-vieworder-body>div:last-of-type{display:none!important}
 }
 </style>
       <div onclick="event.stopPropagation()" style="background:#fff;border-radius:18px;width:860px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,0.18);padding:0">
@@ -2701,6 +2713,8 @@ tbody tr:hover .row-actions{display:flex}
             <span id="m-vieworder-status" onclick="event.stopPropagation();document.getElementById('m-vieworder').classList.remove('open');openStatusChange(window._viewingOrderId)" style="cursor:pointer"></span>
             <button onclick="openStatusHistory(event)" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;background:#eff6ff;color:#3b82f6;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif"><svg viewBox="0 0 24 24" fill="none" style="width:13px;height:13px"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Status History</button>
             <button onclick="document.getElementById('m-vieworder').classList.remove('open')" style="width:28px;height:28px;border-radius:50%;border:none;background:#f5f5fa;cursor:pointer;font-size:16px;color:#9090b8;display:flex;align-items:center;justify-content:center">×</button>
+            <button id="vo-edit" class="vo-mob" onclick="openEditOrder(window._viewingOrderId);document.getElementById('m-vieworder').classList.remove('open')">Edit</button>
+            <button id="vo-dl" class="vo-mob" onclick="downloadReceipt(window._viewingOrderId)" aria-label="Download receipt"><svg viewBox="0 0 14 14" fill="none" style="width:15px;height:15px"><path d="M7 1v8M4 6l3 3 3-3M2 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
         </div>
         <div style="padding:20px 24px;position:relative;z-index:1" id="m-vieworder-body"></div>
@@ -5309,6 +5323,10 @@ function openViewOrder(id){
   document.getElementById('m-vieworder-status').innerHTML=`<span style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;background:${st.bg};color:${st.color}"><span style="width:7px;height:7px;border-radius:50%;background:${st.color};display:inline-block"></span>${st.label}</span>`;
   document.getElementById('m-vieworder-body').innerHTML=`
     <!-- Two columns -->
+    <section class="vo-strow">
+      <button class="vo-pill" onclick="document.getElementById('m-vieworder').classList.remove('open');openStatusChange('${o.id}')" style="color:${st.color}"><span style="width:8px;height:8px;border-radius:50%;background:${st.color};display:inline-block"></span>${st.label}</button>
+      <button class="vo-pill" onclick="openStatusHistory(event)" style="color:#3b82f6"><svg viewBox="0 0 24 24" fill="none" style="width:14px;height:14px"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Status History</button>
+    </section>
     <div style="display:flex;gap:0;margin-bottom:16px">
       <!-- Left: Customer + Order Info -->
       <div style="flex:1;padding-right:16px;border-right:1px solid #f0f0f6">
@@ -5406,6 +5424,7 @@ function openViewOrder(id){
   `;
   document.getElementById('m-vieworder').classList.add('open');
   document.getElementById('m-statushistory-content').innerHTML=`<div style="padding:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><span style="font-size:15px;font-weight:800;color:#18182b">Status History</span><button onclick="document.getElementById('m-statushistory').classList.remove('open')" style="border:none;background:none;cursor:pointer;font-size:20px;color:#9090b8;line-height:1">×</button></div>${(()=>{const hist=o._raw?.status_history||[];if(!hist.length)return'<div style="font-size:13px;color:#9090b8;text-align:center;padding:20px">No history yet</div>';const statusMeta={processing:{label:'Processing',color:'#f59e0b'},ready:{label:'Ready to Ship',color:'#3b82f6'},delivering:{label:'Delivering',color:'#8b5cf6'},onhold:{label:'On Hold',color:'#6b7280'},rescheduled:{label:'Rescheduled',color:'#f97316'},delivered:{label:'Delivered',color:'#16a34a'},cancelled:{label:'Cancelled',color:'#e8220e'},returned:{label:'Returned',color:'#dc2626'},refunded:{label:'Refunded',color:'#9333ea'}};return hist.map((h,i)=>{const m=statusMeta[h.status]||{label:h.status,color:'#9090b8'};const d=new Date(h.at);const dateStr=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});const timeStr=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});const isLast=i===hist.length-1;return`<div style="display:flex;gap:12px"><div style="display:flex;flex-direction:column;align-items:center"><div style="width:12px;height:12px;border-radius:50%;background:${m.color};flex-shrink:0;margin-top:3px"></div>${!isLast?'<div style="width:2px;flex:1;background:#f0f0f6;margin:4px 0;min-height:30px"></div>':''}</div><div style="padding-bottom:${isLast?'0':'18px'}"><div style="font-size:13px;font-weight:700;color:${m.color};margin-bottom:3px">${m.label}</div><div style="font-size:11px;color:#9090b8;font-weight:600">${dateStr} · ${timeStr}</div></div></div>`;}).join('');})()}</div>`;
+  const vEd=document.getElementById('vo-edit');if(vEd)vEd.disabled=!(o.status==='processing' && currentUser.role!=='accountant' && currentUser.role!=='sales');
 }
 
 
