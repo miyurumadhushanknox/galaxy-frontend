@@ -524,6 +524,9 @@ tbody tr:hover .row-actions{display:flex}
   }
   /* keep the last rows above the floating bar (patch: overrides the older page padding) */
   .content{padding-bottom:96px!important}
+
+  /* soft shadow under the floating bar so rows fade out instead of being cut off */
+  body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:110px;pointer-events:none;z-index:149;background:linear-gradient(to top,rgba(110,90,160,.22),rgba(110,90,160,0))}
 }
 
 /* Bottom nav tabs: icon with a small name below; the active tab only changes colour */
