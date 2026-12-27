@@ -556,7 +556,7 @@ tbody tr:hover .row-actions{display:flex}
   .mo-glass .mo-cell-sub{font-size:11px;font-weight:700;color:#9090b8}
   .mo-glass .mo-cell-prod{font-size:12px;font-weight:700;color:#5b5b86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mo-glass .mo-cell-prod b{color:#e8220e;font-weight:800}
-  .mo-glass .mo-money{text-align:center;line-height:1.5;white-space:nowrap}
+  .mo-glass .mo-money{text-align:left;line-height:1.5;white-space:nowrap}
   .mo-glass .mo-sale{font-size:13px;font-weight:800;color:#18182b}
   .mo-glass .mo-cost{font-size:11px;font-weight:700;color:#9090b8}
   .mo-glass .mo-profit{font-size:12px;font-weight:800}
@@ -564,6 +564,9 @@ tbody tr:hover .row-actions{display:flex}
   .mo-glass .mo-profit.is-down{color:#e8220e}
   .mo-glass .mo-money-th{white-space:nowrap}
   .mo-glass .mo-sort{display:inline-block;margin:0 5px;cursor:pointer}
+  .mo-glass .mo-code{text-align:center;line-height:1.5}
+  .mo-glass .mo-code-no{font-size:12px;font-weight:700;color:#777}
+  .mo-glass .mo-code-city{font-size:11px;font-weight:700;color:#9090b8}
 }
 </style>
 
@@ -5017,13 +5020,10 @@ function renderOrdersPage(){
             <tr>
               <th style="width:40px;padding:10px 8px;text-align:center"><input type="checkbox" id="chk-all-orders" onchange="document.querySelectorAll('.order-row-chk').forEach(c=>{c.checked=this.checked;toggleOrderRow(c)})" style="width:16px;height:16px;cursor:pointer;accent-color:#e8220e"></th>
               <th class="sc3-first">Order / Product</th>
-              <th class="sortable" onclick="sortO('code')" style="text-align:center">Order code <span class="sort-ic" id="si-o-code">⇅</span></th>
+              <th class="mo-money-th" style="text-align:left">Product pricing</th>
+              <th class="sortable" onclick="sortO('code')" style="text-align:center">Order code / City <span class="sort-ic" id="si-o-code">⇅</span></th>
               <th class="sortable" onclick="sortO('date')" style="text-align:center">Date & Time <span class="sort-ic" id="si-o-date">⇅</span></th>
               <th class="sortable" onclick="sortO('status')" style="min-width:140px;text-align:center">Status <span class="sort-ic" id="si-o-status">⇅</span></th>
-              <th class="mo-money-th" style="text-align:center">
-                <span class="mo-sort" onclick="sortO('sp')">Sale <span class="sort-ic" id="si-o-sp">⇅</span></span>
-                ${window._canAddOrder !== false && currentUser.role!=='sales' ? `<span class="mo-sort" onclick="sortO('pp')">Cost <span class="sort-ic" id="si-o-pp">⇅</span></span><span class="mo-sort" onclick="sortO('profit')">Profit <span class="sort-ic" id="si-o-profit">⇅</span></span>` : ''}
-              </th>
               <th class="sortable" onclick="sortO('discount')" style="text-align:center">Discount <span class="sort-ic" id="si-o-discount">⇅</span></th>
               <th class="sortable" onclick="sortO('fees')" style="min-width:110px;text-align:center">Other fees <span class="sort-ic" id="si-o-fees">⇅</span></th>
               <th class="sortable" onclick="sortO('total')" style="text-align:center">Total sale <span class="sort-ic" id="si-o-total">⇅</span></th>
@@ -5046,7 +5046,6 @@ function renderOrdersPage(){
                       <div class="mo-cell-img">${(o.items[0]&&o.items[0].image)?`<img src="${o.items[0].image}" alt="" onerror="this.style.display='none'">`:(o.customer||'?').charAt(0).toUpperCase()}</div>
                       <div class="mo-cell-body">
                         <div class="mo-cell-name">${o.customer}</div>
-                        <div class="mo-cell-sub">${o.city||'-'}</div>
                         <div class="mo-cell-prod">${o.items.map(i=>`${i.name||i.code} <b>×${i.qty}</b>`).join(', ')}</div>
                         <div class="row-actions">
                           <button class="ra-btn" onclick="openViewOrder('${o.id}')"><svg viewBox="0 0 12 12" fill="none"><ellipse cx="6" cy="6" rx="5" ry="3.5" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/></svg>View order</button>
@@ -5054,17 +5053,20 @@ function renderOrdersPage(){
                       </div>
                     </div>
                 </td>
-                <td style="text-align:center;color:#777;font-weight:700">${o._raw?.order_code||o.order_code||o.code}</td>
+                <td class="mo-money">
+                  <div class="mo-sale">${L(sp)}</div>
+                  ${window._canAddOrder !== false && currentUser.role!=='sales' ? `<div class="mo-cost">Cost ${L(pp)}</div><div class="mo-profit ${profit>=0?'is-up':'is-down'}">Profit ${L(profit)}</div>` : ''}
+                </td>
+                <td class="mo-code">
+                  <div class="mo-code-no">${o._raw?.order_code||o.order_code||o.code}</div>
+                  <div class="mo-code-city">${o.city||'-'}</div>
+                </td>
                 <td style="text-align:center;white-space:nowrap;font-size:11px;color:#9090b8">${o.date}<br>${o.time||''}</td>
                 <td style="text-align:center">
                   <button onclick="openStatusChange('${o.id}')" title="Click to change status" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;background:${st.bg};color:${st.color};white-space:nowrap;border:1.5px solid transparent;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .15s;${currentUser.role==='accountant'?'pointer-events:none;opacity:0.4':''}" onmouseenter="this.style.borderColor='${st.color}'" onmouseleave="this.style.borderColor='transparent'">
                     <span style="width:6px;height:6px;border-radius:50%;background:${st.color};display:inline-block"></span>${st.label}
                     <svg viewBox="0 0 10 10" fill="none" style="width:8px;height:8px;opacity:.6"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
-                </td>
-                <td class="mo-money">
-                  <div class="mo-sale">${L(sp)}</div>
-                  ${window._canAddOrder !== false && currentUser.role!=='sales' ? `<div class="mo-cost">Cost ${L(pp)}</div><div class="mo-profit ${profit>=0?'is-up':'is-down'}">Profit ${L(profit)}</div>` : ''}
                 </td>
                 <td style="text-align:center;color:${discount>0?'#e8220e':'#777'};font-weight:${discount>0?'700':'400'}">${discount>0?'-':''}${L(discount)}</td>
                 <td style="text-align:center;color:#777">${L(otherFees)}</td>
