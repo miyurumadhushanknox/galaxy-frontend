@@ -5463,17 +5463,20 @@ function scSheetOpen(ev){
   if(ev){ev.preventDefault();ev.stopPropagation();}
   const s=document.getElementById('sc-status-select');if(!s)return;
   scSheetClose();
-  const rows=Array.from(s.options).map(op=>{
+  const r=s.getBoundingClientRect();
+  const rows=Array.from(s.options).map((op,i)=>{
     const st=ORDER_STATUSES.find(x=>x.key===op.value)||{};
     const on=op.value===s.value;
-    return `<div onclick="scSheetPick('${op.value}')" style="display:flex;align-items:center;gap:10px;padding:13px 18px;border-top:1px solid rgba(140,140,185,.2);font-size:14px;font-weight:800;color:${st.color||'#18182b'};cursor:pointer"><span style="width:9px;height:9px;border-radius:50%;background:${st.color||'#9090b8'}"></span><span style="flex:1">${op.textContent}</span>${on?'<span style="color:#e8220e;font-size:16px">✓</span>':''}</div>`;
+    return `<div onclick="scSheetPick('${op.value}')" style="display:flex;align-items:center;gap:10px;padding:11px 14px;${i?'border-top:1px solid #f0f0f6;':''}font-size:14px;font-weight:700;color:${st.color||'#18182b'};cursor:pointer;background:${on?'#f7f7fb':'#fff'}"><span style="width:9px;height:9px;border-radius:50%;background:${st.color||'#9090b8'}"></span><span style="flex:1">${op.textContent}</span>${on?'<span style="color:#e8220e;font-size:15px">✓</span>':''}</div>`;
   }).join('');
   const w=document.createElement('div');
   w.id='sc-sheet';
-  w.style.cssText='position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-end;background:rgba(24,24,43,.45)';
+  w.style.cssText='position:fixed;inset:0;z-index:100000';
   w.onclick=scSheetClose;
-  w.innerHTML=`<div onclick="event.stopPropagation()" style="width:100%;background:#fff;border-radius:22px 22px 0 0;padding:6px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -8px 40px rgba(0,0,0,.18)"><div style="text-align:center;font-size:13px;font-weight:900;color:#18182b;padding:12px 16px 10px">Select new status</div>${rows}</div>`;
+  w.innerHTML=`<div id="sc-sheet-box" onclick="event.stopPropagation()" style="position:fixed;left:${r.left}px;width:${r.width}px;top:${r.bottom+6}px;background:#fff;border:1.5px solid #e4e4f0;border-radius:12px;overflow:hidden;box-shadow:0 12px 32px rgba(24,24,43,.22)">${rows}</div>`;
   document.body.appendChild(w);
+  const b=document.getElementById('sc-sheet-box');
+  if(b&&r.bottom+6+b.offsetHeight>window.innerHeight-8){b.style.top=Math.max(8,r.top-6-b.offsetHeight)+'px';}
 }
 
 function openStatusChange(id){
