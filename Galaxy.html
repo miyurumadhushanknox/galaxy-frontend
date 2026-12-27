@@ -2728,7 +2728,10 @@ tbody tr:hover .row-actions{display:flex}
 #m-editorder .card{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5))!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;border:1.5px solid rgba(255,255,255,.75)!important;border-radius:22px!important;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12)!important;margin-bottom:14px!important}
 #m-editorder input,#m-editorder select,#m-editorder textarea{background:rgba(255,255,255,.75)!important;border-radius:14px!important}
 #m-editorder div[style*="grid-template-columns:150px"]{grid-template-columns:1fr!important;gap:6px!important}
-#m-editorder>div>div:last-child{margin:0!important;padding:12px 14px calc(12px + env(safe-area-inset-bottom))!important;background:rgba(255,255,255,.92)!important;border-top:1px solid rgba(140,140,185,.25)!important;flex-shrink:0!important}
+#m-editorder>div{position:relative!important}
+#m-editorder>div>div:last-child{position:absolute!important;top:calc(10px + env(safe-area-inset-top))!important;right:14px!important;margin:0!important;padding:0!important;background:none!important;border:none!important;display:block!important;z-index:2}
+#m-editorder>div>div:last-child button:first-child{display:none!important}
+#m-editorder>div>div:last-child button:last-child{flex:none!important;height:34px!important;padding:0 20px!important;border-radius:999px!important;font-size:13px!important;font-weight:800!important;box-shadow:0 6px 14px rgba(232,34,14,.3)!important}
 }
 </style>
       <div onclick="event.stopPropagation()" style="background:#fff;border-radius:18px;width:860px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,0.18);padding:0">
