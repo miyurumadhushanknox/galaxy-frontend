@@ -545,8 +545,8 @@ tbody tr:hover .row-actions{display:flex}
   .table-card.mo-glass{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75);border-radius:22px;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12);overflow:hidden}
   .mo-glass table{width:100%;min-width:0}
   /* header bar: theme orange-red tint, bold red text */
-  .mo-glass thead th,.mo-glass thead th.sc3-first{background:linear-gradient(135deg,rgba(255,90,48,.14),rgba(232,34,14,.08));min-width:0!important;padding:14px 6px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#e8220e;border-bottom:2px solid rgba(232,34,14,.35)}
-  .mo-glass tbody td{background:transparent;padding:10px 6px;font-size:12px;border-bottom:1px solid rgba(24,24,43,.07)}
+  .mo-glass thead th,.mo-glass thead th.sc3-first{background:transparent;min-width:0!important;padding:10px 6px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9090b8;text-align:left!important;border-bottom:1.5px solid rgba(24,24,43,.1)}
+  .mo-glass tbody td{background:transparent;padding:10px 6px;font-size:12px;text-align:left!important;border-bottom:1px solid rgba(24,24,43,.07)}
   .mo-glass .sc3-first{position:static;min-width:0;background:transparent}
   .mo-glass tbody tr:hover{background:rgba(255,255,255,.5)}
   /* Order / Product cell: picture, customer, order code, product */
@@ -568,7 +568,7 @@ tbody tr:hover .row-actions{display:flex}
   .mo-glass .mo-profit.is-up{color:#16a34a}
   .mo-glass .mo-profit.is-down{color:#e8220e}
   /* City column */
-  .mo-glass .mo-city{text-align:center;font-weight:700;color:#5b5b86}
+  .mo-glass .mo-city{font-weight:700;color:#5b5b86}
 }
 </style>
 
@@ -5047,7 +5047,7 @@ function renderOrdersPage(){
                     <div class="mo-cell">
                       <div class="mo-cell-img">${(o.items[0]&&o.items[0].image)?`<img src="${o.items[0].image}" alt="" onerror="this.style.display='none'">`:(o.customer||'?').charAt(0).toUpperCase()}</div>
                       <div class="mo-cell-body">
-                      <div class="mo-cell-name">${o.customer}</div>
+                        <div class="mo-cell-name">${o.customer}</div>
                         <div class="mo-cell-sub"><span class="mo-cell-code">${o._raw?.order_code||o.order_code||o.code}</span></div>
                         <div class="mo-cell-prod">${o.items.map(i=>`${i.name||i.code} <b>×${i.qty}</b>`).join(', ')}</div>
                         <div class="row-actions">
