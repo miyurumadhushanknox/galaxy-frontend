@@ -7842,7 +7842,7 @@ function saveGeneralSettings(){
     if(d.id){
       window.apiFetch('/settings/delivery-methods/'+d.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{});
     } else {
-      window.apiFetch('/settings/delivery-methods/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{});
+      window.apiFetch('/settings/delivery-methods/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(r=>{ if(r&&r.id) d.id=r.id; }).catch(()=>{}); // keep the new service's real id so it works before a refresh
     }
   }
 
