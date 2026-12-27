@@ -542,6 +542,20 @@ tbody tr:hover .row-actions{display:flex}
 <style>
 /* Manage Orders table - desktop glass style (phone uses its own card list) */
 .mo-export{display:none}
+/* Manage Orders search suggestions (desktop + phone) */
+.toolbar .search-wrap{position:relative;z-index:30}
+.mo-sug{position:absolute;left:0;right:0;top:100%;margin-top:6px;z-index:40;max-height:340px;overflow-y:auto;border-radius:14px;background:#fff;border:1.5px solid rgba(24,24,43,.12);box-shadow:0 10px 26px rgba(24,24,43,.14)}
+.mo-sug:empty{display:none}
+.mo-sug-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid #f0f0f6}
+.mo-sug-item:last-child{border-bottom:0}
+.mo-sug-item:hover{background:#fff5f3}
+.mo-sug-top{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#18182b}
+.mo-sug-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mo-sug-code{margin-left:auto;flex-shrink:0;font-size:11px;font-weight:800;color:#e8220e}
+.mo-sug-sub{margin-top:2px;font-size:11.5px;font-weight:600;color:#9090b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mo-sug-tag{flex-shrink:0;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:20px;background:#fef3c7;color:#b45309}
+.mo-sug-empty{padding:12px 14px;font-size:12px;font-weight:600;color:#9090b8}
+
 @media(min-width:769px){
   .table-card.mo-glass{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75);border-radius:22px;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12);overflow:hidden}
   .mo-glass table{width:100%;min-width:0}
@@ -579,6 +593,11 @@ tbody tr:hover .row-actions{display:flex}
   .mo-export-item{padding:11px 16px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer}
   .mo-export-item+.mo-export-item{border-top:1px solid rgba(24,24,43,.08)}
   .mo-export-item:hover{background:#fff1ed;color:#e8220e}
+  /* Search bar (toolbar): same glass look as the Export button */
+  .toolbar .search-wrap{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75);border-radius:14px;box-shadow:0 6px 18px rgba(110,90,160,.16)}
+  .toolbar .search-wrap .search-input{background:transparent;border:0;box-shadow:none;font-weight:700;color:#18182b}
+  .toolbar .search-wrap .search-input::placeholder{color:#9090b8;font-weight:600}
+  .toolbar .search-wrap:focus-within{background:#fff;border-color:rgba(232,34,14,.35)}
 }
 </style>
 
@@ -4995,7 +5014,8 @@ function renderOrdersPage(){
       ${window._canAddOrder !== false ? `<button class="btn-add" onclick="navigate('placeorder')"><svg viewBox="0 0 16 16" fill="none" style="width:13px;height:13px"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>Add Order</button>` : ''}
       <div class="search-wrap">
         <svg class="search-icon" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-        <input class="search-input" type="text" id="mo-search" placeholder="Search orders…" value="${moSearch}" oninput="moSearch=this.value;renderOrdersPage()">
+        <input class="search-input" type="text" id="mo-search" autocomplete="off" placeholder="Search orders…" value="${moSearch}" oninput="moSearchInput(this.value)" onfocus="moSugOpen()" onkeydown="if(event.key==='Escape')moSugClose()">
+        <div class="mo-sug" id="mo-sug">${moSugHtml()}</div>
       </div>
       ${moStatusFilter!=='all'?`<button onclick="moStatusFilter='all';renderOrdersPage()" style="padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:10px;background:#fff;color:#e8220e;font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">✕ ${ORDER_STATUSES.find(s=>s.key===moStatusFilter)?.label}</button>`:''}
       <div class="mo-export"><button type="button" class="mo-export-btn" onclick="moExportMenu(event)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Export</button><div class="mo-export-menu" id="mo-export-menu"><div class="mo-export-item" onclick="moExport('xlsx')">Excel (.xlsx)</div><div class="mo-export-item" onclick="moExport('csv')">CSV (.csv)</div></div></div>
@@ -10296,6 +10316,100 @@ async function moExport(kind){
   }
   moDownloadCsv(lines,name);
 }
+
+/* ===== Manage Orders: search suggestions =====
+   Matching runs in the database (report_orders_list), so typos still find orders. */
+var MO_SUG_LIMIT=6; // suggestions shown
+
+// Dropdown state (kept outside the page, which redraws on every keystroke)
+function moSugState(){
+  return window._moSug||(window._moSug={q:'',rows:[],open:false,done:false,seq:0,timer:null});
+}
+
+// Dropdown HTML (empty string = hidden)
+function moSugHtml(){
+  var S=moSugState(), q=(moSearch||'').trim();
+  if(!S.open||q.length<2) return '';
+  if(!S.rows.length) return (S.done&&S.q===q)?'<div class="mo-sug-empty">No orders found</div>':'';
+  var ql=q.toLowerCase();
+  return S.rows.map(function(o,i){
+    var prods=(o.items||[]).slice(0,2).map(function(p){ return rptEsc(p.name||'')+' ×'+(Number(p.qty)||0); }).join(', ');
+    var hay=[o.code,o.customer,o.phone,o.city].concat((o.items||[]).map(function(p){ return p.name; })).join('|').toLowerCase();
+    var close=hay.indexOf(ql)<0?'<span class="mo-sug-tag">Close match</span>':'';
+    var sub=[o.phone,o.city,prods].filter(Boolean).join(' · ');
+    return '<div class="mo-sug-item" onmousedown="event.preventDefault()" onclick="moSugPick('+i+')">'
+      +'<div class="mo-sug-top"><span class="mo-sug-name">'+rptEsc(o.customer||'-')+'</span>'+close+'<span class="mo-sug-code">'+rptEsc(o.code||'')+'</span></div>'
+      +'<div class="mo-sug-sub">'+sub+'</div></div>';
+  }).join('');
+}
+
+// Redraw only the dropdown (not the whole page)
+function moSugPaint(){
+  var el=document.getElementById('mo-sug');
+  if(el) el.innerHTML=moSugHtml();
+}
+
+function moSugOpen(){ var S=moSugState(); if(S.rows.length){ S.open=true; moSugPaint(); } }
+function moSugClose(){ var S=moSugState(); S.open=false; moSugPaint(); }
+
+// Fetch suggestions from the database (debounced, stale answers ignored)
+function moSugQuery(v){
+  var S=moSugState(), q=String(v||'').trim();
+  clearTimeout(S.timer);
+  if(currentUser.role==='sales'||q.length<2){ S.rows=[]; S.open=false; S.q=q; S.seq++; return; }
+  S.open=true;
+  S.timer=setTimeout(async function(){
+    var my=++S.seq, r=moExportRange();
+    try{
+      var d=await window.GalaxyAPI.OrdersAPI.reportOrdersList('?from='+r.from+'&to='+r.to+'&search='+encodeURIComponent(q)+'&limit='+MO_SUG_LIMIT+'&offset=0');
+      if(my!==S.seq) return;
+      S.rows=d.rows||[]; S.q=q; S.done=true;
+    }catch(e){
+      console.error('Order suggestions failed:',e);
+      if(my!==S.seq) return;
+      S.rows=[]; S.done=false;
+    }
+    moSugPaint();
+  },250);
+}
+
+// Search box typing: filter the table and refresh suggestions
+function moSearchInput(v){
+  moSearch=v;
+  moSugQuery(v);
+  renderOrdersPage();
+}
+
+// Make sure the order is in the page's order list (it may not be loaded yet)
+async function moEnsureOrderLoaded(row){
+  if(orders.some(function(o){ return o.id===row.id; })) return;
+  var raw=null;
+  try{
+    var r=await window.GalaxyAPI.OrdersAPI.searchPage(row.code,20);
+    var arr=Array.isArray(r)?r:((r&&r.orders)||[]);
+    raw=arr.find(function(x){ return x.id===row.id||x.order_code===row.code; })||null;
+  }catch(e){ console.error('Order lookup by code failed:',e); }
+  if(!raw) raw=await window.GalaxyAPI.OrdersAPI.get(row.id);
+  orders.push(window._mapApiOrder(raw));
+}
+
+// Click on a suggestion: show that order in the table
+async function moSugPick(i){
+  var S=moSugState(), row=S.rows[i]; if(!row) return;
+  S.open=false; S.seq++;
+  try{ await moEnsureOrderLoaded(row); }
+  catch(e){ console.error('Could not load suggested order:',e); if(typeof toast==='function') toast('Could not open that order','err'); return; }
+  moStatusFilter='all'; moSearch=row.code||'';
+  moSugPaint(); renderOrdersPage();
+}
+
+// Click anywhere outside the search box closes the dropdown
+document.addEventListener('click',function(e){
+  var S=moSugState(); if(!S.open) return;
+  var wrap=document.querySelector('#mo-root .search-wrap');
+  if(wrap&&wrap.contains(e.target)) return;
+  moSugClose();
+});
 
 async function rptOlExport(kind){
   var S=window._rptOl||{}, m=document.getElementById('rpt-ol-dl'); if(m) m.style.display='none';
