@@ -5336,7 +5336,7 @@ function openViewOrder(id){
   document.getElementById('m-vieworder-body').innerHTML=`
     <!-- Two columns -->
     <section class="vo-strow">
-      <button class="vo-pill" onclick="document.getElementById('m-vieworder').classList.remove('open');openStatusChange('${o.id}')" style="color:${st.color}"><span style="width:8px;height:8px;border-radius:50%;background:${st.color};display:inline-block"></span>${st.label}</button>
+      <button class="vo-pill" onclick="openStatusChange('${o.id}')" style="color:${st.color}"><span style="width:8px;height:8px;border-radius:50%;background:${st.color};display:inline-block"></span>${st.label}</button>
       <button class="vo-pill" onclick="openStatusHistory(event)" style="color:#3b82f6"><svg viewBox="0 0 24 24" fill="none" style="width:14px;height:14px"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Status History</button>
     </section>
     <div style="display:flex;gap:0;margin-bottom:16px">
