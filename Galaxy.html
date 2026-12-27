@@ -538,6 +538,19 @@ tbody tr:hover .row-actions{display:flex}
   <script src="galaxy-integration.js?v=88"></script>
   <link rel="stylesheet" href="mobile.css?v=1">
   <link rel="icon" type="image/svg+xml" href="Logo.svg">
+
+<style>
+/* Manage Orders table - desktop glass style (phone uses its own card list) */
+@media(min-width:769px){
+  .table-card.mo-glass{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75);border-radius:22px;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12);overflow:hidden}
+  .mo-glass table{width:100%;min-width:0}
+  .mo-glass thead th{background:transparent;min-width:0!important;padding:10px 6px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9090b8;border-bottom:1.5px solid rgba(24,24,43,.1)}
+  .mo-glass tbody td{background:transparent;padding:10px 6px;font-size:12px;border-bottom:1px solid rgba(24,24,43,.07)}
+  .mo-glass .sc3-first{position:static;min-width:0;background:transparent}
+  .mo-glass tbody tr:hover{background:rgba(255,255,255,.5)}
+}
+</style>
+
 </head>
 <body>
   <!-- LOGIN -->
@@ -4957,7 +4970,7 @@ function renderOrdersPage(){
     </div>
 
     <!-- Table -->
-    <div class="table-card">
+    <div class="table-card mo-glass">
       <div class="mo-mlist">
         ${filtered.length ? filtered.map(o=>{
           const st=ORDER_STATUSES.find(s=>s.key===o.status)||ORDER_STATUSES[0];
@@ -4988,16 +5001,14 @@ function renderOrdersPage(){
             <tr>
               <th style="width:40px;padding:10px 8px;text-align:center"><input type="checkbox" id="chk-all-orders" onchange="document.querySelectorAll('.order-row-chk').forEach(c=>{c.checked=this.checked;toggleOrderRow(c)})" style="width:16px;height:16px;cursor:pointer;accent-color:#e8220e"></th>
               <th class="sc3-first">Order / Product</th>
-              <th class="sortable" onclick="sortO('code')" style="min-width:100px;text-align:center">Order code <span class="sort-ic" id="si-o-code">⇅</span></th>
+              <th class="sortable" onclick="sortO('date')" style="text-align:center">Order / Date <span class="sort-ic" id="si-o-date">⇅</span></th>
               <th class="sortable" onclick="sortO('status')" style="min-width:140px;text-align:center">Status <span class="sort-ic" id="si-o-status">⇅</span></th>
-              <th class="sortable" onclick="sortO('qty')" style="text-align:center">Qty <span class="sort-ic" id="si-o-qty">⇅</span></th>
               <th class="sortable" onclick="sortO('sp')" style="text-align:center">Product sale <span class="sort-ic" id="si-o-sp">⇅</span></th>
               ${window._canAddOrder !== false && currentUser.role!=='sales' ? '<th class="sortable" onclick="sortO(\'pp\')" style="text-align:center">Purchase price <span class="sort-ic" id="si-o-pp">⇅</span></th>' : ''}
               <th class="sortable" onclick="sortO('discount')" style="text-align:center">Discount <span class="sort-ic" id="si-o-discount">⇅</span></th>
               ${window._canAddOrder !== false && currentUser.role!=='sales' ? '<th class="sortable" onclick="sortO(\'profit\')" style="text-align:center">Profit <span class="sort-ic" id="si-o-profit">⇅</span></th>' : ''}
               <th class="sortable" onclick="sortO('fees')" style="min-width:110px;text-align:center">Other fees <span class="sort-ic" id="si-o-fees">⇅</span></th>
               <th class="sortable" onclick="sortO('total')" style="text-align:center">Total sale <span class="sort-ic" id="si-o-total">⇅</span></th>
-              <th class="sortable" onclick="sortO('date')" style="min-width:110px;text-align:center">Date & Time <span class="sort-ic" id="si-o-date">⇅</span></th>
             </tr>
           </thead>
           <tbody id="orders-tbody">
@@ -5022,23 +5033,21 @@ function renderOrdersPage(){
                       </div>
                     </div>
                 </td>
-                <td style="text-align:center;color:#777">${o._raw?.order_code||o.order_code||o.code}</td>
+                <td style="text-align:center;white-space:nowrap;font-size:11px;color:#9090b8;line-height:1.5"><span style="color:#777;font-size:12px;font-weight:700">${o._raw?.order_code||o.order_code||o.code}</span><br>${o.date}<br>${o.time||''}</td>
                 <td style="text-align:center">
                   <button onclick="openStatusChange('${o.id}')" title="Click to change status" style="display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;background:${st.bg};color:${st.color};white-space:nowrap;border:1.5px solid transparent;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .15s;${currentUser.role==='accountant'?'pointer-events:none;opacity:0.4':''}" onmouseenter="this.style.borderColor='${st.color}'" onmouseleave="this.style.borderColor='transparent'">
                     <span style="width:6px;height:6px;border-radius:50%;background:${st.color};display:inline-block"></span>${st.label}
                     <svg viewBox="0 0 10 10" fill="none" style="width:8px;height:8px;opacity:.6"><path d="M2 4l3 3 3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </button>
                 </td>
-                <td style="text-align:center;color:#777">${o.items.reduce((a,i)=>a+i.qty,0)}</td>
                 <td style="font-weight:700;text-align:center">${L(sp)}</td>
                 ${window._canAddOrder !== false && currentUser.role!=='sales' ? `<td style="color:#777;text-align:center">${L(pp)}</td>` : ''}
                 <td style="text-align:center;color:${discount>0?'#e8220e':'#777'};font-weight:${discount>0?'700':'400'}">${discount>0?'-':''}${L(discount)}</td>
                 ${window._canAddOrder !== false && currentUser.role!=='sales' ? `<td style="color:${profit>=0?'#16a34a':'#e8220e'};font-weight:700;text-align:center">${L(profit)}</td>` : ''}
                 <td style="text-align:center;color:#777">${L(otherFees)}</td>
                 <td style="font-weight:700;text-align:center">${L(totalSale)}</td>
-                <td style="text-align:center;white-space:nowrap;font-size:11px;color:#9090b8">${o.date}<br>${o.time||''}</td>
               </tr>`;
-          }).join('') : '<tr><td colspan="9" style="text-align:center;color:#9090b8;padding:48px;font-weight:700">'+(window._oRangeBusy?'Loading orders <span class="o-dots"><i></i><i></i><i></i></span><style>.o-dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#9090b8;animation:oDot 1.2s infinite ease-in-out}.o-dots i:nth-child(2){animation-delay:.2s}.o-dots i:nth-child(3){animation-delay:.4s}@keyframes oDot{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}</style>':'No orders found')+'</td></tr>'}
+          }).join('') : '<tr><td colspan="10" style="text-align:center;color:#9090b8;padding:48px;font-weight:700">'+(window._oRangeBusy?'Loading orders <span class="o-dots"><i></i><i></i><i></i></span><style>.o-dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#9090b8;animation:oDot 1.2s infinite ease-in-out}.o-dots i:nth-child(2){animation-delay:.2s}.o-dots i:nth-child(3){animation-delay:.4s}@keyframes oDot{0%,80%,100%{opacity:.25;transform:scale(.7)}40%{opacity:1;transform:scale(1)}}</style>':'No orders found')+'</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -7209,6 +7218,7 @@ function downloadInvoice(e, inv, period, plan, amount, method, date){
 
 @media print { * { -webkit-print-color-adjust:exact; print-color-adjust:exact; } .no-print { display:none!important; } @page { margin:0.5cm; } }
 </style>
+
 </head>
 <body>
   <div class="header">
