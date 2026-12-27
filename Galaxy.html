@@ -513,24 +513,53 @@ tbody tr:hover .row-actions{display:flex}
     scrollbar-width:none;padding-bottom:2px
   }
 
-  /* Bottom nav */
+    /* Bottom nav: floating glass bar (phone only) */
   #mob-bottom-nav{
-    display:flex;position:fixed;bottom:0;left:0;right:0;
-    background:#18182b;border-top:1px solid rgba(255,255,255,.1);
-    z-index:150;height:56px;
+    display:flex;align-items:center;position:fixed;left:12px;right:12px;
+    bottom:calc(10px + env(safe-area-inset-bottom));height:64px;padding:0 6px;z-index:150;
+    border-radius:24px;border:1.5px solid rgba(255,255,255,.75);
+    background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));
+    -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+    box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12);
   }
+  /* keep the last rows above the floating bar (patch: overrides the older page padding) */
+  .content{padding-bottom:110px!important}
 }
 
-/* Bottom nav items */
+/* Bottom nav tabs */
 #mob-bottom-nav .mob-nav-item{
-  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:3px;cursor:pointer;color:rgba(255,255,255,.45);font-size:9px;font-weight:700;
-  font-family:'Plus Jakarta Sans',sans-serif;border:none;background:none;padding:0;transition:color .15s
+  flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  cursor:pointer;color:#9090b8;font-size:10px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;
+  border:none;background:none;padding:0;transition:color .15s;-webkit-tap-highlight-color:transparent;
 }
-#mob-bottom-nav .mob-nav-item.active,
-#mob-bottom-nav .mob-nav-item:active{color:#ff5a30}
+#mob-bottom-nav .mob-nav-item.active{color:#e8220e}
 #mob-bottom-nav .mob-nav-item svg{width:20px;height:20px}
 
+/* Bottom nav centre: raised rocket button + popup */
+#mob-bottom-nav .mob-nav-center{flex:1;height:100%;display:flex;justify-content:center;align-items:flex-start;position:relative}
+.mob-nav-rocket{
+  width:58px;height:58px;margin-top:-18px;padding:0;border-radius:50%;
+  border:3px solid rgba(255,255,255,.9);background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 10px 22px rgba(232,34,14,.4);transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;
+}
+.mob-nav-rocket svg{width:26px;height:26px}
+.mob-nav-rocket:active{transform:scale(.94)}
+.mob-nav-rocket.active{box-shadow:0 0 0 4px rgba(232,34,14,.18),0 10px 22px rgba(232,34,14,.4)}
+#mob-rocket-menu{
+  display:none;position:absolute;left:50%;bottom:calc(100% + 26px);transform:translateX(-50%);
+  flex-direction:column;gap:8px;width:190px;z-index:160;
+}
+#mob-rocket-menu.is-open{display:flex}
+.mob-rocket-item{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;cursor:pointer;
+  border:1.5px solid rgba(255,255,255,.75);
+  background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(236,239,252,.8));
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+  box-shadow:0 10px 26px rgba(110,90,160,.24);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:800;color:#18182b;
+}
+.mob-rocket-item svg{width:18px;height:18px;color:#e8220e;flex-shrink:0}
 
 .sidebar-nav{flex:1;overflow-y:auto}
 </style>
@@ -13451,11 +13480,35 @@ function mobCloseSidebar(){
   if(ov) ov.classList.remove('visible');
 }
 
+// Highlight the active bottom-nav tab (the rocket lights up on its two pages)
 function mobUpdateBottomNav(page){
   document.querySelectorAll('#mob-bottom-nav .mob-nav-item').forEach(b=>{
     b.classList.toggle('active', b.id==='mob-nav-'+page);
   });
+  const rk=document.getElementById('mob-nav-rocket');
+  if(rk) rk.classList.toggle('active', page==='manageorders'||page==='placeorder');
+  mobRocketClose();
 }
+
+// Rocket button: open / close the Place Order + Manage Orders popup
+function mobRocketToggle(ev){
+  if(ev) ev.stopPropagation();
+  const m=document.getElementById('mob-rocket-menu');
+  if(!m) return;
+  // Hide "Place Order" for users who are not allowed to add orders
+  const po=document.getElementById('mob-rocket-place');
+  if(po) po.style.display=(window._canAddOrder===false)?'none':'';
+  m.classList.toggle('is-open');
+}
+function mobRocketClose(){
+  const m=document.getElementById('mob-rocket-menu');
+  if(m) m.classList.remove('is-open');
+}
+// Tap anywhere outside the popup closes it
+document.addEventListener('click',function(e){
+  const m=document.getElementById('mob-rocket-menu');
+  if(m && m.classList.contains('is-open') && !m.contains(e.target)) mobRocketClose();
+});
 
 // Close sidebar when a nav item is clicked on mobile
 // Mobile nav handled inside navigate function
@@ -13495,30 +13548,40 @@ function applyBizName(){
 setInterval(()=>{const el=document.getElementById("clock");if(!el)return;const d=new Date();const tz=(generalSettings?.timezone||'Asia/Colombo').split(' ')[0];el.textContent=d.toLocaleDateString("en-US",{weekday:"short",day:"2-digit",month:"short",year:"numeric",timeZone:tz})+" \u00b7 "+d.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",timeZone:tz,hour12:generalSettings?.timeFormat!=='24hr'});},1000);
 </script>
 
-<div id="mob-bottom-nav"> 
+<div id="mob-bottom-nav">
   <button class="mob-nav-item" id="mob-nav-dashboard" onclick="navigate('dashboard');mobUpdateBottomNav('dashboard')">
-    <svg viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="currentColor" opacity=".6"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="currentColor" opacity=".6"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="currentColor" opacity=".4"/></svg>
+    <svg viewBox="0 0 18 18" fill="none"><rect x="1" y="1" width="7" height="7" rx="1.5" fill="currentColor"/><rect x="10" y="1" width="7" height="7" rx="1.5" fill="currentColor" opacity=".6"/><rect x="1" y="10" width="7" height="7" rx="1.5" fill="currentColor" opacity=".6"/><rect x="10" y="10" width="7" height="7" rx="1.5" fill="currentColor"/></svg>
     Dashboard
   </button>
   <button class="mob-nav-item" id="mob-nav-itemstock" onclick="navigate('itemstock');mobUpdateBottomNav('itemstock')">
-    <svg viewBox="0 0 18 18" fill="none"><rect x="1.5" y="1.5" width="15" height="15" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 7h15M7 1.5v15" stroke="currentColor" stroke-width="1.4"/></svg>
+    <svg viewBox="0 0 18 18" fill="none"><rect x="1.5" y="1.5" width="15" height="15" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 7h15M7 1.5v15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
     Stock
   </button>
-  <button class="mob-nav-item" id="mob-nav-manageorders" onclick="navigate('manageorders');mobUpdateBottomNav('manageorders')">
-    <svg viewBox="0 0 18 18" fill="none"><path d="M3 4h12M3 8h8M3 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-    Orders
-  </button>
+  <!-- Centre: raised rocket button. Tap = Place Order / Manage Orders popup -->
+  <div class="mob-nav-center">
+    <div id="mob-rocket-menu">
+      <button type="button" class="mob-rocket-item" id="mob-rocket-place" onclick="navigate('placeorder');mobUpdateBottomNav('placeorder')">
+        <svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.4"/><path d="M9 5.5v7M5.5 9h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Place Order
+      </button>
+      <button type="button" class="mob-rocket-item" onclick="navigate('manageorders');mobUpdateBottomNav('manageorders')">
+        <svg viewBox="0 0 18 18" fill="none"><path d="M3 4h12M3 8h8M3 12h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Manage Orders
+      </button>
+    </div>
+    <button type="button" class="mob-nav-rocket" id="mob-nav-rocket" aria-label="Orders" onclick="mobRocketToggle(event)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
+    </button>
+  </div>
   <button class="mob-nav-item" id="mob-nav-reports" onclick="navigate('reports');mobUpdateBottomNav('reports')">
     <svg viewBox="0 0 18 18" fill="none"><path d="M2 14l4-5 3 3 4-6 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     Reports
   </button>
   <button class="mob-nav-item" id="mob-nav-more" onclick="mobToggleSidebar()">
     <svg viewBox="0 0 18 18" fill="none"><circle cx="4" cy="9" r="1.5" fill="currentColor"/><circle cx="9" cy="9" r="1.5" fill="currentColor"/><circle cx="14" cy="9" r="1.5" fill="currentColor"/></svg>
-    More
+    Menu
   </button>
 </div>
-
-
 
 <script>
 
