@@ -541,6 +541,7 @@ tbody tr:hover .row-actions{display:flex}
 
 <style>
 /* Manage Orders table - desktop glass style (phone uses its own card list) */
+.mo-export{display:none}
 @media(min-width:769px){
   .table-card.mo-glass{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75);border-radius:22px;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12);overflow:hidden}
   .mo-glass table{width:100%;min-width:0}
@@ -569,6 +570,15 @@ tbody tr:hover .row-actions{display:flex}
   .mo-glass .mo-profit.is-down{color:#e8220e}
   /* City column */
   .mo-glass .mo-city{font-weight:700;color:#5b5b86}
+  /* Export button + menu (toolbar, desktop only) */
+  .mo-export{display:block;position:relative;flex-shrink:0}
+  .mo-export-btn{height:100%;min-height:46px;display:flex;align-items:center;gap:8px;padding:0 18px;border-radius:14px;border:1.5px solid rgba(255,255,255,.75);background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 18px rgba(110,90,160,.16);font-size:13px;font-weight:800;color:#18182b;cursor:pointer;white-space:nowrap}
+  .mo-export-btn:hover{background:#fff}
+  .mo-export-menu{display:none;position:absolute;right:0;top:100%;margin-top:6px;z-index:30;min-width:150px;overflow:hidden;border-radius:14px;background:#fff;border:1.5px solid rgba(24,24,43,.12);box-shadow:0 10px 26px rgba(24,24,43,.14)}
+  .mo-export-menu.is-open{display:block}
+  .mo-export-item{padding:11px 16px;font-size:12px;font-weight:800;color:#18182b;cursor:pointer}
+  .mo-export-item+.mo-export-item{border-top:1px solid rgba(24,24,43,.08)}
+  .mo-export-item:hover{background:#fff1ed;color:#e8220e}
 }
 </style>
 
@@ -4988,6 +4998,7 @@ function renderOrdersPage(){
         <input class="search-input" type="text" id="mo-search" placeholder="Search orders…" value="${moSearch}" oninput="moSearch=this.value;renderOrdersPage()">
       </div>
       ${moStatusFilter!=='all'?`<button onclick="moStatusFilter='all';renderOrdersPage()" style="padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:10px;background:#fff;color:#e8220e;font-size:12px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">✕ ${ORDER_STATUSES.find(s=>s.key===moStatusFilter)?.label}</button>`:''}
+      <div class="mo-export"><button type="button" class="mo-export-btn" onclick="moExportMenu(event)"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Export</button><div class="mo-export-menu" id="mo-export-menu"><div class="mo-export-item" onclick="moExport('xlsx')">Excel (.xlsx)</div><div class="mo-export-item" onclick="moExport('csv')">CSV (.csv)</div></div></div>
     </div>
 
     <!-- Table -->
@@ -10218,6 +10229,74 @@ function rptOlMenu(ev){
   var open=m.style.display==='block'; m.style.display=open?'none':'block';
   if(!open) setTimeout(function(){ document.addEventListener('click',function h(){ var x=document.getElementById('rpt-ol-dl'); if(x) x.style.display='none'; document.removeEventListener('click',h); }); },0);
 }
+
+/* ===== Manage Orders: export to Excel / CSV =====
+   Data comes from the database (same endpoint as the Reports > Orders table). */
+var MO_EXPORT_PAGE=2000; // rows per request (backend allows up to 5000)
+var MO_EXPORT_HEADERS=['Order','Date','Customer','Phone','City','Address','Products','Delivery','Payment','Items total','Delivery fee','Discount','Total','Status','Cancel reason','Added by','Note'];
+
+// Open / close the Export dropdown
+function moExportMenu(ev){
+  if(ev) ev.stopPropagation();
+  var m=document.getElementById('mo-export-menu'); if(!m) return;
+  var isOpen=m.classList.toggle('is-open');
+  if(isOpen) setTimeout(function(){ document.addEventListener('click',function h(){ m.classList.remove('is-open'); document.removeEventListener('click',h); }); },0);
+}
+
+// Date range of the page (YYYY-MM-DD); no filter = all time
+function moExportRange(){
+  if(!moDateFilter) return {from:'2000-01-01',to:'2100-12-31'};
+  return {from:rptOlpYmd(new Date(moDateFilter.from)),to:rptOlpYmd(new Date(moDateFilter.to))};
+}
+
+// Fetch every matching order, page by page
+async function moExportFetchAll(range){
+  var rows=[], total=0;
+  var base='?from='+range.from+'&to='+range.to+'&search='+encodeURIComponent(moSearch||'')+'&limit='+MO_EXPORT_PAGE+'&offset=';
+  do{
+    var d=await window.GalaxyAPI.OrdersAPI.reportOrdersList(base+rows.length);
+    var page=d.rows||[];
+    total=Number(d.total)||0;
+    if(!page.length) break;
+    rows=rows.concat(page);
+  }while(rows.length<total);
+  return rows;
+}
+
+// One database row -> one export line (same order as MO_EXPORT_HEADERS)
+function moExportLine(o){
+  var items=(o.items||[]).map(function(p){ return (p.name||'')+' x'+(Number(p.qty)||0); }).join('; ');
+  return [o.code||'',rptOlFmtDate(o.at),o.customer||'',o.phone||'',o.city||'',o.address||'',items,o.delivery||'',o.payment||'',Number(o.subtotal)||0,Number(o.delivery_fee)||0,Number(o.discount)||0,Number(o.total)||0,o.status||'',o.reason||'',o.by||'',o.note||''];
+}
+
+// Save a CSV file (UTF-8 with BOM so Excel reads it correctly)
+function moDownloadCsv(lines,name){
+  var csv=lines.map(function(x){ return x.map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  var url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));
+  var a=document.createElement('a'); a.href=url; a.download=name+'.csv'; a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+}
+
+// kind = 'xlsx' or 'csv'
+async function moExport(kind){
+  var m=document.getElementById('mo-export-menu'); if(m) m.classList.remove('is-open');
+  var range=moExportRange(), name='Orders '+range.from+' to '+range.to;
+  if(typeof toast==='function') toast('Preparing export…');
+  var rows;
+  try{ rows=await moExportFetchAll(range); }
+  catch(e){ console.error('Orders export failed:',e); if(typeof toast==='function') toast('Export failed','err'); return; }
+  if(!rows.length){ if(typeof toast==='function') toast('No orders to export','err'); return; }
+  var lines=[MO_EXPORT_HEADERS].concat(rows.map(moExportLine));
+  if(kind==='xlsx'){
+    try{ await rptLoadXlsx(); }catch(e){ console.error('xlsx library failed:',e); }
+    if(window.XLSX){
+      var ws=XLSX.utils.aoa_to_sheet(lines), wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,ws,'Orders'); XLSX.writeFile(wb,name+'.xlsx'); return;
+    }
+  }
+  moDownloadCsv(lines,name);
+}
+
 async function rptOlExport(kind){
   var S=window._rptOl||{}, m=document.getElementById('rpt-ol-dl'); if(m) m.style.display='none';
   var r=rptCityRange(), base='?from='+r.from+'&to='+r.to;
