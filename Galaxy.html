@@ -5926,7 +5926,8 @@ async function submitEditOrder(){
     const res=await apiFetch(`/orders/${eoEditingOrderId}`,{method:'PUT',body:JSON.stringify(payload)});
     if(res.error) throw new Error(res.error);
     toast('Order updated successfully','ok');
-    document.getElementById('m-editorder').classList.remove('open');
+    const eoPhone=window.matchMedia('(max-width:768px)').matches;
+    if(!eoPhone) document.getElementById('m-editorder').classList.remove('open');
     const idx = orders.findIndex(o=>o.id===eoEditingOrderId); if(idx>-1) orders[idx]={...orders[idx], 
       items:payload.items,
       customer:payload.customer, 
@@ -5944,7 +5945,9 @@ async function submitEditOrder(){
       tax:payload.tax, 
       processingFee:payload.processingFee, 
       total:payload.total}; 
-      renderOrdersPage();  } catch(e){
+      renderOrdersPage();
+      if(eoPhone&&window._viewingOrderId) openViewOrder(window._viewingOrderId);
+      } catch(e){
     toast('Failed to update order: '+e.message,'err');
   }
 }
