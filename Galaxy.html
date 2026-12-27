@@ -447,7 +447,7 @@ tbody tr:hover .row-actions{display:flex}
 
 
   /* Hamburger */
-  #mob-menu-btn{display:flex}
+  #mob-menu-btn{display:none}
 
   /* Sidebar overlay */
   .sidebar{position:fixed;left:0;top:0;height:100vh;z-index:200;transform:translateX(-100%);transition:transform .25s cubic-bezier(.4,0,.2,1);box-shadow:4px 0 24px rgba(0,0,0,.25)}
@@ -459,8 +459,13 @@ tbody tr:hover .row-actions{display:flex}
   .app-shell{overflow-x:hidden}
 
   /* Topbar */
-  .topbar{padding:0 12px;height:50px}
+  .topbar{padding:0 12px;height:56px;background:transparent;border-bottom:none}
   .topbar-clock{display:none}
+
+  /* Header buttons: glass style (patch: !important beats the old inline styles) */
+  #alert-btn,#sb-user-btn{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5))!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75)!important;box-shadow:0 6px 16px rgba(110,90,160,.18),0 2px 5px rgba(110,90,160,.1)!important}
+  #alert-btn{border-radius:14px!important}
+  #sb-user-btn{border-radius:16px!important}
 
   /* Content */
   .content{padding:12px;padding-bottom:68px;overflow-x:hidden;width:100%;box-sizing:border-box}
