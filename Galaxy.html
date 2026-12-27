@@ -548,22 +548,37 @@ tbody tr:hover .row-actions{display:flex}
 .mob-nav-rocket:focus,.mob-nav-rocket:focus-visible{outline:none}
 .mob-nav-rocket:active{transform:scale(.94)}
 .mob-nav-rocket.active{box-shadow:0 0 0 4px rgba(232,34,14,.18),0 10px 22px rgba(232,34,14,.4)}
-/* Popup: two square glass tiles in one row */
+/* Popup: two round buttons in one row */
 #mob-rocket-menu{
   display:none;position:absolute;left:50%;bottom:calc(100% + 24px);transform:translateX(-50%);
-  flex-direction:row;gap:10px;width:178px;z-index:160;
+  flex-direction:row;gap:12px;width:148px;z-index:160;
 }
 #mob-rocket-menu.is-open{display:flex}
 .mob-rocket-item{
-  flex:0 0 84px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  padding:0;border-radius:18px;cursor:pointer;
-  border:1.5px solid rgba(255,255,255,.75);
-  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(240,242,253,.96));
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-  box-shadow:0 10px 26px rgba(110,90,160,.24);
-  font-family:'Plus Jakarta Sans',sans-serif;font-size:12px;font-weight:800;color:#18182b;
+  flex:0 0 68px;width:68px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  padding:0;border-radius:50%;cursor:pointer;outline:none;
+  border:1.5px solid rgba(255,255,255,.9);
+  background:linear-gradient(145deg,#ffffff,#eef0fb);
+  box-shadow:0 10px 26px rgba(110,90,160,.28);
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:9.5px;font-weight:800;color:#18182b;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
 }
-.mob-rocket-item svg{width:24px;height:24px;color:#e8220e;flex-shrink:0}
+.mob-rocket-item svg{width:22px;height:22px;color:#e8220e;flex-shrink:0}
+
+/* Rocket click animation: icon lifts off, popup buttons pop in one after the other */
+.mob-nav-rocket svg{transition:transform .25s cubic-bezier(.2,.9,.3,1.3)}
+#mob-rocket-menu.is-open + .mob-nav-rocket{transform:scale(1.06)}
+#mob-rocket-menu.is-open + .mob-nav-rocket svg{transform:translateY(-2px) rotate(-14deg)}
+@keyframes mobRocketPop{
+  from{opacity:0;transform:translateY(14px) scale(.6)}
+  to{opacity:1;transform:none}
+}
+#mob-rocket-menu.is-open .mob-rocket-item{animation:mobRocketPop .24s cubic-bezier(.2,.9,.3,1.3) both}
+#mob-rocket-menu.is-open .mob-rocket-item:nth-child(2){animation-delay:.06s}
+@media(prefers-reduced-motion:reduce){
+  #mob-rocket-menu.is-open .mob-rocket-item{animation:none}
+  .mob-nav-rocket svg{transition:none}
+}
 
 .sidebar-nav{flex:1;overflow-y:auto}
 </style>
