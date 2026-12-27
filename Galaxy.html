@@ -5548,7 +5548,7 @@ function scCheckReason(){
 }
 
 function scSheetClose(){const e=document.getElementById('sc-sheet');if(e)e.remove();}
-function scSheetPick(v){const s=document.getElementById('sc-status-select');s.value=v;scCheckReason();scSheetClose();}
+function scSheetPick(v){const s=document.getElementById('sc-status-select');const op=Array.from(s.options).find(function(o){return o.value===v;});if(op&&op.disabled)return;s.value=v;scCheckReason();scSheetClose();}
 function scSheetOpen(ev){
   if(!(window.matchMedia&&window.matchMedia('(max-width:768px)').matches))return;
   if(ev){ev.preventDefault();ev.stopPropagation();}
@@ -5566,6 +5566,7 @@ function scSheetOpen(ev){
   w.onclick=scSheetClose;
   w.innerHTML=`<div id="sc-sheet-box" onclick="event.stopPropagation()" style="position:fixed;left:${r.left}px;width:${r.width}px;top:${r.bottom+6}px;background:#fff;border:1.5px solid #e4e4f0;border-radius:12px;overflow:hidden;box-shadow:0 12px 32px rgba(24,24,43,.22)">${rows}</div>`;
   document.body.appendChild(w);
+  w.querySelectorAll('[onclick^="scSheetPick"]').forEach(function(row,i){ if(s.options[i]&&s.options[i].disabled){ row.style.opacity='.4'; row.style.cursor='not-allowed'; row.title="Can't go back to this status"; } }); // grey out locked statuses (patch)
   const b=document.getElementById('sc-sheet-box');
   if(b&&r.bottom+6+b.offsetHeight>window.innerHeight-8){b.style.top=Math.max(8,r.top-6-b.offsetHeight)+'px';}
 }
@@ -5624,13 +5625,26 @@ function mCityFilter(selId){
   l.innerHTML=rows.map(({o,sg})=>`<div onclick="mDdPick('${selId}',${o.i})" style="padding:11px 12px;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;border-radius:10px;${o.i===s.selectedIndex?'background:#f7f7fb;':''}">${o.t}${sg?tag:''}</div>`).join('')||'<div style="padding:14px;text-align:center;color:#9090b8;font-size:13px;font-weight:600">No city found</div>';
 }
 
+// Status flow is forward-only. Returns the status keys an order may move to from `cur`.
+const SC_RANK = {processing:0,onhold:0,ready:1,rescheduled:1.5,delivering:2,delivered:3,returned:4,refunded:5};
+function scAllowedNext(cur){
+  if(cur==='cancelled'||cur==='refunded') return [];
+  if(cur==='delivered') return ['returned','refunded'];
+  if(cur==='returned') return ['refunded'];
+  const rank = SC_RANK[cur] ?? 0;
+  const out = ['onhold','rescheduled','cancelled'];
+  ['ready','delivering','delivered'].forEach(function(k){ if(SC_RANK[k]>rank) out.push(k); });
+  if(rank>=1.5) out.push('returned');
+  if(cur==='onhold') out.push('processing');
+  return out.filter(function(k){ return k!==cur; });
+}
+
 function openStatusChange(id){
   const o=orders.find(x=>x.id===id);if(!o)return;
   document.getElementById('sc-order-id').value=id;
-  const curSt=ORDER_STATUSES.find(s=>s.key===o.status);
-  const allowed=curSt?.next||[];
+  const allowed=scAllowedNext(o.status);
   const sel=document.getElementById('sc-status-select');
-  sel.innerHTML=ORDER_STATUSES.filter(s=>s.key===o.status||allowed.includes(s.key)).map(s=>`<option value="${s.key}" ${s.key===o.status?'selected':''}>${s.label}</option>`).join('');
+  sel.innerHTML=ORDER_STATUSES.map(s=>{ const cur=s.key===o.status, ok=cur||allowed.includes(s.key); return `<option value="${s.key}" ${cur?'selected':''} ${ok?'':'disabled'}>${s.label}${ok?'':' (locked)'}</option>`; }).join('');
   sel.value=o.status;
   // Pre-fill existing reason if any
   const reasonEl=document.getElementById('sc-reason');
