@@ -540,20 +540,20 @@ tbody tr:hover .row-actions{display:flex}
 #mob-bottom-nav .mob-nav-item svg{width:19px;height:19px;flex-shrink:0}
 
 /* Bottom nav centre: raised rocket button + popup */
-#mob-bottom-nav .mob-nav-center{flex:0 0 70px;height:100%;display:flex;justify-content:center;align-items:flex-start;position:relative}
+#mob-bottom-nav .mob-nav-center{flex:0 0 70px;height:100%;display:flex;justify-content:center;align-items:center;position:relative}
 .mob-nav-rocket{
-  width:52px;height:52px;margin-top:-16px;padding:0;border-radius:50%;
+  width:46px;height:46px;padding:0;border-radius:50%;
   border:3px solid rgba(255,255,255,.9);background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;
   display:flex;align-items:center;justify-content:center;cursor:pointer;
   box-shadow:0 10px 22px rgba(232,34,14,.4);transition:transform .15s,box-shadow .15s;-webkit-tap-highlight-color:transparent;
 }
-.mob-nav-rocket svg{width:24px;height:24px}
+.mob-nav-rocket svg{width:22px;height:22px}
 .mob-nav-rocket:focus,.mob-nav-rocket:focus-visible{outline:none}
 .mob-nav-rocket:active{transform:scale(.94)}
 .mob-nav-rocket.active{box-shadow:0 0 0 4px rgba(232,34,14,.18),0 10px 22px rgba(232,34,14,.4)}
 /* Popup: two round buttons in one row */
 #mob-rocket-menu{
-  display:none;position:absolute;left:50%;bottom:calc(100% + 24px);transform:translateX(-50%);
+  display:none;position:absolute;left:50%;bottom:calc(100% + 16px);transform:translateX(-50%);
   flex-direction:row;gap:12px;width:148px;z-index:160;
 }
 #mob-rocket-menu.is-open{display:flex}
