@@ -548,6 +548,14 @@ tbody tr:hover .row-actions{display:flex}
   .mo-glass tbody td{background:transparent;padding:10px 6px;font-size:12px;border-bottom:1px solid rgba(24,24,43,.07)}
   .mo-glass .sc3-first{position:static;min-width:0;background:transparent}
   .mo-glass tbody tr:hover{background:rgba(255,255,255,.5)}
+  .mo-glass .mo-cell{display:flex;align-items:center;gap:12px;min-width:0}
+  .mo-glass .mo-cell-img{width:46px;height:46px;border-radius:12px;overflow:hidden;background:#fff1ed;color:#e8220e;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0}
+  .mo-glass .mo-cell-img img{width:100%;height:100%;object-fit:cover}
+  .mo-glass .mo-cell-body{min-width:0;flex:1}
+  .mo-glass .mo-cell-name{font-size:14px;font-weight:800;color:#18182b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mo-glass .mo-cell-sub{font-size:11px;font-weight:700;color:#9090b8}
+  .mo-glass .mo-cell-prod{font-size:12px;font-weight:700;color:#5b5b86;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mo-glass .mo-cell-prod b{color:#e8220e;font-weight:800}
 }
 </style>
 
@@ -5024,12 +5032,15 @@ function renderOrdersPage(){
               return `<tr style="transition:background .15s" onclick="const cb=this.querySelector('.order-row-chk');if(event.target!==cb&&!document.querySelector('.modal-bg.open')){cb.checked=!cb.checked;}this.style.backgroundColor=cb.checked?'#fff5f5':''">
               <td style="width:40px;padding:10px 8px;text-align:center"><input type="checkbox" class="order-row-chk" onchange="toggleOrderRow(this)" style="width:16px;height:16px;cursor:pointer;accent-color:#e8220e"></td>
                 <td class="sc3-first">
-                    <div class="row-name-cell">
-                      <span class="row-name-text">${o.customer}</span>
-                      <div style="font-size:11px;color:#aaa;font-weight:500">${o.city}</div>
-                      <div style="font-size:11px;color:#9090b8;font-weight:500;margin-top:2px">${o.items.map(i=>`${i.name||i.code}×${i.qty}`).join(', ')}</div>
-                      <div class="row-actions">
-                        <button class="ra-btn" onclick="openViewOrder('${o.id}')"><svg viewBox="0 0 12 12" fill="none"><ellipse cx="6" cy="6" rx="5" ry="3.5" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/></svg>View order</button>
+                    <div class="mo-cell">
+                      <div class="mo-cell-img">${(o.items[0]&&o.items[0].image)?`<img src="${o.items[0].image}" alt="" onerror="this.style.display='none'">`:(o.customer||'?').charAt(0).toUpperCase()}</div>
+                      <div class="mo-cell-body">
+                        <div class="mo-cell-name">${o.customer}</div>
+                        <div class="mo-cell-sub">${o.city||'-'}</div>
+                        <div class="mo-cell-prod">${o.items.map(i=>`${i.name||i.code} <b>×${i.qty}</b>`).join(', ')}</div>
+                        <div class="row-actions">
+                          <button class="ra-btn" onclick="openViewOrder('${o.id}')"><svg viewBox="0 0 12 12" fill="none"><ellipse cx="6" cy="6" rx="5" ry="3.5" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="6" r="1.5" fill="currentColor"/></svg>View order</button>
+                        </div>
                       </div>
                     </div>
                 </td>
