@@ -516,7 +516,7 @@ tbody tr:hover .row-actions{display:flex}
       /* Bottom nav: floating glass bar (phone only) */
   #mob-bottom-nav{
     display:flex;align-items:center;position:fixed;left:12px;right:12px;
-    bottom:calc(10px + env(safe-area-inset-bottom));height:54px;padding:0 7px;z-index:150;
+    bottom:calc(10px + env(safe-area-inset-bottom));height:54px;padding:0 1px;z-index:150;
     border-radius:22px;border:1.5px solid rgba(255,255,255,.75);
     background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));
     -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
@@ -532,17 +532,17 @@ tbody tr:hover .row-actions{display:flex}
 /* Bottom nav tabs: icon with a small name below; the active tab only changes colour */
 #mob-bottom-nav .mob-nav-item{
   flex:1;height:44px;margin:0 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  cursor:pointer;color:#9090b8;font-size:9.5px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;
+  cursor:pointer;color:#9090b8;font-size:9px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;
   border:none;border-radius:22px;background:none;padding:0;white-space:nowrap;outline:none;
   transition:background .2s,color .2s;-webkit-tap-highlight-color:transparent;
 }
-#mob-bottom-nav .mob-nav-item.active{color:#fff;background:#18182b;font-weight:800;box-shadow:0 6px 14px rgba(24,24,43,.28)}
+#mob-bottom-nav .mob-nav-item.active{color:#fff;background:#18182b;font-weight:700;box-shadow:0 6px 14px rgba(24,24,43,.28)}
 #mob-bottom-nav.menu-open #mob-nav-more{color:#fff;background:#18182b;box-shadow:0 6px 14px rgba(24,24,43,.28)}
 #mob-bottom-nav.menu-open .mob-nav-item.active:not(#mob-nav-more){color:#9090b8;background:none;box-shadow:none}
 #mob-bottom-nav .mob-nav-item svg{width:19px;height:19px;flex-shrink:0}
 
 /* Bottom nav centre: raised rocket button + popup */
-#mob-bottom-nav .mob-nav-center{flex:0 0 70px;height:100%;display:flex;justify-content:center;align-items:center;position:relative}
+#mob-bottom-nav .mob-nav-center{flex:0 0 64px;height:100%;display:flex;justify-content:center;align-items:center;position:relative}
 .mob-nav-rocket{
   width:56px;height:56px;margin-top:-10px;padding:0;border-radius:50%;
   border:3px solid rgba(255,255,255,.9);background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;
