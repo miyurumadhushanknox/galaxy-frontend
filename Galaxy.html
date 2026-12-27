@@ -57,6 +57,17 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:#f2f2f7;color:#18182b
 .page{display:none}
 .page.active{display:block}
 
+
+/* Delivery service popup: each region card has a 1kg price box and an extra-per-kg price box */
+.gs-region-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.gs-region-card{padding:8px 10px;border:1.5px solid #e4e4f0;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif}
+.gs-region-name{display:block;margin-bottom:6px;font-size:12px;font-weight:700;color:#18182b}
+.gs-price-row{display:flex;gap:6px}
+.gs-price-field{flex:1;min-width:0}
+.gs-price-label{display:block;margin-bottom:2px;font-size:9.5px;font-weight:700;color:#9090b8}
+.gs-price-input{width:100%;box-sizing:border-box;padding:6px 8px;border:1.5px solid #e4e4f0;border-radius:8px;font-size:12.5px;font-weight:600;text-align:right;outline:none;font-family:inherit}
+.gs-price-input:focus{border-color:#e8220e}
+
 /* ════════ ITEM STOCK ════════ */
 .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:15px}
 .btn-add{display:inline-flex;align-items:center;gap:7px;padding:9px 19px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:800;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;white-space:nowrap;letter-spacing:.01em}
@@ -3880,8 +3891,8 @@ function calcOrder(){
   const selDelMethod=(generalSettings.deliveryMethods||[]).find(function(d){return d.id===selDelId;});
   const _selectedCity=document.getElementById('c-city')?document.getElementById('c-city').value:'';
   const _totalWeight=orderItems.reduce(function(a,item){const p=products.find(function(x){return x.id===item.pid;});return a+(p?((p.weight||0)*item.qty):0);},0);
-  const _loc=slFindCity(_selectedCity);const _pricePerKg=slGetDeliveryPrice(selDelMethod,_selectedCity);
-  const deliveryCost=walkInMode?0:(_deliveryOverride!==null)?_deliveryOverride:Math.ceil(_totalWeight)*_pricePerKg;
+  const _loc=slFindCity(_selectedCity);const _autoDeliveryCost=orderItems.length?slGetDeliveryCharge(selDelMethod,_selectedCity,_totalWeight):0;
+  const deliveryCost=walkInMode?0:(_deliveryOverride!==null)?_deliveryOverride:_autoDeliveryCost;
   const discountBase=(()=>{const dc=document.getElementById('o-discount-code').value.trim().toUpperCase();const found=(generalSettings.discountCodes||[]).find(function(d){return d.code===dc;});if(!found)return itemsTotal;const ids=found.productIds||[];if(!ids.length)return itemsTotal;return orderItems.reduce((a,item)=>{const p=products.find(x=>x.id===item.pid);if(!p)return a;if(ids.includes(item.pid))return a+(item.customPrice!==null?item.customPrice:(p?p.price:0))*item.qty;return a;},0);})();
   const discount=Math.round((discountBase*(discountPct/100)+discountFlat+(discountFreeDelivery?deliveryCost:0))*100)/100;
   const procFee=generalSettings.processingFeeEnabled?(generalSettings.processingFeeType==='percentage'?Math.round(itemsTotal*(generalSettings.processingFee/100)*100)/100:generalSettings.processingFee||0):0;
@@ -5936,12 +5947,14 @@ function eoApplyDiscount(){
 function eoCalcOrder(){
   const cur = generalSettings.currency||'';
   // Product total
+  let totalWeight=0;
   let productTotal=0;
   const rows=[];
   orderItemsEdit.forEach(item=>{
     const p=products.find(x=>x.id===item.pid);
     if(!p) return;
     const price=item.customPrice!=null?item.customPrice:p.price;
+    totalWeight+=(p.weight||0)*item.qty;
     productTotal+=price*item.qty;
     rows.push(`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0f0f6"><span style="font-size:12px;font-weight:600;color:#9090b8">${p.name} ×${item.qty}</span><span style="font-size:12px;font-weight:600;color:#18182b">${cur} ${(price*item.qty).toLocaleString()}</span></div>`);
   });
@@ -5955,7 +5968,7 @@ function eoCalcOrder(){
   // Delivery cost by city
   const eoCity = document.getElementById('eo-city')?.value;
   if(delMethod && eoCity){
-  deliveryCost = slGetDeliveryPrice(delMethod, eoCity);
+  deliveryCost = orderItemsEdit.length ? slGetDeliveryCharge(delMethod, eoCity, totalWeight) : 0;
   } else if(delMethod){
   deliveryCost = delMethod.price||0;
   }
@@ -7574,6 +7587,21 @@ function slFindCity(cityName){
   return null;
 }
 
+// Delivery charge = 1kg price + (extra kg) x extra-per-kg price.
+// A blank or 0 extra price means every kg costs the 1kg price (the old behaviour).
+// A parcel counts as at least 1kg, so a weightless order still pays the 1kg price.
+function slGetDeliveryCharge(deliveryMethod, cityName, weightKg){
+  const firstKg = slGetDeliveryPrice(deliveryMethod, cityName);
+  if(!firstKg) return 0;
+  const loc = slFindCity(cityName);
+  const isDistrict = deliveryMethod.pricingMode === 'district';
+  const extraMap = (isDistrict ? deliveryMethod.districtExtra : deliveryMethod.provinceExtra) || {};
+  const extraPrice = Number(extraMap[isDistrict ? loc.district : loc.province]) || firstKg;
+  // Round to grams first, so 0.1 + 0.2 + 0.7 can't become 1.0000000000000002 and count as 2kg
+  const kg = Math.max(1, Math.ceil(Math.round((weightKg || 0) * 1000) / 1000));
+  return firstKg + (kg - 1) * extraPrice;
+}
+
 function slGetDeliveryPrice(deliveryMethod, cityName){
   if(!deliveryMethod || !cityName) return 0;
   if(deliveryMethod.manualPrice && !Object.keys(deliveryMethod.provincePrices||{}).length && !Object.keys(deliveryMethod.districtPrices||{}).length) return 0;
@@ -7810,7 +7838,7 @@ function saveGeneralSettings(){
     }
   }
   for(const d of _dm){
-    const _mode=d.pricingMode||'province';const body={name:(d.name==='Manual'?d.customName:d.name)||'',price:d.price||0,apiKey:d.apiKey||null,manualPrice:!!d.manualPrice,pricingMode:_mode,provincePrices:_mode==='province'?d.provincePrices||{}:{},districtPrices:_mode==='district'?d.districtPrices||{}:{}};
+    const _mode=d.pricingMode||'province';const body={name:(d.name==='Manual'?d.customName:d.name)||'',price:d.price||0,apiKey:d.apiKey||null,manualPrice:!!d.manualPrice,pricingMode:_mode,provincePrices:_mode==='province'?d.provincePrices||{}:{},districtPrices:_mode==='district'?d.districtPrices||{}:{},provinceExtra:_mode==='province'?d.provinceExtra||{}:{},districtExtra:_mode==='district'?d.districtExtra||{}:{}};
     if(d.id){
       window.apiFetch('/settings/delivery-methods/'+d.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{});
     } else {
@@ -11596,12 +11624,13 @@ function gsUpdateDelivery(i, field, val){
   if(document.getElementById('gs-delivery-modal')&&document.getElementById('gs-delivery-modal').style.display==='flex'){document.getElementById('gs-delivery-modal-body').innerHTML=gsDeliveryModalBody(i);}
 }
 
-function gsUpdateDeliveryRegion(i, type, region, val){
+function gsUpdateDeliveryRegion(i, type, region, val, kind){
   if(!generalSettings.deliveryMethods[i]) return;
-  const key = type==='province' ? 'provincePrices' : 'districtPrices';
+  // kind 'extra' = price for each extra kg; anything else = the 1kg price
+  const key = (type==='province' ? 'province' : 'district') + (kind==='extra' ? 'Extra' : 'Prices');
   if(!generalSettings.deliveryMethods[i][key]) generalSettings.deliveryMethods[i][key]={};
   generalSettings.deliveryMethods[i][key][region] = parseFloat(val)||0;
-  if(document.getElementById('gs-delivery-modal')&&document.getElementById('gs-delivery-modal').style.display==='flex'){document.getElementById('gs-delivery-modal-body').innerHTML=gsDeliveryModalBody(i);}
+  // No re-draw here: the boxes already show what was typed, and a re-draw would drop the cursor
 }
 
 let _gsPaymentEditIdx=-1;
@@ -13731,6 +13760,14 @@ function gsConfirmDeleteDelivery(i){
 
 function gsCloseDeliveryModal(){const gs=generalSettings;if(gs.deliveryMethods&&gs.deliveryMethods[_gsDeliveryEditIdx]){if(gs.deliveryMethods[_gsDeliveryEditIdx]._isNew){gs.deliveryMethods.splice(_gsDeliveryEditIdx,1);}else if(window._gsDeliveryEditBackup){gs.deliveryMethods[_gsDeliveryEditIdx]=JSON.parse(JSON.stringify(window._gsDeliveryEditBackup));}}document.getElementById('gs-delivery-modal').style.display='none';renderGeneralPage();}
 
+// One region card: the name, a "1kg" price box and an optional "+ per kg" price box
+function gsRegionPriceCard(i, type, region, d){
+  const baseMap  = (type==='province' ? d.provincePrices : d.districtPrices) || {};
+  const extraMap = (type==='province' ? d.provinceExtra  : d.districtExtra)  || {};
+  const field = (label, kind, value) => `<div class="gs-price-field"><span class="gs-price-label">${label}</span><input class="gs-price-input" type="number" min="0" placeholder="0" value="${value||''}" onchange="gsUpdateDeliveryRegion(${i},'${type}','${region}',this.value,'${kind}')"></div>`;
+  return `<div class="gs-region-card"><span class="gs-region-name">${region}</span><div class="gs-price-row">${field('1kg','base',baseMap[region])}${field('+ per kg','extra',extraMap[region])}</div></div>`;
+}
+
 function gsDeliveryModalBody(i){
   const gs=generalSettings;const d=(gs.deliveryMethods||[])[i];if(!d) return '';
   let html=`<div style="margin-bottom:12px"><label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:6px">Service Name</label><input type="text" placeholder="Enter delivery service name" value="${d.name||''}" onblur="gsUpdateDelivery(${i},'name',this.value)" style="width:100%;padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:9px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none;box-sizing:border-box" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'"></div>`;
@@ -13739,9 +13776,9 @@ function gsDeliveryModalBody(i){
     <button onclick="gsUpdateDelivery(${i},'pricingMode','district');setTimeout(function(){document.getElementById('gs-delivery-modal-body').innerHTML=gsDeliveryModalBody(${i});},0)" style="flex:1;padding:8px 0;border:none;border-radius:20px;font-size:13px;font-weight:700;font-family:'Plus Jakarta Sans',sans-serif;cursor:pointer;background:${d.pricingMode==='district'?'#e8220e':'#f0f0f5'};color:${d.pricingMode==='district'?'#fff':'#9090b8'}">${d.pricingMode==='district'?'● ':''}District wise</button>
   </div>`;
   if((d.pricingMode||'province')==='province'){
-    html+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${['Western','Central','Southern','Northern','Eastern','North Western','North Central','Uva','Sabaragamuwa'].map(prov=>`<div style="display:flex;align-items:center;gap:6px;padding:8px 10px;border:1.5px solid #e4e4f0;border-radius:8px"><span style="font-size:12px;font-weight:600;color:#18182b;flex:1;font-family:'Plus Jakarta Sans',sans-serif">${prov}</span><input type="number" min="0" placeholder="0" value="${(d.provincePrices||{})[prov]||''}" onblur="gsUpdateDeliveryRegion(${i},'province','${prov}',this.value)" style="width:60px;padding:6px 8px;border:1.5px solid #e4e4f0;border-radius:8px;font-size:13px;font-weight:600;text-align:right;outline:none;font-family:'Plus Jakarta Sans',sans-serif" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'"></div>`).join('')}</div>`;
+    html+=`<div class="gs-region-grid">${['Western','Central','Southern','Northern','Eastern','North Western','North Central','Uva','Sabaragamuwa'].map(prov=>gsRegionPriceCard(i,'province',prov,d)).join('')}</div>`;
   } else {
-    html+=`<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${['Colombo','Gampaha','Kalutara','Kandy','Matale','Nuwara Eliya','Galle','Matara','Hambantota','Jaffna','Kilinochchi','Mannar','Vavuniya','Mullaitivu','Batticaloa','Ampara','Trincomalee','Kurunegala','Puttalam','Anuradhapura','Polonnaruwa','Badulla','Monaragala','Ratnapura','Kegalle'].map(dist=>`<div style="display:flex;align-items:center;gap:4px;padding:6px 8px;border:1.5px solid #e4e4f0;border-radius:8px"><span style="font-size:11px;font-weight:600;color:#18182b;flex:1;font-family:'Plus Jakarta Sans',sans-serif">${dist}</span><input type="number" min="0" placeholder="0" value="${(d.districtPrices||{})[dist]||''}" onblur="gsUpdateDeliveryRegion(${i},'district','${dist}',this.value)" style="width:55px;padding:5px 6px;border:1.5px solid #e4e4f0;border-radius:8px;font-size:12px;font-weight:600;text-align:right;outline:none;font-family:'Plus Jakarta Sans',sans-serif" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'"></div>`).join('')}</div>`;
+    html+=`<div class="gs-region-grid">${['Colombo','Gampaha','Kalutara','Kandy','Matale','Nuwara Eliya','Galle','Matara','Hambantota','Jaffna','Kilinochchi','Mannar','Vavuniya','Mullaitivu','Batticaloa','Ampara','Trincomalee','Kurunegala','Puttalam','Anuradhapura','Polonnaruwa','Badulla','Monaragala','Ratnapura','Kegalle'].map(dist=>gsRegionPriceCard(i,'district',dist,d)).join('')}</div>`;
   }
   return html;
 }
