@@ -5546,9 +5546,15 @@ function mCityFilter(selId){
   const l=document.getElementById('mcity-list');
   const qe=document.getElementById('mcity-q');
   if(!s||!l)return;
-  const t=((qe&&qe.value)||'').trim().toLowerCase();
-  const opts=Array.from(s.options).map((op,i)=>({v:op.value,t:op.textContent,i})).filter(o=>o.v&&(!t||o.t.toLowerCase().includes(t)));
-  l.innerHTML=opts.slice(0,80).map(o=>`<div onclick="mDdPick('${selId}',${o.i})" style="padding:11px 12px;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;border-radius:10px;${o.i===s.selectedIndex?'background:#f7f7fb;':''}">${o.t}</div>`).join('')||'<div style="padding:14px;text-align:center;color:#9090b8;font-size:13px;font-weight:600">No city found</div>';
+  const q=((qe&&qe.value)||'').trim();
+  const cm=(typeof cityMatch==='function')?cityMatch:function(n,x){return String(n).toLowerCase().includes(String(x).toLowerCase())?1:0;};
+  const all=Array.from(s.options).map((op,i)=>({v:op.value,t:op.textContent,i})).filter(o=>o.v);
+  let ex=[],fz=[];
+  if(q){all.forEach(o=>{const m=cm(o.t,q);if(m===1)ex.push(o);else if(m===2)fz.push(o);});}
+  else ex=all;
+  const rows=ex.slice(0,80).map(o=>({o,sg:false})).concat(fz.slice(0,20).map(o=>({o,sg:true})));
+  const tag='<span style="font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;background:#f1e8ff;color:#7c3aed;margin-left:6px">Suggested</span>';
+  l.innerHTML=rows.map(({o,sg})=>`<div onclick="mDdPick('${selId}',${o.i})" style="padding:11px 12px;font-size:14px;font-weight:700;color:#18182b;cursor:pointer;border-radius:10px;${o.i===s.selectedIndex?'background:#f7f7fb;':''}">${o.t}${sg?tag:''}</div>`).join('')||'<div style="padding:14px;text-align:center;color:#9090b8;font-size:13px;font-weight:600">No city found</div>';
 }
 
 function openStatusChange(id){
