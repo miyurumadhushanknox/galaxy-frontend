@@ -5345,95 +5345,87 @@ function downloadReceipt(oid){
   const o=orders.find(x=>x.id===oid);if(!o)return;
   const biz=window.generalSettings||{};
   const L2=v=>((biz.currency||'AUD')+' '+Number(v||0).toLocaleString());
+  // Escape text coming from orders/settings so it cannot break the receipt HTML
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const disc=o._raw?.discount_amount||0;
   const del=o._raw?.delivery_price||o._raw?.delivery_cost||0;
   const fee=o._raw?.processing_fee||0;
   const tax=o._raw?.tax_amount||o._raw?.tax_vat||0;
   const psc=o._raw?.payment_service_charge||0;
   const sp=o.items.reduce((a,i)=>a+i.sp*i.qty,0);
-  const pp=o.items.reduce((a,i)=>a+i.pp*i.qty,0);
   const grandTotal=sp-disc+del+fee+tax+psc;
   const oc=o._raw?.order_code||o.code||o.id;
-  const logoHtml=biz.bizLogo?`<img src="${biz.bizLogo}" onerror="this.style.display='none'" style="max-height:52px;max-width:160px;margin-bottom:10px;border-radius:8px;background:#fff;padding:4px;display:block;margin-left:auto;margin-right:auto">`:'';
-  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Receipt ${oc}</title><style>
+  // Warranty text for an order item, found through its product code ('' when there is no warranty)
+  const itemWarranty=i=>{
+    const p=products.find(x=>x.code===i.code);
+    const t=p?warrantyText(p):'—';
+    return t==='—'?'':t;
+  };
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Receipt ${esc(oc)}</title><style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-    body{font-family:'Segoe UI',Arial,sans-serif;background:#fff;margin:0;padding:0}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#fff;color:#000}
     .wrap{max-width:680px;margin:0 auto;padding:32px 24px}
-    .header{text-align:center;padding:32px 24px 24px;background:linear-gradient(135deg,#c0190b 0%,#e8220e 60%,#ff4422 100%);border-radius:16px;margin-bottom:24px;color:#fff}
-    .logo{max-height:60px;max-width:160px;border-radius:10px;margin-bottom:12px;display:block;margin-left:auto;margin-right:auto}
-    .biz-name{font-size:26px;font-weight:900;letter-spacing:-1px;margin-bottom:4px}
-    .biz-sub{font-size:12px;opacity:.8;margin-bottom:14px}
-    .badge-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-    .badge{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:20px;padding:5px 16px;font-size:12px;font-weight:700;letter-spacing:.5px}
-    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
-    .info-card{background:#f8f8fc;border-radius:12px;padding:16px}
-    .info-card-title{font-size:10px;font-weight:800;color:#e8220e;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
-    .info-row{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #efefef;font-size:12px}
-    .info-row:last-child{border-bottom:none}
-    .info-label{color:#9090b8;font-weight:500}
-    .info-val{font-weight:700;color:#18182b;text-align:right;max-width:60%}
-    .products-section{margin-bottom:24px}
-    .section-title{font-size:10px;font-weight:800;color:#e8220e;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px}
-    .product-row{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#f8f8fc;border-radius:10px;margin-bottom:8px}
-    .p-left{flex:1}
-    .p-name{font-size:13px;font-weight:800;color:#18182b}
-    .p-sku{font-size:11px;color:#9090b8;margin-top:2px}
-    .p-right{text-align:right}
-    .p-qty{display:inline-block;background:#e8220e;color:#fff;border-radius:6px;padding:2px 10px;font-size:11px;font-weight:800;margin-bottom:4px}
-    .p-price{font-size:14px;font-weight:800;color:#18182b}
-    .summary-card{background:#f8f8fc;border-radius:12px;padding:16px;margin-bottom:16px}
-    .sum-row{display:flex;justify-content:space-between;padding:6px 0;font-size:13px;border-bottom:1px solid #efefef}
-    .sum-row:last-child{border-bottom:none}
-    .sum-label{color:#9090b8;font-weight:500}
-    .sum-val{font-weight:700;color:#18182b}
-    .discount-val{color:#16a34a;font-weight:700}
-    .total-bar{background:linear-gradient(135deg,#18182b 0%,#2d2d4e 100%);border-radius:12px;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
-    .total-label{color:#fff;font-size:14px;font-weight:600;opacity:.8}
-    .total-val{color:#fff;font-size:22px;font-weight:900;letter-spacing:-0.5px}
-    .footer{text-align:center;padding:20px;background:#f8f8fc;border-radius:12px}
-    .footer-thanks{font-size:16px;font-weight:800;color:#18182b;margin-bottom:4px}
-    .footer-sub{font-size:11px;color:#9090b8}
-    @media print{
-      *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-      body{padding:0}
-    }
+    .header{text-align:center;padding-bottom:18px;border-bottom:4px solid #000;margin-bottom:20px}
+    .logo{max-height:60px;max-width:160px;display:block;margin:0 auto 10px}
+    .biz-name{font-size:30px;font-weight:900;letter-spacing:-1px;text-transform:uppercase}
+    .biz-sub{font-size:12px;color:#444;margin-top:4px}
+    .meta-row{display:flex;justify-content:space-between;margin-top:16px;padding-top:10px;border-top:1px solid #000;font-size:13px;font-weight:800}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
+    .section-title{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
+    .info-row{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:13px}
+    .info-label{color:#555;font-weight:600}
+    .info-val{font-weight:800;text-align:right;max-width:65%}
+    .products-section{margin-bottom:8px}
+    .product-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid #000}
+    .p-name{font-size:14px;font-weight:900}
+    .p-sku{font-size:11px;color:#555;margin-top:2px}
+    .p-warranty{display:inline-block;margin-top:6px;border:1.5px solid #000;padding:2px 8px;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.06em}
+    .p-right{text-align:right;white-space:nowrap}
+    .p-qty{font-size:12px;font-weight:800;color:#555}
+    .p-price{font-size:15px;font-weight:900}
+    .summary{margin:14px 0 0 auto;max-width:320px}
+    .sum-row{display:flex;justify-content:space-between;padding:5px 0;font-size:13px}
+    .sum-label{color:#555;font-weight:600}
+    .sum-val{font-weight:800}
+    .total-bar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:14px 18px;background:#000;color:#fff}
+    .total-label{font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+    .total-val{font-size:26px;font-weight:900;letter-spacing:-.5px}
+    .footer{text-align:center;margin-top:28px;padding-top:16px;border-top:1px solid #000}
+    .footer-thanks{font-size:16px;font-weight:900}
+    .footer-sub{font-size:11px;color:#555;margin-top:4px}
     @page{size:A4;margin:16mm}
   </style></head><body><div class="wrap">
   <div class="header">
-    ${biz.bizLogo?`<img src="${biz.bizLogo}" class="logo" onerror="this.style.display='none'"><br>`:''}
-    <div class="biz-name">${biz.bizName||'Galaxy'}</div>
-    <div class="biz-sub">${[biz.bizAddress,biz.bizPhone].filter(Boolean).join(' · ')}</div>
-    <div class="badge-row">
-      <div class="badge">📄 ${oc}</div>
-      <div class="badge">📅 ${o.date||''} ${o.time||''}</div>
-    </div>
+    ${biz.bizLogo?`<img src="${esc(biz.bizLogo)}" class="logo" onerror="this.style.display='none'">`:''}
+    <div class="biz-name">${esc(biz.bizName||'Galaxy')}</div>
+    <div class="biz-sub">${esc([biz.bizAddress,biz.bizPhone].filter(Boolean).join(' · '))}</div>
+    <div class="meta-row"><span>${esc(oc)}</span><span>${esc(o.date||'')} ${esc(o.time||'')}</span></div>
   </div>
   <div class="two-col">
-    <div class="info-card">
-      <div class="info-card-title">Billing Information</div>
-      <div class="info-row"><span class="info-label">Name</span><span class="info-val">${o.customer||'—'}</span></div>
-      ${o.phone?`<div class="info-row"><span class="info-label">Phone</span><span class="info-val">${o.phone}</span></div>`:''}
-      ${o.address?`<div class="info-row"><span class="info-label">Address</span><span class="info-val">${o.address}</span></div>`:''}
-      ${o.city?`<div class="info-row"><span class="info-label">City</span><span class="info-val">${o.city}</span></div>`:''}
+    <div>
+      <div class="section-title">Billing Information</div>
+      <div class="info-row"><span class="info-label">Name</span><span class="info-val">${esc(o.customer||'—')}</span></div>
+      ${o.phone?`<div class="info-row"><span class="info-label">Phone</span><span class="info-val">${esc(o.phone)}</span></div>`:''}
+      ${o.address?`<div class="info-row"><span class="info-label">Address</span><span class="info-val">${esc(o.address)}</span></div>`:''}
+      ${o.city?`<div class="info-row"><span class="info-label">City</span><span class="info-val">${esc(o.city)}</span></div>`:''}
     </div>
-    <div class="info-card">
-      <div class="info-card-title">Order Details</div>
-      ${o.payment?`<div class="info-row"><span class="info-label">Payment</span><span class="info-val">${o.payment}</span></div>`:''}
-      ${o.delivery?`<div class="info-row"><span class="info-label">Delivery</span><span class="info-val">${o.delivery}</span></div>`:''}
-      <div class="info-row"><span class="info-label">Order</span><span class="info-val">${oc}</span></div>
-      <div class="info-row"><span class="info-label">Date</span><span class="info-val">${o.date||''}</span></div>
+    <div>
+      <div class="section-title">Order Details</div>
+      ${o.payment?`<div class="info-row"><span class="info-label">Payment</span><span class="info-val">${esc(o.payment)}</span></div>`:''}
+      ${o.delivery?`<div class="info-row"><span class="info-label">Delivery</span><span class="info-val">${esc(o.delivery)}</span></div>`:''}
+      <div class="info-row"><span class="info-label">Order</span><span class="info-val">${esc(oc)}</span></div>
+      <div class="info-row"><span class="info-label">Date</span><span class="info-val">${esc(o.date||'')}</span></div>
     </div>
   </div>
   <div class="products-section">
     <div class="section-title">Products</div>
-    ${o.items.map(i=>`<div class="product-row">
-      <div class="p-left"><div class="p-name">${i.name}</div><div class="p-sku">SKU: ${i.code||'—'}</div></div>
-      <div class="p-right"><div class="p-qty">×${i.qty}</div><div class="p-price">${L2(i.sp*i.qty)}</div></div>
-    </div>`).join('')}
+    ${o.items.map(i=>{const w=itemWarranty(i);return `<div class="product-row">
+      <div class="p-left"><div class="p-name">${esc(i.name)}</div><div class="p-sku">SKU: ${esc(i.code||'—')}</div>${w?`<div class="p-warranty">Warranty · ${esc(w)}</div>`:''}</div>
+      <div class="p-right"><div class="p-qty">×${esc(i.qty)}</div><div class="p-price">${L2(i.sp*i.qty)}</div></div>
+    </div>`;}).join('')}
   </div>
-  <div class="summary-card">
-    <div class="section-title" style="margin-bottom:8px">Summary</div>
-    ${disc>0?`<div class="sum-row"><span class="sum-label">Discount</span><span class="discount-val">− ${L2(disc)}</span></div>`:''}
+  <div class="summary">
+    ${disc>0?`<div class="sum-row"><span class="sum-label">Discount</span><span class="sum-val">− ${L2(disc)}</span></div>`:''}
     ${del>0?`<div class="sum-row"><span class="sum-label">Delivery</span><span class="sum-val">${L2(del)}</span></div>`:''}
     ${fee>0?`<div class="sum-row"><span class="sum-label">Processing Fee</span><span class="sum-val">${L2(fee)}</span></div>`:''}
     ${tax>0?`<div class="sum-row"><span class="sum-label">Tax / VAT</span><span class="sum-val">${L2(tax)}</span></div>`:''}
@@ -5442,7 +5434,7 @@ function downloadReceipt(oid){
   <div class="total-bar"><span class="total-label">Total Amount</span><span class="total-val">${L2(grandTotal)}</span></div>
   <div class="footer">
     <div class="footer-thanks">Thank you for your purchase!</div>
-    <div class="footer-sub">${biz.bizName||'Galaxy'} · ${[biz.bizAddress,biz.bizPhone].filter(Boolean).join(' · ')}</div>
+    <div class="footer-sub">${esc(biz.bizName||'Galaxy')} · ${esc([biz.bizAddress,biz.bizPhone].filter(Boolean).join(' · '))}</div>
   </div>
   </div></body></html>`;
   const iframe=document.createElement('iframe');
