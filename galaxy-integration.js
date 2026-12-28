@@ -321,6 +321,7 @@ window.fetch = async function(...args) {
             cat:      p.category || '',
             desc:     p.description || '',
             weight:       p.weight || 0,
+            warrantyValue: p.warranty_value || 0, warrantyUnit: p.warranty_unit || 'month', // warranty length + unit
             _raw:     p,
             created_at: p.created_at || '',
             creator_name: p.creator_name || null,
@@ -559,6 +560,8 @@ setTimeout(function() {
     const low  = parseInt(document.getElementById('f-low')?.value)  || 3;
     const desc = document.getElementById('f-desc')?.value?.trim()  || '';
     const weight = parseFloat(document.getElementById('ap-weight')?.value) || 0;
+    const warrantyValue = Math.min(99, Math.max(0, parseInt(document.getElementById('ap-warranty-value')?.value) || 0)); // 0 = no warranty
+    const warrantyUnit  = document.getElementById('ap-warranty-unit')?.value === 'year' ? 'year' : 'month';
 
     const red = [];
     if (!name) red.push('Product name is required.');
@@ -625,6 +628,7 @@ setTimeout(function() {
   name, sku: code, description: desc,
   purchase_price: pp, selling_price: sp,
   low_stock_threshold: low,
+  warranty_value: warrantyValue, warranty_unit: warrantyUnit,
   weight,
   is_active: window.productOn !== false,
   stock_levels,
@@ -640,7 +644,7 @@ setTimeout(function() {
       // Add to local array immediately for instant UI update
       const newProd = {
        id:    savedProduct.id,
-       name, code, price: sp, pp, stock: {}, weight, low, sold: 0,
+       name, code, price: sp, pp, stock: {}, weight, low, sold: 0, warrantyValue, warrantyUnit,
        dt: formatDateDMY(new Date().toISOString()), on: window.productOn !== false,
        created_at: savedProduct.created_at || new Date().toISOString(),
        images: imageUrls || [],
@@ -649,10 +653,11 @@ setTimeout(function() {
       (window.products || []).unshift(newProd);
 
       setTimeout(() => {
-        ['f-name','f-code','f-desc','f-purchase','f-selling','ap-weight'].forEach(id => {
+        ['f-name','f-code','f-desc','f-purchase','f-selling','ap-weight','ap-warranty-value'].forEach(id => {
           const el = document.getElementById(id); if (el) el.value = '';
         });
         const fLow = document.getElementById('f-low'); if (fLow) fLow.value = '5';
+        const wUnit = document.getElementById('ap-warranty-unit'); if (wUnit) wUnit.value = 'month'; // reset warranty unit
         (window.warehouses || []).forEach(w => {
           const el = document.getElementById('wh-' + w.id); if (el) el.value = '0';
         });
@@ -1902,6 +1907,7 @@ window.mapApiProduct = function (p) {
     on: p.is_active !== false, images: p.images || [],
     cat: p.category || '', desc: p.description || '',
     weight: p.weight || 0, _raw: p,
+    warrantyValue: p.warranty_value || 0, warrantyUnit: p.warranty_unit || 'month', // warranty from the backend
     created_at: p.created_at || '', creator_name: p.creator_name || null,
   };
 };

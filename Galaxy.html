@@ -1307,6 +1307,18 @@ tbody tr:hover .row-actions{display:flex}
     <span style="font-size:12px;color:#9090b8;line-height:1.4">Per unit weight — used for delivery cost calculation</span>
   </div>
 </div>
+  <div class="field-row" style="margin-top:12px">
+    <label>Warranty <span style="font-weight:400;color:#aaa">(optional)</span></label>
+    <div style="display:flex;align-items:center;gap:12px">
+      <input type="number" id="ap-warranty-value" min="0" max="99" step="1" placeholder="0" style="width:100px;flex-shrink:0">
+      <select id="ap-warranty-unit" style="width:120px;flex-shrink:0">
+        <option value="month">Months</option>
+        <option value="year">Years</option>
+      </select>
+      <span style="font-size:12px;color:#9090b8;line-height:1.4">Shown on the order invoice. Leave 0 for no warranty</span>
+    </div>
+  </div>
+
         </div>
         <div class="card">
           <div class="card-title">
