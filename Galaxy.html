@@ -265,6 +265,7 @@ tbody tr:hover .row-actions{display:flex}
   #page-placeorder .card:has(#o-delivery){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
   #page-placeorder .card:has(#o-delivery)>*{grid-column:1/-1}
   #page-placeorder .card:has(#o-delivery)>div:has(#o-payment),#page-placeorder .card:has(#o-delivery)>div:has(#o-discount-code){grid-column:auto}
+  #page-placeorder #o-delivery,#page-placeorder #o-payment,#page-placeorder #o-discount-code{height:33px!important;box-sizing:border-box!important;line-height:1.2!important}
 }
 /* Place Order edit-price popup, mobile: glass box and smaller sizes. Patch: the popup uses inline styles, so !important is needed */
 @media(max-width:768px){
