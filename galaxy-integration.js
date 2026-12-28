@@ -657,7 +657,7 @@ setTimeout(function() {
           const el = document.getElementById(id); if (el) el.value = '';
         });
         const fLow = document.getElementById('f-low'); if (fLow) fLow.value = '5';
-        const wUnit = document.getElementById('ap-warranty-unit'); if (wUnit) wUnit.value = 'month'; // reset warranty unit
+        if (typeof setWarrantyUnit === 'function') setWarrantyUnit('month'); // reset the Months | Years toggle
         (window.warehouses || []).forEach(w => {
           const el = document.getElementById('wh-' + w.id); if (el) el.value = '0';
         });
