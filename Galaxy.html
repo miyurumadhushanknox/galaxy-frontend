@@ -5399,7 +5399,6 @@ function downloadReceipt(oid){
   <div class="header">
     ${biz.bizLogo?`<img src="${esc(biz.bizLogo)}" class="logo" onerror="this.style.display='none'">`:''}
     <div class="biz-name">${esc(biz.bizName||'Galaxy')}</div>
-    <div class="biz-sub">${esc([biz.bizAddress,biz.bizPhone].filter(Boolean).join(' · '))}</div>
     <div class="doc-title">INVOICE</div>
     <div class="meta-row"><span>${esc(oc)}</span><span>${esc(o.date||'')} ${esc(o.time||'')}</span></div>
   </div>
@@ -5446,7 +5445,7 @@ function downloadReceipt(oid){
   iframe.contentDocument.write(html);
   iframe.contentDocument.close();
   const oldTitle=document.title; // Chrome uses the page title as the PDF file name
-  document.title=oc;
+  document.title=`${biz.bizName||'Galaxy'} - Invoice ${oc}`; // PDF file name: [Business name] - Invoice [order code]
   setTimeout(()=>{
     iframe.contentWindow.focus();
     iframe.contentWindow.print();
