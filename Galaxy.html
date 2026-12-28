@@ -187,15 +187,15 @@ tbody tr:hover .row-actions{display:flex}
   #page-addproduct .seg-btn{flex:1;padding:6px 2px;font-size:10.5px}
   #page-addproduct .field-inline .field-note{flex:0 0 100%;font-size:11px;color:#aaa}
   /* Pricing + Warehouse merged into one card on phones */
-  #page-addproduct .form-layout{display:flex;flex-direction:column}
+  #page-addproduct .form-layout{display:flex;flex-direction:column;align-items:stretch;gap:0}
   #page-addproduct .form-layout>div{display:contents}
   #page-addproduct .card-status{order:1}
   #page-addproduct .selling-card{order:2}
   #page-addproduct .card-submit{order:3}
-  #page-addproduct .card-pricing,
-  #page-addproduct .card-warehouse{background:rgba(255,255,255,.6)}
-  #page-addproduct .card-pricing{margin-bottom:0;padding-bottom:6px;border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:none}
-  #page-addproduct .card-warehouse{padding-top:10px;border-top-width:0;border-top-left-radius:0;border-top-right-radius:0}
+  #page-addproduct .form-layout .card-pricing,
+  #page-addproduct .form-layout .card-warehouse{background:rgba(255,255,255,.6)}
+  #page-addproduct .form-layout .card-pricing{margin-bottom:0;padding-bottom:6px;border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:none}
+  #page-addproduct .form-layout .card-warehouse{padding-top:10px;border-top-width:0;border-top-left-radius:0;border-top-right-radius:0}
   /* warehouse boxes: 1 warehouse = 1 column, 2 or more = 2 columns; no address on phones */
   #page-addproduct .wh-grid{grid-template-columns:1fr;gap:10px 12px}
   #page-addproduct .wh-grid:has(>.field:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
