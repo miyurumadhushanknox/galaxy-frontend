@@ -189,13 +189,17 @@ tbody tr:hover .row-actions{display:flex}
   /* Pricing + Warehouse merged into one card on phones */
   #page-addproduct .form-layout{display:flex;flex-direction:column;align-items:stretch;gap:0}
   #page-addproduct .form-layout>div{display:contents}
-  #page-addproduct .card-status{order:1}
-  #page-addproduct .selling-card{order:2}
+  #page-addproduct .card-status{order:2}
+  #page-addproduct .selling-card{order:1}
   #page-addproduct .card-submit{order:3}
   #page-addproduct .form-layout .card-pricing,
   #page-addproduct .form-layout .card-warehouse{background:rgba(255,255,255,.6)}
   #page-addproduct .form-layout .card-pricing{padding:12px 12px 6px;margin-bottom:0;border-bottom-width:0;border-radius:10px 10px 0 0;box-shadow:none}
   #page-addproduct .form-layout .card-warehouse{padding:10px 12px 12px;border-top-width:0;border-radius:0 0 10px 10px}
+  #page-addproduct .form-layout .card-status,
+  #page-addproduct .form-layout .card-submit{background:rgba(255,255,255,.6)}
+  #page-addproduct .form-layout .card-status{padding:12px 12px 6px;margin-bottom:0;border-bottom-width:0;border-radius:10px 10px 0 0;box-shadow:none}
+  #page-addproduct .form-layout .card-submit{padding:10px 12px 12px;border-top-width:0;border-radius:0 0 10px 10px}
   /* warehouse boxes: 1 warehouse = 1 column, 2 or more = 2 columns; no address on phones */
   #page-addproduct .wh-grid{grid-template-columns:1fr;gap:10px 12px}
   #page-addproduct .wh-grid:has(>.field:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -589,7 +593,7 @@ tbody tr:hover .row-actions{display:flex}
   [style*="grid-template-columns:1fr 300px"]{grid-template-columns:1fr!important}
 
   /* Cards */
-  .card:not(.card-pricing):not(.card-warehouse){padding:12px!important;border-radius:10px!important}
+  .card:not(.card-pricing):not(.card-warehouse):not(.card-status):not(.card-submit){padding:12px!important;border-radius:10px!important}
 
   /* Tables */
   .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1394,8 +1398,8 @@ tbody tr:hover .row-actions{display:flex}
               <div class="field-inline">
                 <input type="number" id="ap-warranty-value" class="fi-w100" min="0" max="99" step="1" placeholder="0">
                 <div class="seg" id="ap-warranty-seg" role="group" aria-label="Warranty unit">
-                  <button type="button" class="seg-btn active" data-unit="month" onclick="setWarrantyUnit('month')">Months</button>
-                  <button type="button" class="seg-btn" data-unit="year" onclick="setWarrantyUnit('year')">Years</button>
+                  <button type="button" class="seg-btn active" data-unit="month" onclick="setWarrantyUnit('month')">Month</button>
+                  <button type="button" class="seg-btn" data-unit="year" onclick="setWarrantyUnit('year')">Year</button>
                 </div>
                 <input type="hidden" id="ap-warranty-unit" value="month">
               </div>
