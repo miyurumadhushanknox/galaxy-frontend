@@ -286,6 +286,12 @@ tbody tr:hover .row-actions{display:flex}
   #page-placeorder .card:has(#o-id)>div[style*="flex-direction:column"]>div:last-child{padding-top:8px!important}
   #page-placeorder .card:has(#o-id)>div[style*="flex-direction:column"]>div:last-child>span:first-child{font-size:13px!important}
   #page-placeorder .card:has(#o-id)>div[style*="flex-direction:column"]>div:last-child>span:last-child{font-size:15px!important}
+  /* Right column order on phones: Order Details, customer suggestions, Submit, error note. Patch: the suggestion boxes use inline styles, so !important is needed */
+  #page-placeorder div:has(>#cs-dup){display:flex;flex-direction:column}
+  #page-placeorder div:has(>#cs-dup)>.card{order:1}
+  #page-placeorder #cs-dup,#page-placeorder #cs-suggest{order:2;margin:0 0 14px!important}
+  #page-placeorder div:has(>#cs-dup)>button[onclick="submitOrder()"]{order:3}
+  #page-placeorder #order-note{order:4}
 }
 /* Place Order edit-price popup, mobile: glass box and smaller sizes. Patch: the popup uses inline styles, so !important is needed */
 @media(max-width:768px){
