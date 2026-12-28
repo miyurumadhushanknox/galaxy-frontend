@@ -5364,11 +5364,12 @@ function downloadReceipt(oid){
   const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Receipt ${esc(oc)}</title><style>
     *{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
     body{font-family:'Segoe UI',Arial,sans-serif;background:#fff;color:#000}
-    .wrap{max-width:680px;margin:0 auto;padding:32px 24px}
+    .wrap{max-width:680px;margin:0 auto;padding:16mm 24px}
     .header{text-align:center;padding-bottom:18px;border-bottom:4px solid #000;margin-bottom:20px}
     .logo{max-height:60px;max-width:160px;display:block;margin:0 auto 10px}
     .biz-name{font-size:30px;font-weight:900;letter-spacing:-1px;text-transform:uppercase}
     .biz-sub{font-size:12px;color:#444;margin-top:4px}
+    .doc-title{font-size:22px;font-weight:900;letter-spacing:.3em;margin-top:16px}
     .meta-row{display:flex;justify-content:space-between;margin-top:16px;padding-top:10px;border-top:1px solid #000;font-size:13px;font-weight:800}
     .two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}
     .section-title{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
@@ -5393,12 +5394,13 @@ function downloadReceipt(oid){
     .footer{text-align:center;margin-top:28px;padding-top:16px;border-top:1px solid #000}
     .footer-thanks{font-size:16px;font-weight:900}
     .footer-sub{font-size:11px;color:#555;margin-top:4px}
-    @page{size:A4;margin:16mm}
+    @page{size:A4;margin:0}
   </style></head><body><div class="wrap">
   <div class="header">
     ${biz.bizLogo?`<img src="${esc(biz.bizLogo)}" class="logo" onerror="this.style.display='none'">`:''}
     <div class="biz-name">${esc(biz.bizName||'Galaxy')}</div>
     <div class="biz-sub">${esc([biz.bizAddress,biz.bizPhone].filter(Boolean).join(' · '))}</div>
+    <div class="doc-title">INVOICE</div>
     <div class="meta-row"><span>${esc(oc)}</span><span>${esc(o.date||'')} ${esc(o.time||'')}</span></div>
   </div>
   <div class="two-col">
@@ -5434,7 +5436,7 @@ function downloadReceipt(oid){
   <div class="total-bar"><span class="total-label">Total Amount</span><span class="total-val">${L2(grandTotal)}</span></div>
   <div class="footer">
     <div class="footer-thanks">Thank you for your purchase!</div>
-    <div class="footer-sub">${esc(biz.bizName||'Galaxy')} · ${esc([biz.bizAddress,biz.bizPhone].filter(Boolean).join(' · '))}</div>
+    <div class="footer-sub">Software solution by Galaxylive.lk</div>
   </div>
   </div></body></html>`;
   const iframe=document.createElement('iframe');
