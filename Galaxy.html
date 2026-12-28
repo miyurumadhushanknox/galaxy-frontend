@@ -186,6 +186,21 @@ tbody tr:hover .row-actions{display:flex}
   #page-addproduct .field-inline .seg{flex:1 1 0;min-width:0;background:rgba(255,255,255,.65);border-color:rgba(255,255,255,.95)}
   #page-addproduct .seg-btn{flex:1;padding:6px 2px;font-size:10.5px}
   #page-addproduct .field-inline .field-note{flex:0 0 100%;font-size:11px;color:#aaa}
+  /* Pricing + Warehouse merged into one card on phones */
+  #page-addproduct .form-layout{display:flex;flex-direction:column}
+  #page-addproduct .form-layout>div{display:contents}
+  #page-addproduct .card-status{order:1}
+  #page-addproduct .selling-card{order:2}
+  #page-addproduct .card-submit{order:3}
+  #page-addproduct .card-pricing,
+  #page-addproduct .card-warehouse{background:rgba(255,255,255,.6)}
+  #page-addproduct .card-pricing{margin-bottom:0;padding-bottom:6px;border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:none}
+  #page-addproduct .card-warehouse{padding-top:10px;border-top-width:0;border-top-left-radius:0;border-top-right-radius:0}
+  /* warehouse boxes: 1 warehouse = 1 column, 2 or more = 2 columns; no address on phones */
+  #page-addproduct .wh-grid{grid-template-columns:1fr;gap:10px 12px}
+  #page-addproduct .wh-grid:has(>.field:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #page-addproduct .wh-grid .field{margin-bottom:0}
+  #page-addproduct .wh-grid .field label span{display:none}
 }
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
@@ -1377,7 +1392,7 @@ tbody tr:hover .row-actions{display:flex}
           </div>
 
         </div>
-        <div class="card">
+        <div class="card card-pricing">
           <div class="card-title">
             <svg viewBox="0 0 14 14" fill="none" style="width:12px;height:12px"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M7 4.5v1.2M7 8.3v1.2M5 6.2a2 2 0 012-1.5 2 2 0 010 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
             Pricing
@@ -1396,7 +1411,7 @@ tbody tr:hover .row-actions{display:flex}
 
       </div>
       <div>
-        <div class="card">
+        <div class="card card-status">
           <div style="display:flex;align-items:center;justify-content:space-between">
             <div>
               <div style="font-size:13px;font-weight:900;color:#18182b;margin-bottom:2px">Product status</div>
@@ -1409,7 +1424,7 @@ tbody tr:hover .row-actions{display:flex}
             </div>
           </div>
         </div>
-        <div class="card">
+        <div class="card card-warehouse">
           <div class="card-title">
             <svg viewBox="0 0 14 14" fill="none" style="width:12px;height:12px"><path d="M1 13V6L7 2l6 4v7H1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><rect x="4.5" y="8" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
             Warehouse Quantities
@@ -1424,7 +1439,7 @@ tbody tr:hover .row-actions{display:flex}
           <div class="auto-row"><label>Stock value (Selling)</label><div class="auto-val" id="g-stk-sp">${generalSettings.currency}  0</div></div>
           <div class="auto-row"><label>Total quantity</label><div class="auto-val" id="g-qty">0 units</div></div>
         </div>
-        <div class="card">
+        <div class="card card-submit">
           <button class="submit-btn" onclick="submitProduct()">Submit</button>
           <div class="note-box red" id="note-red">
             <div class="note-title">
