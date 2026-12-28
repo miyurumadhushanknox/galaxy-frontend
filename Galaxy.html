@@ -310,6 +310,21 @@ tbody tr:hover .row-actions{display:flex}
   #delivery-edit-modal>div>div:nth-child(3){font-size:11px!important;padding:8px 10px!important;margin-bottom:12px!important;border-radius:9px!important}
   #delivery-edit-modal button{padding:9px!important;font-size:13px!important;border-radius:9px!important}
 }
+/* Edit Order popup, Order options card on phones: same design as Place Order. Patch: rows use inline styles, so !important is needed */
+@media(max-width:768px){
+  #m-editorder .card:has(#eo-delivery){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+  #m-editorder .card:has(#eo-delivery)>*{grid-column:1/-1}
+  #m-editorder .card:has(#eo-delivery)>div:has(#eo-payment),#m-editorder .card:has(#eo-delivery)>div:has(#eo-discount-code){grid-column:auto}
+  #m-editorder .card:has(#eo-delivery)>div[style*="grid-template-columns:150px"]{grid-template-columns:minmax(0,1fr) auto!important;gap:5px 8px!important;margin-bottom:10px!important}
+  #m-editorder .card:has(#eo-delivery)>div[style*="grid-template-columns:150px"]>div:first-child{grid-column:1/-1;font-size:12px!important;gap:6px!important}
+  #m-editorder .card:has(#eo-delivery)>div[style*="grid-template-columns:150px"]>div:first-child svg{width:13px!important;height:13px!important}
+  #m-editorder .card:has(#eo-delivery)>div[style*="grid-template-columns:150px"]>span{min-width:0!important}
+  #eo-delivery,#eo-payment,#eo-discount-code{height:33px!important;box-sizing:border-box!important;padding:7px 10px!important;font-size:12px!important;line-height:1.2!important;border-radius:9px!important;min-width:0}
+  /* own dropdown arrow + small press animation */
+  #eo-delivery,#eo-payment{-webkit-appearance:none!important;appearance:none!important;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2318182b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 11px center!important;background-size:12px!important;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+  #eo-delivery:active,#eo-payment:active{transform:scale(.97)}
+  #eo-delivery:focus,#eo-payment:focus{border-color:#e8220e!important;box-shadow:0 0 0 3px rgba(232,34,14,.12)}
+}
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 .instr-list{list-style:none;display:flex;flex-direction:column;gap:4px}
@@ -1875,7 +1890,7 @@ tbody tr:hover .row-actions{display:flex}
               Delivery method
             </div>
             <select id="eo-delivery" onmousedown="mDdOpen(event,'eo-delivery')" ontouchstart="mDdOpen(event,'eo-delivery')" onkeydown="if(event.key===' '||event.key==='Enter'){mDdOpen(event,'eo-delivery')}" onchange="eoCalcOrder()" style="padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none;width:100%"></select>
-            <span id="eo-delivery-cost" style="font-size:13px;font-weight:700;color:#18182b;text-align:right;min-width:85px"></span>
+              <span id="eo-delivery-cost" onclick="openDeliveryEditModal('edit')" title="Change delivery price" role="button" aria-label="Change delivery price" style="min-width:85px;display:inline-flex;justify-content:flex-end;color:#e8220e;cursor:pointer"><svg viewBox="0 0 16 16" fill="none" style="width:16px;height:16px"><path d="M11 2.5l2.5 2.5L5.5 13H3v-2.5L11 2.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
           </div>
           <div style="display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:12px;margin-bottom:13px">
             <div style="font-size:13px;font-weight:800;color:#18182b;display:flex;align-items:center;gap:7px">
@@ -5988,11 +6003,16 @@ function openEditOrder(id){
 let orderItemsEdit = [];
 let eoEditingOrderId = null;
 let eoDiscountAmount = 0;
+let _eoDeliveryOverride = null; // delivery price set by hand with the pencil (null = automatic)
+let _eoSavedDelivery = null;    // delivery price saved on the order, checked once when the popup opens
+let _eoDeliveryCost = 0;        // delivery price currently shown (used when saving)
 
 function openEditOrderModal(id){
   const o = orders.find(x=>x.id===id);
   if(!o){toast('Order not found','err');return;}
   eoEditingOrderId = id;
+  _eoDeliveryOverride = null;
+  _eoSavedDelivery = o.deliveryCost ?? o._raw?.delivery_price ?? null; // checked once in eoCalcOrder
   orderItemsEdit = (o.items||[]).map(i=>{
     const p = products.find(x=>x.code===i.code)||products.find(x=>x.name===i.name);
     return p ? {pid:p.id, qty:i.qty, customPrice:i.sp!==p.price?i.sp:null} : null;
@@ -6179,11 +6199,20 @@ function eoCalcOrder(){
 
   // Delivery cost by city
   const eoCity = document.getElementById('eo-city')?.value;
-  if(delMethod && eoCity){
-  deliveryCost = orderItemsEdit.length ? slGetDeliveryCharge(delMethod, eoCity, totalWeight) : 0;
+    if(delMethod && eoCity){
+    deliveryCost = orderItemsEdit.length ? slGetDeliveryCharge(delMethod, eoCity, totalWeight) : 0;
   } else if(delMethod){
-  deliveryCost = delMethod.price||0;
+    deliveryCost = delMethod.price||0;
   }
+  
+  // First run after the popup opens: keep a delivery price that was changed by hand earlier
+  if(_eoSavedDelivery!==null){
+    if(Number.isFinite(Number(_eoSavedDelivery)) && Number(_eoSavedDelivery)!==Number(deliveryCost)) _eoDeliveryOverride=Number(_eoSavedDelivery);
+    _eoSavedDelivery=null;
+  }
+  // A price set with the pencil replaces the calculated one
+  if(_eoDeliveryOverride!==null) deliveryCost=_eoDeliveryOverride;
+  _eoDeliveryCost=deliveryCost;
 
   // Payment service charge
   const payId = document.getElementById('eo-payment')?.value;
@@ -6236,8 +6265,9 @@ async function submitEditOrder(){
   const payId=document.getElementById('eo-payment').value;
   const city=document.getElementById('eo-city').value;
   const delMethod=(generalSettings.deliveryMethods||[]).find(d=>String(d.id)===String(delId));
-  let deliveryCost=delMethod?.price||0;
-  if(city){const zone=(generalSettings.deliveryZones||[]).find(z=>(z.city||z.name)===city);if(zone&&zone.price!=null)deliveryCost=zone.price;}
+  // Use the same delivery price that is shown on screen (weight rules + pencil override)
+  eoCalcOrder();
+  let deliveryCost=_eoDeliveryCost;
   const payMethod=(generalSettings.paymentMethods||[]).find(m=>String(m.id||m.name)===String(payId));
   const svcPct=payMethod?.serviceCharge||0;
   const taxPct=generalSettings.tax||0;
@@ -14029,9 +14059,33 @@ function gsConfirmDeleteDelivery(i){
 }
 
 let _deliveryOverride=null;
-function openDeliveryEditModal(){const cur=document.getElementById('o-delivery-cost');const val=(cur?cur.textContent:'').replace(/[^0-9.]/g,'');document.getElementById('delivery-override-input').value=val||'';const m=document.getElementById('delivery-edit-modal');document.body.appendChild(m);m.style.display='flex';}
-function closeDeliveryEditModal(){document.getElementById('delivery-edit-modal').style.display='none';}
-function confirmDeliveryOverride(){const val=parseFloat(document.getElementById('delivery-override-input').value);if(!isNaN(val)&&val>=0){_deliveryOverride=val;calcOrder();}closeDeliveryEditModal();
+let _deliveryEditTarget='place'; // which page opened the popup: 'place' = Place Order, 'edit' = Edit Order
+
+// Opens the "Override Delivery Price" popup. target: 'place' (default) or 'edit'
+function openDeliveryEditModal(target){
+  _deliveryEditTarget = target==='edit' ? 'edit' : 'place';
+  // Delivery price now shown on the page (numbers only)
+  const cur = _deliveryEditTarget==='edit'
+    ? _eoDeliveryCost
+    : (document.getElementById('o-delivery-cost')?.textContent||'').replace(/[^0-9.]/g,'');
+  document.getElementById('delivery-override-input').value = cur || '';
+  const m = document.getElementById('delivery-edit-modal');
+  document.body.appendChild(m);
+  m.style.display='flex';
+}
+
+function closeDeliveryEditModal(){
+  document.getElementById('delivery-edit-modal').style.display='none';
+}
+
+// Saves the typed price for the page that opened the popup, then recalculates its totals
+function confirmDeliveryOverride(){
+  const val = parseFloat(document.getElementById('delivery-override-input').value);
+  if(!isNaN(val) && val>=0){
+    if(_deliveryEditTarget==='edit'){ _eoDeliveryOverride=val; eoCalcOrder(); }
+    else { _deliveryOverride=val; calcOrder(); }
+  }
+  closeDeliveryEditModal();
 }
 
 </script>
