@@ -194,8 +194,8 @@ tbody tr:hover .row-actions{display:flex}
   #page-addproduct .card-submit{order:3}
   #page-addproduct .form-layout .card-pricing,
   #page-addproduct .form-layout .card-warehouse{background:rgba(255,255,255,.6)}
-  #page-addproduct .form-layout .card-pricing{margin-bottom:0;padding-bottom:6px;border-bottom-width:0;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:none}
-  #page-addproduct .form-layout .card-warehouse{padding-top:10px;border-top-width:0;border-top-left-radius:0;border-top-right-radius:0}
+  #page-addproduct .form-layout .card-pricing{padding:12px 12px 6px;margin-bottom:0;border-bottom-width:0;border-radius:10px 10px 0 0;box-shadow:none}
+  #page-addproduct .form-layout .card-warehouse{padding:10px 12px 12px;border-top-width:0;border-radius:0 0 10px 10px}
   /* warehouse boxes: 1 warehouse = 1 column, 2 or more = 2 columns; no address on phones */
   #page-addproduct .wh-grid{grid-template-columns:1fr;gap:10px 12px}
   #page-addproduct .wh-grid:has(>.field:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -578,7 +578,7 @@ tbody tr:hover .row-actions{display:flex}
   [style*="grid-template-columns:1fr 300px"]{grid-template-columns:1fr!important}
 
   /* Cards */
-  .card{padding:12px!important;border-radius:10px!important}
+  .card:not(.card-pricing):not(.card-warehouse){padding:12px!important;border-radius:10px!important}
 
   /* Tables */
   .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -590,7 +590,7 @@ tbody tr:hover .row-actions{display:flex}
 
   /* Forms */
   .form-layout,.field-row,.auto-row{grid-template-columns:1fr!important}
-  .wh-grid,.wh-grid-cards{grid-template-columns:1fr!important}
+  .wh-grid:not(#wh-fields),.wh-grid-cards{grid-template-columns:1fr!important}
 
   /* Modals */
   .modal{width:92vw!important;max-width:380px;margin:auto}
