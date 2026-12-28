@@ -147,6 +147,16 @@ tbody tr:hover .row-actions{display:flex}
 .img-add:hover{background:#fff0ec}
 .img-add svg{width:26px;height:26px;color:#e8220e;opacity:.7}
 .img-count{font-size:10px;color:#aaa;font-weight:600;margin-top:8px}
+/* Add Product images, mobile: all 5 slots in one row, glass style */
+@media(max-width:768px){
+  .img-list{flex-wrap:nowrap;gap:8px}
+  .img-slot,.img-add{flex:0 0 calc((100% - 32px) / 5);width:auto;height:auto;aspect-ratio:1/1;border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(60,50,110,.12)}
+  .img-add{border:1.5px dashed rgba(232,34,14,.55)}
+  .img-add svg{width:18px;height:18px}
+  .img-default-badge{font-size:6px;padding:1px 3px;bottom:2px;left:2px;border-radius:3px}
+  .img-del{border-radius:11px}
+  .img-del svg{width:16px;height:16px}
+}
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 .instr-list{list-style:none;display:flex;flex-direction:column;gap:4px}
