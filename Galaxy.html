@@ -270,6 +270,15 @@ tbody tr:hover .row-actions{display:flex}
   #editPriceInput{padding:8px 12px!important;font-size:13px!important;border-radius:9px!important;background:rgba(255,255,255,.65)!important;border-color:rgba(255,255,255,.95)!important;margin-bottom:14px!important}
   #editPriceModal button{padding:9px!important;font-size:13px!important;border-radius:9px!important}
 }
+/* Place Order delivery override popup, mobile: same glass box and sizes as the edit-price popup. Patch: the popup uses inline styles, so !important is needed */
+@media(max-width:768px){
+  #delivery-edit-modal{background:rgba(24,24,43,.35)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #delivery-edit-modal>div{width:300px!important;max-width:92vw;padding:18px!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5))!important;border:1.5px solid rgba(255,255,255,.95);box-shadow:0 10px 28px rgba(60,50,110,.18)!important}
+  #delivery-edit-modal>div>div:first-child{font-size:13px!important;margin-bottom:8px!important}
+  #delivery-override-input{padding:8px 12px!important;font-size:13px!important;border-radius:9px!important;background:rgba(255,255,255,.65)!important;border-color:rgba(255,255,255,.95)!important;margin-bottom:10px}
+  #delivery-edit-modal>div>div:nth-child(3){font-size:11px!important;padding:8px 10px!important;margin-bottom:12px!important;border-radius:9px!important}
+  #delivery-edit-modal button{padding:9px!important;font-size:13px!important;border-radius:9px!important}
+}
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 .instr-list{list-style:none;display:flex;flex-direction:column;gap:4px}
