@@ -266,6 +266,10 @@ tbody tr:hover .row-actions{display:flex}
   #page-placeorder .card:has(#o-delivery)>*{grid-column:1/-1}
   #page-placeorder .card:has(#o-delivery)>div:has(#o-payment),#page-placeorder .card:has(#o-delivery)>div:has(#o-discount-code){grid-column:auto}
   #page-placeorder #o-delivery,#page-placeorder #o-payment,#page-placeorder #o-discount-code{height:33px!important;box-sizing:border-box!important;line-height:1.2!important}
+  /* Order options dropdowns: own arrow (native one was cut at the edge) + small press animation */
+  #page-placeorder #o-delivery,#page-placeorder #o-payment{-webkit-appearance:none!important;appearance:none!important;padding-right:30px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2318182b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 11px center!important;background-size:12px!important;transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease}
+  #page-placeorder #o-delivery:active,#page-placeorder #o-payment:active{transform:scale(.97)}
+  #page-placeorder #o-delivery:focus,#page-placeorder #o-payment:focus{border-color:#e8220e!important;box-shadow:0 0 0 3px rgba(232,34,14,.12)}
 }
 /* Place Order edit-price popup, mobile: glass box and smaller sizes. Patch: the popup uses inline styles, so !important is needed */
 @media(max-width:768px){
