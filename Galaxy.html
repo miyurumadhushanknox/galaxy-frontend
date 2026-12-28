@@ -5445,9 +5445,12 @@ function downloadReceipt(oid){
   iframe.contentDocument.open();
   iframe.contentDocument.write(html);
   iframe.contentDocument.close();
+  const oldTitle=document.title; // Chrome uses the page title as the PDF file name
+  document.title=oc;
   setTimeout(()=>{
     iframe.contentWindow.focus();
     iframe.contentWindow.print();
+    document.title=oldTitle; // put the normal page title back
     setTimeout(()=>document.body.removeChild(iframe),1000);
   },600);
 }
