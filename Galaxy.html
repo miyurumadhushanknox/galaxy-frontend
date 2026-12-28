@@ -201,6 +201,17 @@ tbody tr:hover .row-actions{display:flex}
   #page-addproduct .wh-grid:has(>.field:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
   #page-addproduct .wh-grid .field{margin-bottom:0}
   #page-addproduct .wh-grid .field label span{display:none}
+  /* Selling Details on phones: 2 columns, read-only colour tiles */
+  #page-addproduct .selling-card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;padding:12px}
+  #page-addproduct .selling-card .selling-title,
+  #page-addproduct .selling-card .selling-sub{grid-column:1 / -1;margin-bottom:0}
+  #page-addproduct .selling-card .auto-row{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0}
+  #page-addproduct .selling-card .auto-row label{font-size:12px}
+  #page-addproduct .selling-card .auto-row .auto-val{padding:8px 12px;font-size:13px;border-radius:9px;border:0;box-shadow:none;color:var(--tone);background:color-mix(in srgb,var(--tone) 10%,rgba(255,255,255,.55));overflow-wrap:anywhere}
+  #page-addproduct .selling-card .auto-row:nth-child(3){order:1;--tone:#16a34a}
+  #page-addproduct .selling-card .auto-row:nth-child(6){order:2;--tone:#18182b}
+  #page-addproduct .selling-card .auto-row:nth-child(4){order:3;--tone:#c07800}
+  #page-addproduct .selling-card .auto-row:nth-child(5){order:4;--tone:#e8220e}
 }
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
