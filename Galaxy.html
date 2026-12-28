@@ -201,6 +201,7 @@ tbody tr:hover .row-actions{display:flex}
 .field textarea{resize:vertical;min-height:80px;line-height:1.6}
 .field-note{font-size:11px;color:#aaa;font-weight:500;margin-top:2px}
 .field-pair{margin-top:12px}
+.field-pair--flush{margin-top:0}
 .field-inline{display:flex;align-items:center;gap:12px}
 .field-inline .field-note{margin-top:0;font-size:12px;color:#9090b8;line-height:1.4}
 .fi-w100{width:100px;flex-shrink:0}
@@ -1381,13 +1382,15 @@ tbody tr:hover .row-actions{display:flex}
             <svg viewBox="0 0 14 14" fill="none" style="width:12px;height:12px"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M7 4.5v1.2M7 8.3v1.2M5 6.2a2 2 0 012-1.5 2 2 0 010 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
             Pricing
           </div>
-          <div class="field-row">
-            <label id="purchase-price-label">Purchase price *</label>
-            <input type="number" id="f-purchase" placeholder="0" min="0" oninput="autoCalc()">
-          </div>
-          <div class="field-row" style="margin-top:12px">
-            <label id="selling-price-label">Selling price *</label>
-            <input type="number" id="f-selling" placeholder="0" min="0" oninput="autoCalc()">
+          <div class="field-pair field-pair--flush">
+            <div class="field-row">
+              <label id="purchase-price-label">Purchase price *</label>
+              <input type="number" id="f-purchase" placeholder="0" min="0" oninput="autoCalc()">
+            </div>
+            <div class="field-row">
+              <label id="selling-price-label">Selling price *</label>
+              <input type="number" id="f-selling" placeholder="0" min="0" oninput="autoCalc()">
+            </div>
           </div>
         </div>
 
