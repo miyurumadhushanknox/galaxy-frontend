@@ -358,6 +358,17 @@ tbody tr:hover .row-actions{display:flex}
   #order-success-modal #os-customer>div>span:last-child{flex:1;min-width:0;text-align:right;overflow-wrap:anywhere}
   #order-success-modal #os-billing>div>span:last-child,#order-success-modal #os-items>div>span:last-child{white-space:nowrap;text-align:right}
   #order-success-modal #os-items>div>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+  /* compact height: tighter spacing, empty customer rows hidden */
+  #order-success-modal>div>div:nth-child(1){padding:10px 14px!important}
+  #order-success-modal>div>div:nth-child(2){padding:10px 14px 0!important}
+  #order-success-modal div:has(>#os-items)>:nth-child(1),#order-success-modal div:has(>#os-items)>:nth-child(3),#order-success-modal div:has(>#os-customer)>:first-child{margin-bottom:5px!important}
+  #order-success-modal #os-items{margin-bottom:8px!important}
+  #order-success-modal div:has(>#os-customer){padding-top:10px!important}
+  #order-success-modal #os-customer>div,#order-success-modal #os-items>div,#order-success-modal #os-billing>div{padding:4px 10px!important}
+  #order-success-modal #os-customer span,#order-success-modal #os-items span,#order-success-modal #os-billing span{font-size:11.5px!important}
+  #order-success-modal #os-customer>div:has(>span:last-child:empty){display:none!important}
+  #order-success-modal>div>div:nth-child(3){padding:10px 14px 14px!important}
+  #order-success-modal>div>div:nth-child(3)>button{padding:8px!important;font-size:12.5px!important}
 }
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
