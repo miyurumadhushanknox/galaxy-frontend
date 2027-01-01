@@ -376,6 +376,7 @@ tbody tr:hover .row-actions{display:flex}
    Patch: the Stock History button uses inline styles, so !important is needed there */
 @media(max-width:768px){
   #page-itemstock .toolbar{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px}
+  #page-itemstock .toolbar{position:sticky;top:0;z-index:20;padding:8px 0;margin-bottom:6px;background:rgba(246,241,250,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   /* + Add: short label, smaller size */
   #page-itemstock .btn-add{flex:0 0 auto;height:38px;padding:0 13px!important;font-size:13px;border-radius:12px}
   #page-itemstock .btn-add svg{width:13px;height:13px}
