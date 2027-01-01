@@ -325,6 +325,40 @@ tbody tr:hover .row-actions{display:flex}
   #eo-delivery:active,#eo-payment:active{transform:scale(.97)}
   #eo-delivery:focus,#eo-payment:focus{border-color:#e8220e!important;box-shadow:0 0 0 3px rgba(232,34,14,.12)}
 }
+/* Order Placed popup, mobile: glass card + single column (Product → Billing → Customer)
+   Patch: the popup uses inline styles, so !important is needed */
+@media(max-width:768px){
+  #order-success-modal{background:rgba(24,24,43,.35)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  #order-success-modal>div{width:calc(100vw - 28px)!important;max-width:380px;max-height:86vh!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5))!important;border:1.5px solid rgba(255,255,255,.95);box-shadow:0 10px 28px rgba(60,50,110,.18)!important}
+  /* header */
+  #order-success-modal>div>div:nth-child(1){padding:14px 16px 12px!important;border-bottom-color:rgba(255,255,255,.9)!important}
+  #order-success-modal>div>div:nth-child(1)>div:first-child>div:first-child{width:30px!important;height:30px!important}
+  #order-success-modal>div>div:nth-child(1) #os-timer{font-size:10px!important;padding:3px 8px!important;background:rgba(255,255,255,.65)!important}
+  /* body: one column, right column wrapper dissolves so its 4 parts can be ordered */
+  #order-success-modal>div>div:nth-child(2){display:flex!important;flex-direction:column;padding:14px 16px 0!important}
+  #order-success-modal div:has(>#os-items){display:contents!important}
+  #order-success-modal div:has(>#os-items)>:nth-child(1){order:1}
+  #order-success-modal #os-items{order:2;margin-bottom:12px!important}
+  #order-success-modal div:has(>#os-items)>:nth-child(3){order:3}
+  #order-success-modal #os-billing{order:4}
+  #order-success-modal div:has(>#os-customer){order:5;flex:none!important;padding:14px 0 0!important;border-right:none!important}
+  /* titles + glass boxes */
+  #order-success-modal div:has(>#os-items)>:nth-child(1),#order-success-modal div:has(>#os-items)>:nth-child(3),#order-success-modal div:has(>#os-customer)>:first-child{font-size:10.5px!important;margin-bottom:7px!important}
+  #order-success-modal #os-customer,#order-success-modal #os-items,#order-success-modal #os-billing{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.95)!important;border-radius:12px!important}
+  /* rows: smaller text and spacing */
+  #order-success-modal #os-customer>div,#order-success-modal #os-items>div,#order-success-modal #os-billing>div{padding:7px 10px!important;font-size:12px!important;border-color:rgba(255,255,255,.9)!important}
+  #order-success-modal #os-customer span,#order-success-modal #os-items span,#order-success-modal #os-billing span{font-size:12px!important}
+  /* buttons */
+  #order-success-modal>div>div:nth-child(3){padding:14px 16px 16px!important;gap:10px!important}
+  #order-success-modal>div>div:nth-child(3)>button{padding:10px!important;font-size:13px!important;border-radius:10px!important}
+  #order-success-modal>div>div:nth-child(3)>button:first-child{background:rgba(255,255,255,.7)!important;border-color:rgba(255,255,255,.95)!important}
+  /* rows: label stays on one line, value sits on the right, long text (address, note) wraps */
+  #order-success-modal #os-customer>div,#order-success-modal #os-items>div,#order-success-modal #os-billing>div{gap:10px!important;align-items:center!important}
+  #order-success-modal #os-customer>div>span:first-child,#order-success-modal #os-billing>div>span:first-child{flex:0 0 auto;white-space:nowrap}
+  #order-success-modal #os-customer>div>span:last-child{flex:1;min-width:0;text-align:right;overflow-wrap:anywhere}
+  #order-success-modal #os-billing>div>span:last-child,#order-success-modal #os-items>div>span:last-child{white-space:nowrap;text-align:right}
+  #order-success-modal #os-items>div>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+}
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 .instr-list{list-style:none;display:flex;flex-direction:column;gap:4px}
