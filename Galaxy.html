@@ -369,6 +369,8 @@ tbody tr:hover .row-actions{display:flex}
   #order-success-modal #os-customer>div:has(>span:last-child:empty){display:none!important}
   #order-success-modal>div>div:nth-child(3){padding:10px 14px 14px!important}
   #order-success-modal>div>div:nth-child(3)>button{padding:8px!important;font-size:12.5px!important}
+  /* narrower card: 28px more side space, capped at 330px */
+  #order-success-modal>div{width:calc(100vw - 56px)!important;max-width:330px!important}
 }
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
