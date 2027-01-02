@@ -444,6 +444,7 @@ Patch: the popup uses inline styles and an older script-injected rule set, so !i
 .ep-card{display:flex;flex-direction:column;gap:14px}
 .ep-close{width:28px;height:28px;border-radius:7px;background:#f5f5fa;border:none;cursor:pointer;color:#9090b8;display:flex;align-items:center;justify-content:center;font-size:20px;padding:0}
 .ep-chev{display:none;width:18px;height:18px;fill:none;stroke:#18182b;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ep-head-code{display:none}
 @media(max-width:768px){
   #m-edit>div{position:relative!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:linear-gradient(180deg,#fbe0c4 0%,#f4d6dc 28%,#e5dff3 58%,#bfe2f6 100%)!important}
   /* header: round back button, 15px title, Confirm pill on the right */
@@ -464,6 +465,11 @@ Patch: the popup uses inline styles and an older script-injected rule set, so !i
   #m-edit>div>div:nth-child(2)>div:last-child>button:first-child{display:none!important}
   #m-edit>div>div:nth-child(2)>div:last-child>button:last-child{position:absolute!important;top:calc(8px + env(safe-area-inset-top))!important;right:14px!important;height:34px!important;padding:0 18px!important;border-radius:999px!important;font-size:13px!important;font-weight:800!important;box-shadow:0 4px 10px rgba(232,34,14,.25)!important;z-index:2}
   #m-edit .ep-long{display:none}
+  /* no popup zoom animation: opens like the other pages */
+  #m-edit>div{animation:none!important}
+  /* product code (red) under the title, like Product details */
+  #m-edit>div>div:first-child>div>div:first-child{font-size:15px!important;line-height:1.25!important}
+  #m-edit .ep-head-code{display:block;font-size:12px;font-weight:700;line-height:1.25;color:#e8220e}
 }
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
@@ -2658,7 +2664,7 @@ Patch: the popup uses inline styles and an older script-injected rule set, so !i
 <div class="modal-bg" id="m-edit">
   <div style="background:#fff;border-radius:18px;width:780px;max-width:95vw;max-height:88vh;overflow-y:auto;box-shadow:0 8px 40px rgba(0,0,0,.2);animation:mIn .18s ease">
     <div style="padding:20px 24px;border-bottom:1px solid #f0f0f6;display:flex;align-items:center;justify-content:space-between">
-      <div style="font-size:16px;font-weight:900;color:#18182b">Edit Product</div>
+      <div><div style="font-size:16px;font-weight:900;color:#18182b">Edit Product</div><div class="ep-head-code" id="ep-head-code"></div></div>
       <button class="ep-close" onclick="document.getElementById('m-edit').classList.remove('open')" aria-label="Close"><span class="ep-x">✕</span><svg class="ep-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
     <div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px">
@@ -3923,6 +3929,7 @@ function editFromView(){
   document.getElementById('ep-name').value = p.name || '';
   document.getElementById('ep-desc').value = p.desc || '';
   document.getElementById('ep-code').value = p.code || '';
+  document.getElementById('ep-head-code').textContent = p.code || '-'; // code shown in the phone header
   document.getElementById('ep-weight').value = p.weight || '';
   document.getElementById('ep-purchase').value = p.pp || '';
   document.getElementById('ep-selling').value = p.price || '';
