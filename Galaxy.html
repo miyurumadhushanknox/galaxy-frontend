@@ -396,14 +396,16 @@ tbody tr:hover .row-actions{display:flex}
 /* Refill stock, mobile: full-screen glass page like Product details.
    Patch: the popup uses inline styles, so !important is needed. */
 .rf-head-code{display:none}
+.rf-close{width:30px;height:30px;border-radius:8px;background:#f5f5fa;border:none;cursor:pointer;color:#9090b8;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;font-size:18px;line-height:1;padding:0}
+.rf-chev{display:none;width:18px;height:18px;fill:none;stroke:#18182b;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:768px){
   #m-refill{padding:0!important;align-items:stretch!important;justify-content:stretch!important}
   #m-refill>div{position:relative!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-shadow:none!important;animation:none!important;background:linear-gradient(180deg,#fbe0c4 0%,#f4d6dc 28%,#e5dff3 58%,#bfe2f6 100%)!important}
   /* header: round back button, 15px title, 12px red code (same as Product details) */
   #m-refill>div>div:first-child{flex-direction:row-reverse!important;justify-content:flex-end!important;align-items:center!important;gap:10px!important;box-sizing:border-box!important;height:calc(50px + env(safe-area-inset-top))!important;padding:env(safe-area-inset-top) 14px 0!important;flex-shrink:0!important;background:#fff!important;border-bottom:1px solid #ececf5}
-  #m-refill>div>div:first-child>button{position:relative!important;width:34px!important;height:34px!important;min-width:0!important;border-radius:50%!important;padding:0!important;flex-shrink:0!important;font-size:0!important;border:none!important;background:#f5f5fa!important;box-shadow:none!important;cursor:pointer}
-  #m-refill>div>div:first-child>button::before{content:"";position:absolute;left:calc(50% - 2px);top:calc(50% - 4.5px);width:9px;height:9px;box-sizing:border-box;border-left:2.5px solid #18182b;border-bottom:2.5px solid #18182b;transform:rotate(45deg)}
-  #m-refill>div>div:first-child>button>*{display:none!important} /* hide the old close icon inside the button */
+  #m-refill .rf-close{width:34px;height:34px;border-radius:50%;flex-shrink:0}
+  #m-refill .rf-x{display:none}
+  #m-refill .rf-chev{display:block}
   #m-refill>div>div:first-child>div>div:first-child{font-size:15px!important;line-height:1.25!important;margin:0!important}
   #m-refill .rf-sub{display:none!important}
   #m-refill .rf-head-code{display:block;font-size:12px;font-weight:700;line-height:1.25;color:#e8220e}
@@ -2867,7 +2869,7 @@ tbody tr:hover .row-actions{display:flex}
         <div class="rf-sub" style="font-size:12px;color:#9090b8;font-weight:500">Add new stock units to this product.</div>
         <div class="rf-head-code" id="rf-head-code"></div>
       </div>
-      <button onclick="document.getElementById('m-refill').classList.remove('open')" style="width:30px;height:30px;border-radius:8px;background:#f5f5fa;border:none;cursor:pointer;font-size:18px;color:#9090b8;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;line-height:1;padding:0">&times;</button>
+      <button class="rf-close" onclick="document.getElementById('m-refill').classList.remove('open')" aria-label="Close"><span class="rf-x">&times;</span><svg class="rf-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
     </div>
 
     <div style="padding:0 26px 22px">
