@@ -393,6 +393,31 @@ tbody tr:hover .row-actions{display:flex}
   #page-itemstock .btn-stock-history .lbl-text{display:none}
   #page-itemstock .btn-stock-history:active{transform:scale(.95)}
 }
+/* Refill stock, mobile: full-screen glass page like Product details.
+   Patch: the popup uses inline styles, so !important is needed. */
+.rf-head-code{display:none}
+@media(max-width:768px){
+  #m-refill{padding:0!important;align-items:stretch!important;justify-content:stretch!important}
+  #m-refill>div{position:relative!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-shadow:none!important;animation:none!important;background:linear-gradient(180deg,#fbe0c4 0%,#f4d6dc 28%,#e5dff3 58%,#bfe2f6 100%)!important}
+  /* header: round back button, 15px title, 12px red code (same as Product details) */
+  #m-refill>div>div:first-child{flex-direction:row-reverse!important;justify-content:flex-end!important;align-items:center!important;gap:10px!important;box-sizing:border-box!important;height:calc(50px + env(safe-area-inset-top))!important;padding:env(safe-area-inset-top) 14px 0!important;flex-shrink:0!important;background:#fff!important;border-bottom:1px solid #ececf5}
+  #m-refill>div>div:first-child>button{position:relative!important;width:34px!important;height:34px!important;border-radius:50%!important;padding:0!important;flex-shrink:0!important;font-size:0!important}
+  #m-refill>div>div:first-child>button::before{content:"";position:absolute;left:14.5px;top:12.5px;width:9px;height:9px;border-left:2.5px solid #18182b;border-bottom:2.5px solid #18182b;transform:rotate(45deg)}
+  #m-refill>div>div:first-child>div>div:first-child{font-size:15px!important;line-height:1.25!important;margin:0!important}
+  #m-refill .rf-sub{display:none!important}
+  #m-refill .rf-head-code{display:block;font-size:12px;font-weight:700;line-height:1.25;color:#e8220e}
+  /* page body scrolls, scrollbar hidden */
+  #m-refill>div>div:nth-child(2){flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:14px!important;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #m-refill>div>div:nth-child(2)::-webkit-scrollbar{display:none}
+  /* Add Stock moves into the header; Cancel is hidden (the back button closes the page) */
+  #m-refill>div>div:last-child{position:absolute!important;top:calc(8px + env(safe-area-inset-top))!important;right:14px!important;margin:0!important;padding:0!important;background:none!important;border:none!important;display:block!important;z-index:2}
+  #m-refill>div>div:last-child>button:first-child{display:none!important}
+  #m-refill>div>div:last-child>button:last-child{height:34px!important;padding:0 18px!important;border-radius:999px!important;font-size:13px!important;font-weight:800!important;box-shadow:0 4px 10px rgba(232,34,14,.25)!important}
+  /* glass cards: product box, price boxes, new stock entry */
+  #m-refill div[style*="background:#f8f8fc"],#m-refill div[style*="border:1.5px solid #e4e4f0"]{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5))!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75)!important;border-radius:14px!important;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12)!important}
+  #m-refill input,#m-refill select,#m-refill button[style*="background:#fff"]{background:rgba(255,255,255,.75)!important;border-radius:12px!important}
+  #m-refill #rf-price-warn{margin:0 0 12px!important}
+}
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 .instr-list{list-style:none;display:flex;flex-direction:column;gap:4px}
@@ -2838,7 +2863,8 @@ tbody tr:hover .row-actions{display:flex}
     <div style="padding:22px 26px 14px;display:flex;justify-content:space-between;align-items:flex-start">
       <div>
         <div style="font-size:19px;font-weight:900;color:#18182b;margin-bottom:3px">Refill stock</div>
-        <div style="font-size:12px;color:#9090b8;font-weight:500">Add new stock units to this product.</div>
+        <div class="rf-sub" style="font-size:12px;color:#9090b8;font-weight:500">Add new stock units to this product.</div>
+        <div class="rf-head-code" id="rf-head-code"></div>
       </div>
       <button onclick="document.getElementById('m-refill').classList.remove('open')" style="width:30px;height:30px;border-radius:8px;background:#f5f5fa;border:none;cursor:pointer;font-size:18px;color:#9090b8;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;line-height:1;padding:0">&times;</button>
     </div>
@@ -4965,6 +4991,7 @@ function openRefill(pid){
   // product info
   document.getElementById('rf-name').textContent = p.name;
   document.getElementById('rf-code').textContent = 'SKU: '+(p.code||'—');
+  document.getElementById('rf-head-code').textContent = p.code||'-'; // code shown in the phone header
   document.getElementById('rf-cur-stock').textContent = N(totalQty)+' units';
   document.getElementById('rf-cur-pp').textContent = L(p.pp||0);
   document.getElementById('rf-cur-sp').textContent = L(p.price||0);
