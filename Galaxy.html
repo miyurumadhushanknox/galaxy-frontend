@@ -401,6 +401,8 @@ tbody tr:hover .row-actions{display:flex}
 .rf-prices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #e4e4f0}
 .rf-price-label{font-size:10px;font-weight:700;color:#9090b8;margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em}
 .rf-price-val{font-size:15px;font-weight:900;color:#18182b}
+/* The duplicate-confirm popup must open above the full-screen Refill page */
+#m-dup-confirm{z-index:2000}
 @media(max-width:768px){
   #m-refill{padding:0!important;align-items:stretch!important;justify-content:stretch!important}
   #m-refill>div{position:relative!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-shadow:none!important;animation:none!important;background:linear-gradient(180deg,#fbe0c4 0%,#f4d6dc 28%,#e5dff3 58%,#bfe2f6 100%)!important}
