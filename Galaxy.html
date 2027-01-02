@@ -487,6 +487,10 @@ Patch: the popup uses inline styles and an older script-injected rule set, so !i
   #m-edit #ep-img-list{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px!important}
   #m-edit #ep-img-list>*{width:100%!important;height:auto!important;aspect-ratio:1/1;box-sizing:border-box}
 }
+/* Product details (phone): image strip, up to 5 square tiles in one row */
+.pm-gal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:4px 0 2px}
+.pm-gimg{aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:#f5f5fa;border:1px solid #e4e4f0}
+.pm-gimg img{width:100%;height:100%;object-fit:cover;display:block}
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 .instr-list{list-style:none;display:flex;flex-direction:column;gap:4px}
@@ -3611,10 +3615,11 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
   function detail(id){
     var p=fp(id),d=det();
     if(!p){window.pmClose();return;}
+    var whs=warehouses.map(function(w){var n=wStk(p,w.id);return R(e(w.name),N(n),n===0?'#d92020':'');}).join('');
     var r=role(),sales=(r==='sales'),acct=(r==='accountant'),canAct=!(sales||acct);
     var q=tStk(p),prof=(p.price||0)-(p.pp||0);
     var img=(p.images&&p.images[0])?'<img src="'+e(p.images[0])+'" alt="">':PH;
-    var whs=warehouses.map(function(w){var n=wStk(p,w.id);return R(e(w.name),N(n),n===0?'#d92020':'');}).join('');
+    var gal=(p.images||[]).slice(0,5).map(function(u){return '<div class="pm-gimg"><img src="'+e(u)+'" alt=""></div>';}).join(''); // all product images (max 5)
     d.innerHTML=
       '<div class="pm-top"><button class="pm-back" onclick="pmClose()" aria-label="Back">'+ARROW+'</button>'+
         '<div class="pm-head"><div class="pm-ttl">Product details</div><div class="pm-code">'+e(p.code||'\u2014')+'</div></div>'+
@@ -3623,10 +3628,12 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
       '<div class="pm-body">'+
         (canAct?'<div class="pm-pills"><button class="pm-pill" onclick="pmEdit(\''+id+'\')"><svg viewBox="0 0 16 16" fill="none"><path d="M11 2l3 3-8 8H3v-3l8-8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg> Edit</button><button class="pm-pill pm-pill-refill" onclick="pmRefill()">+ Refill</button></div>':'')+
         '<div class="pm-hero"><div class="pm-himg">'+img+'</div><div style="min-width:0"><div class="pm-name">'+e(p.name)+'</div><div class="pm-sub">'+e(p.code||'\u2014')+'</div><div class="pm-qty" style="color:'+qcol(p,q)+'">'+(q===0?'Out of stock':N(q)+' in stock')+'</div></div></div>'+
+        (gal?'<div class="pm-card"><div class="pm-h">Images</div><div class="pm-gal">'+gal+'</div></div>':'')+
         '<div class="pm-card"><div class="pm-h">Pricing</div>'+R('Selling price',L(p.price))+(sales?'':R('Purchase price',L(p.pp))+R('Profit (each one)',L(prof),'#16a34a'))+'</div>'+
         '<div class="pm-card"><div class="pm-h">Stock</div>'+R('Available quantity',N(q),qcolR(p,q))+R('Low stock alert at',N(p.low||0))+whs+'</div>'+
         (sales?'':'<div class="pm-card"><div class="pm-h">Sales and value</div>'+R('Sales quantity',N(p.sold||0))+R('Stock value (purchase price)',L((p.pp||0)*q))+R('Stock value (sales price)',L((p.price||0)*q))+'</div>')+
-        '<div class="pm-card"><div class="pm-h">Other</div>'+R('Add date',e(p.dt||'\u2014'))+(p.desc?'<div class="pm-desc">'+e(p.desc)+'</div>':'')+'</div>'+
+        '<div class="pm-card"><div class="pm-h">Other</div>'+R('Product weight',p.weight?e(String(p.weight))+' kg':'\u2014')+R('Warranty',e(warrantyText(p)))+R('Added by',e(p.creator_name||'\u2014'))+R('Add date',e(p.dt||'\u2014'))+'</div>'+
+        '<div class="pm-card"><div class="pm-h">Description</div><div class="pm-desc">'+e(p.desc||'\u2014')+'</div></div>'+
       '</div>';
   }
 
