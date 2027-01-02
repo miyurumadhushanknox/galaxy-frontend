@@ -3453,12 +3453,17 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
     '.pc-more{color:#e8220e;cursor:pointer}',
     '#pm-detail{position:fixed;top:0;left:0;right:0;bottom:0;z-index:300;flex-direction:column;background:#f7f7fb}',
     '#pm-detail.open{display:flex}',
-    '.pm-top{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:#fff;border-bottom:1px solid #eeeef6}',
-    '.pm-back{width:40px;height:40px;border-radius:12px;border:1.5px solid #e4e4f0;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}',
-    '.pm-ttl{font-size:17px;font-weight:800;color:#18182b}',
-    '.pm-actions{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border-bottom:1px solid #eeeef6}',
-    '.pm-refill{flex:1;padding:12px;border:none;border-radius:12px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer}',
-    '.pm-sw{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;margin-left:auto}',
+    '.pm-top{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:#fff;border-bottom:1px solid #ececf5}',
+    // Header matches Order Details: round back button, 15px title, 12px red code, actions on the right
+    '.pm-back{width:34px;height:34px;border-radius:50%;border:none;background:#f5f5fa;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;padding:0}',
+    '.pm-head{flex:1;min-width:0}',
+    '.pm-ttl{font-size:15px;font-weight:900;line-height:1.25;color:#18182b;white-space:nowrap}',
+    '.pm-code{font-size:12px;font-weight:700;line-height:1.25;color:#e8220e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '.pm-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}',
+    '.pm-edit{width:34px;height:34px;border-radius:50%;border:none;background:#f5f5fa;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}',
+    '.pm-edit svg{width:15px;height:15px}',
+    '.pm-refill{height:34px;padding:0 14px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:12.5px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 4px 10px rgba(232,34,14,.25)}',
+    '.pm-sw{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}',
     '.pm-body{flex:1;overflow-y:auto;padding:14px;-webkit-overflow-scrolling:touch}',
     '.pm-hero{display:flex;gap:14px;align-items:center;margin-bottom:14px}',
     '.pm-himg{width:84px;height:84px;border-radius:16px;overflow:hidden;border:1px solid #e4e4f0;background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center}',
@@ -3501,10 +3506,11 @@ const db=document.getElementById("btn-delete-sel");if(db){db.style.pointerEvents
     var img=(p.images&&p.images[0])?'<img src="'+e(p.images[0])+'" alt="">':PH;
     var whs=warehouses.map(function(w){var n=wStk(p,w.id);return R(e(w.name),N(n),n===0?'#d92020':'');}).join('');
     d.innerHTML=
-      '<div class="pm-top"><button class="pm-back" onclick="pmClose()">'+ARROW+'</button><div class="pm-ttl">Product details</div></div>'+
-      '<div class="pm-actions">'+(canAct?'<button class="pm-btn" onclick="pmEdit(\''+id+'\')">✎ Edit</button><button class="pm-btn pm-refill" onclick="pmRefill()">+ Refill</button>':'')+
-        '<div class="pm-sw"><span style="color:'+(p.on?'#16a34a':'#9090b8')+'">'+(p.on?'ON':'OFF')+'</span><div class="tgl'+(p.on?' on':'')+'" onclick="pmToggle()" style="'+(canAct?'':'opacity:.4;pointer-events:none')+'"><div class="tgl-dot"></div></div></div>'+
-      '</div>'+
+      '<div class="pm-top"><button class="pm-back" onclick="pmClose()" aria-label="Back">'+ARROW+'</button>'+
+        '<div class="pm-head"><div class="pm-ttl">Product details</div><div class="pm-code">'+e(p.code||'\u2014')+'</div></div>'+
+        '<div class="pm-actions">'+(canAct?'<button class="pm-edit" onclick="pmEdit(\''+id+'\')" aria-label="Edit product"><svg viewBox="0 0 16 16" fill="none"><path d="M11 2l3 3-8 8H3v-3l8-8z" stroke="#18182b" stroke-width="1.6" stroke-linejoin="round"/></svg></button><button class="pm-refill" onclick="pmRefill()">+ Refill</button>':'')+
+          '<div class="pm-sw"><span style="color:'+(p.on?'#16a34a':'#9090b8')+'">'+(p.on?'ON':'OFF')+'</span><div class="tgl'+(p.on?' on':'')+'" onclick="pmToggle()" style="'+(canAct?'':'opacity:.4;pointer-events:none')+'"><div class="tgl-dot"></div></div></div>'+
+        '</div></div>'+
       '<div class="pm-body">'+
         '<div class="pm-hero"><div class="pm-himg">'+img+'</div><div style="min-width:0"><div class="pm-name">'+e(p.name)+'</div><div class="pm-sub">'+e(p.code||'\u2014')+'</div><div class="pm-qty" style="color:'+qcol(p,q)+'">'+(q===0?'Out of stock':N(q)+' in stock')+'</div></div></div>'+
         '<div class="pm-card"><div class="pm-h">Pricing</div>'+R('Selling price',L(p.price))+(sales?'':R('Purchase price',L(p.pp))+R('Profit (each one)',L(prof),'#16a34a'))+'</div>'+
