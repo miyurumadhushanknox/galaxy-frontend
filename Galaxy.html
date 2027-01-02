@@ -2709,6 +2709,19 @@ Patch: the popup uses inline styles and an older script-injected rule set, so !i
         </div>
       </div>
 
+        <!-- Warranty (optional) -->
+        <div>
+          <label style="font-size:12px;font-weight:700;color:#18182b;display:block;margin-bottom:6px">Warranty <span style="font-weight:400;color:#aaa">(optional)</span></label>
+          <div class="field-inline">
+            <input type="number" id="ep-warranty-value" class="fi-w100" min="0" max="99" step="1" placeholder="0" style="padding:11px 14px;border:1.5px solid #e4e4f0;border-radius:11px;font-size:13px;font-family:inherit;outline:none">
+            <div class="seg" id="ep-warranty-seg" role="group" aria-label="Warranty unit">
+              <button type="button" class="seg-btn active" data-unit="month" onclick="setWarrantyUnit('month','ep')">Month</button>
+              <button type="button" class="seg-btn" data-unit="year" onclick="setWarrantyUnit('year','ep')">Year</button>
+            </div>
+            <input type="hidden" id="ep-warranty-unit" value="month">
+          </div>
+        </div>
+        
       <!-- Images -->
 <div>
   <label style="font-size:12px;font-weight:700;color:#18182b;display:block;margin-bottom:6px">Product Images</label>
@@ -3918,12 +3931,13 @@ function viewProduct(id){
   document.getElementById("m-view").classList.add("open");
 }
 
-// Warranty unit toggle (Months | Years) on Add Product; keeps the hidden #ap-warranty-unit in sync
-function setWarrantyUnit(unit){
-  const u=unit==='year'?'year':'month';
-  const hidden=document.getElementById('ap-warranty-unit');
-  if(hidden) hidden.value=u;
-  document.querySelectorAll('#ap-warranty-seg .seg-btn').forEach(b=>b.classList.toggle('active',b.dataset.unit===u));
+// Warranty unit toggle (Months | Years). prefix: 'ap' = Add Product, 'ep' = Edit Product.
+// Keeps the hidden <prefix>-warranty-unit input in sync with the active button.
+function setWarrantyUnit(unit, prefix = 'ap'){
+  const u = unit === 'year' ? 'year' : 'month';
+  const hidden = document.getElementById(prefix + '-warranty-unit');
+  if(hidden) hidden.value = u;
+  document.querySelectorAll('#' + prefix + '-warranty-seg .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.unit === u));
 }
 
 function editFromView(){
@@ -3936,6 +3950,9 @@ function editFromView(){
   document.getElementById('ep-weight').value = p.weight || '';
   document.getElementById('ep-purchase').value = p.pp || '';
   document.getElementById('ep-selling').value = p.price || '';
+  // warranty (optional): fill the length and pick the Month/Year button
+  document.getElementById('ep-warranty-value').value = p.warrantyValue || '';
+  setWarrantyUnit(p.warrantyUnit, 'ep');
   editImages = Array.isArray(p.images) ? [...p.images] : [];
   renderEditImages();
   document.getElementById('m-view').classList.remove('open');
@@ -3952,10 +3969,13 @@ function confirmEditProduct(){
   p.pp = parseFloat(document.getElementById('ep-purchase').value) || 0;
   p.price = parseFloat(document.getElementById('ep-selling').value) || 0;
   p.images = [...editImages];
+  // warranty (optional): 0 = no warranty; same limits as Add Product (0-99, month or year)
+  p.warrantyValue = Math.min(99, Math.max(0, parseInt(document.getElementById('ep-warranty-value').value, 10) || 0));
+  p.warrantyUnit = document.getElementById('ep-warranty-unit').value === 'year' ? 'year' : 'month';
   fetch(`https://api.galaxylive.lk/api/products/${p.id}`, {
     method: 'PUT',
     headers: {'Content-Type':'application/json','Authorization':`Bearer ${localStorage.getItem('galaxy_token')}`},
-    body: JSON.stringify({ name:p.name, sellingPrice:p.price, purchasePrice:p.pp, description:p.desc, sku:p.code, weight:p.weight, images:p.images })
+    body: JSON.stringify({ name:p.name, sellingPrice:p.price, purchasePrice:p.pp, description:p.desc, sku:p.code, weight:p.weight, images:p.images, warranty_value:p.warrantyValue, warranty_unit:p.warrantyUnit })
   }).then(r=>r.json()).then(data=>{
   if(data.error){
     if(data.error.includes('already exists')||data.error.includes('duplicate')){
