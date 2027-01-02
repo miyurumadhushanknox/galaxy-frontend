@@ -427,6 +427,17 @@ tbody tr:hover .row-actions{display:flex}
   #m-refill div[style*="background:#f8f8fc"],#m-refill div[style*="border:1.5px solid #e4e4f0"]{background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(236,239,252,.5))!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1.5px solid rgba(255,255,255,.75)!important;border-radius:14px!important;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12)!important}
   #m-refill input,#m-refill select,#m-refill button[style*="background:#fff"]{background:rgba(255,255,255,.75)!important;border-radius:12px!important}
   #m-refill #rf-price-warn{margin:0 0 12px!important}
+  /* Duplicate-confirm popup: glass card, same size and layout as Change status.
+  Patch: the popup uses inline styles, so !important is needed. */
+  #m-dup-confirm>div{width:min(320px,86vw)!important;max-width:none!important;padding:0!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(236,239,252,.82))!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1.5px solid rgba(255,255,255,.75)!important;box-shadow:0 14px 36px rgba(110,90,160,.24),0 3px 8px rgba(110,90,160,.12)!important;overflow:hidden}
+  #m-dup-confirm>div>div:nth-child(1){padding:14px 18px!important;margin:0!important;font-size:16px!important;border-bottom:1px solid rgba(140,140,185,.25)}
+  #m-dup-confirm>div>div:nth-child(2){padding:12px 18px 0;margin:0!important}
+  #m-dup-confirm>div>div:nth-child(3){margin:12px 18px!important;padding:12px 14px!important;border-radius:12px!important;background:rgba(255,255,255,.6)!important;line-height:1.7!important}
+  #m-dup-confirm>div>div:nth-child(4){margin:0 18px 12px!important;border-radius:12px!important}
+  #m-dup-confirm>div>div:nth-child(5){padding:0 18px 18px}
+  #m-dup-confirm>div>div:nth-child(5)>button{padding:12px!important;border-radius:10px!important;font-size:14px!important}
+  #m-dup-confirm>div>div:nth-child(5)>button:first-child{flex:1;background:#f5f5fa!important;color:#9090b8!important;border:none!important}
+  #m-dup-confirm>div>div:nth-child(5)>button:last-child{flex:2;background:#e8220e!important}
 }
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
