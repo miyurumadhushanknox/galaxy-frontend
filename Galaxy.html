@@ -403,6 +403,7 @@ tbody tr:hover .row-actions{display:flex}
   #m-refill>div>div:first-child{flex-direction:row-reverse!important;justify-content:flex-end!important;align-items:center!important;gap:10px!important;box-sizing:border-box!important;height:calc(50px + env(safe-area-inset-top))!important;padding:env(safe-area-inset-top) 14px 0!important;flex-shrink:0!important;background:#fff!important;border-bottom:1px solid #ececf5}
   #m-refill>div>div:first-child>button{position:relative!important;width:34px!important;height:34px!important;min-width:0!important;border-radius:50%!important;padding:0!important;flex-shrink:0!important;font-size:0!important;border:none!important;background:#f5f5fa!important;box-shadow:none!important;cursor:pointer}
   #m-refill>div>div:first-child>button::before{content:"";position:absolute;left:calc(50% - 2px);top:calc(50% - 4.5px);width:9px;height:9px;box-sizing:border-box;border-left:2.5px solid #18182b;border-bottom:2.5px solid #18182b;transform:rotate(45deg)}
+  #m-refill>div>div:first-child>button>*{display:none!important} /* hide the old close icon inside the button */
   #m-refill>div>div:first-child>div>div:first-child{font-size:15px!important;line-height:1.25!important;margin:0!important}
   #m-refill .rf-sub{display:none!important}
   #m-refill .rf-head-code{display:block;font-size:12px;font-weight:700;line-height:1.25;color:#e8220e}
@@ -2951,7 +2952,7 @@ tbody tr:hover .row-actions{display:flex}
       <button onclick="document.getElementById('m-refill').classList.remove('open')" style="padding:10px 20px;border:1.5px solid #e4e4f0;border-radius:10px;background:#fff;color:#7a7a9a;font-size:13px;font-weight:700;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif">Cancel</button>
       <button onclick="confirmRefill()" style="padding:10px 22px;border:none;border-radius:10px;background:linear-gradient(135deg,#ff5a30,#e8220e);color:#fff;font-size:13px;font-weight:800;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;display:flex;align-items:center;gap:7px">
         <svg viewBox="0 0 12 12" fill="none" style="width:11px;height:11px"><path d="M2 6l3 3 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Add Stock
+        Save
       </button>
     </div>
   </div>
