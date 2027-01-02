@@ -401,8 +401,8 @@ tbody tr:hover .row-actions{display:flex}
   #m-refill>div{position:relative!important;width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-shadow:none!important;animation:none!important;background:linear-gradient(180deg,#fbe0c4 0%,#f4d6dc 28%,#e5dff3 58%,#bfe2f6 100%)!important}
   /* header: round back button, 15px title, 12px red code (same as Product details) */
   #m-refill>div>div:first-child{flex-direction:row-reverse!important;justify-content:flex-end!important;align-items:center!important;gap:10px!important;box-sizing:border-box!important;height:calc(50px + env(safe-area-inset-top))!important;padding:env(safe-area-inset-top) 14px 0!important;flex-shrink:0!important;background:#fff!important;border-bottom:1px solid #ececf5}
-  #m-refill>div>div:first-child>button{position:relative!important;width:34px!important;height:34px!important;border-radius:50%!important;padding:0!important;flex-shrink:0!important;font-size:0!important}
-  #m-refill>div>div:first-child>button::before{content:"";position:absolute;left:14.5px;top:12.5px;width:9px;height:9px;border-left:2.5px solid #18182b;border-bottom:2.5px solid #18182b;transform:rotate(45deg)}
+  #m-refill>div>div:first-child>button{position:relative!important;width:34px!important;height:34px!important;min-width:0!important;border-radius:50%!important;padding:0!important;flex-shrink:0!important;font-size:0!important;border:none!important;background:#f5f5fa!important;box-shadow:none!important;cursor:pointer}
+  #m-refill>div>div:first-child>button::before{content:"";position:absolute;left:calc(50% - 2px);top:calc(50% - 4.5px);width:9px;height:9px;box-sizing:border-box;border-left:2.5px solid #18182b;border-bottom:2.5px solid #18182b;transform:rotate(45deg)}
   #m-refill>div>div:first-child>div>div:first-child{font-size:15px!important;line-height:1.25!important;margin:0!important}
   #m-refill .rf-sub{display:none!important}
   #m-refill .rf-head-code{display:block;font-size:12px;font-weight:700;line-height:1.25;color:#e8220e}
