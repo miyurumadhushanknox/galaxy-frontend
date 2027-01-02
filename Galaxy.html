@@ -470,6 +470,9 @@ Patch: the popup uses inline styles and an older script-injected rule set, so !i
   /* product code (red) under the title, like Product details */
   #m-edit>div>div:first-child>div>div:first-child{font-size:15px!important;line-height:1.25!important}
   #m-edit .ep-head-code{display:block;font-size:12px;font-weight:700;line-height:1.25;color:#e8220e}
+   /* product images: 5 per row, square tiles */
+  #m-edit #ep-img-list{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px!important}
+  #m-edit #ep-img-list>*{width:100%!important;height:auto!important;aspect-ratio:1/1;box-sizing:border-box}
 }
 .instr-box{background:#f8f8fc;border-radius:10px;border:1.5px solid #e8e8f6;padding:12px 14px;margin-bottom:16px}
 .instr-title{font-size:10px;font-weight:800;color:#9090b8;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
