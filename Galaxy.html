@@ -1828,7 +1828,7 @@ Patch: the popup uses inline styles and an older script-injected rule set, so !i
               </div>
               <div>
                 <label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:5px">Role</label>
-                <select id="up-role" onchange="document.getElementById('up-commission-section').style.display=this.value==='sales'?'block':'none'" style="width:100%;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none;appearance:none;-webkit-appearance:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">
+                <select id="up-role" style="width:100%;padding:10px 12px;border:1.5px solid #e4e4f0;border-radius:10px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none;appearance:none;-webkit-appearance:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">
                   
                   ${currentUser.role!=='owner'?'':'<option value="admin">Admin</option>'}
                   <option value="manager">Manager</option>
@@ -1838,54 +1838,6 @@ Patch: the popup uses inline styles and an older script-injected rule set, so !i
                   <option value="accountant">Accountant</option>
                 </select>
 
-              </div>
-              <!-- Commission -->
-              <div id="up-commission-section" style="border-top:1px solid #f0f0f6;padding-top:13px">
-                <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:#f8f8fc;border-radius:10px;margin-bottom:10px">
-                  <div>
-                    <div style="font-size:13px;font-weight:800;color:#18182b;margin-bottom:2px">Commission</div>
-                    <div style="font-size:11px;color:#9090b8">Enable sales commission for this user</div>
-                  </div>
-                  <div style="display:flex;align-items:center;gap:7px">
-                    <span style="font-size:11px;font-weight:700;color:#9090b8">Off</span>
-                    <div class="tgl" id="up-comm-tgl" onclick="upToggleComm()" style="width:38px;height:21px"><div class="tgl-dot"></div></div>
-                    <span style="font-size:11px;font-weight:700;color:#9090b8">On</span>
-                  </div>
-                </div>
-                <div id="up-comm-details" style="display:none;flex-direction:column;gap:10px">
-                  <div>
-                    <label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:5px">Commission method</label>
-                    <select id="up-comm-method" onchange="upCommMethodChange()" style="width:100%;padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:9px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none;appearance:none;-webkit-appearance:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">
-                      <option value="percent">Product percentage (%)</option>
-                      <option value="perunit">Per product (fixed price)</option>
-                    </select>
-                  </div>
-                  <div id="up-comm-pct-wrap">
-                    <label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:5px">Commission percentage (%)</label>
-                    <input id="up-comm-pct" type="number" min="0" max="100" step="0.5" placeholder="e.g. 5" style="width:100%;padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:9px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">
-                  </div>
-                  <div id="up-comm-unit-wrap" style="display:none">
-                    <label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:5px">Commission per unit (${generalSettings.currency})</label>
-                    <input id="up-comm-unit" type="number" min="0" step="1" placeholder="e.g. 50" style="width:100%;padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:9px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">
-                  </div>
-                  <!-- Minimum product cap -->
-                  <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:#f8f8fc;border-radius:9px">
-                    <div>
-                      <div style="font-size:12px;font-weight:700;color:#18182b;margin-bottom:1px">Minimum product cap</div>
-                      <div style="font-size:11px;color:#9090b8">Commission applies only after this qty is sold</div>
-                    </div>
-                    <div style="display:flex;align-items:center;gap:7px">
-                      <span style="font-size:11px;font-weight:700;color:#9090b8">Off</span>
-                      <div class="tgl" id="up-mincap-tgl" onclick="upToggleMinCap()" style="width:38px;height:21px"><div class="tgl-dot"></div></div>
-                      <span style="font-size:11px;font-weight:700;color:#9090b8">On</span>
-                    </div>
-                  </div>
-                  <div id="up-mincap-wrap" style="display:none">
-                    <label style="font-size:11px;font-weight:700;color:#9090b8;display:block;margin-bottom:5px">Minimum products to sell before commission</label>
-                    <input id="up-comm-mincap" type="number" min="1" step="1" placeholder="e.g. 10" style="width:100%;padding:9px 12px;border:1.5px solid #e4e4f0;border-radius:9px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;color:#18182b;background:#fff;outline:none" onfocus="this.style.borderColor='#e8220e'" onblur="this.style.borderColor='#e4e4f0'">
-                    <div style="font-size:10px;color:#9090b8;margin-top:4px">e.g. 10 means commission starts from the 11th product sold</div>
-                  </div>
-                </div>
               </div>
             </div>
             <div style="padding:0 20px 20px;display:flex;gap:10px">
@@ -11720,31 +11672,6 @@ function openEditUser(id){
   document.getElementById('up-role').disabled=false;
   }
   document.getElementById('up-role').value=u.role;
-  document.getElementById('up-commission-section').style.display=u.role==='sales'?'block':'none';
-
-  // Load commission
-  const cm = u.commission||{on:false,method:'percent',percent:0,perUnit:0};
-  const commTgl = document.getElementById('up-comm-tgl');
-  if(commTgl){
-    commTgl.classList.toggle('on', cm.on);
-    const det=document.getElementById('up-comm-details');
-    if(det) det.style.display=cm.on?'flex':'none';
-  }
-  const commMethod=document.getElementById('up-comm-method');
-  if(commMethod){ commMethod.value=cm.method||'percent'; upCommMethodChange(); }
-  const commPct=document.getElementById('up-comm-pct');
-  if(commPct) commPct.value=cm.percent||'';
-  const commUnit=document.getElementById('up-comm-unit');
-  if(commUnit) commUnit.value=cm.perUnit||'';
-  // Load min cap
-  const minCapTgl=document.getElementById('up-mincap-tgl');
-  if(minCapTgl){
-    minCapTgl.classList.toggle('on', cm.minCapOn||false);
-    const wrap=document.getElementById('up-mincap-wrap');
-    if(wrap) wrap.style.display=(cm.minCapOn)?'':'none';
-  }
-  const minCapInp=document.getElementById('up-comm-mincap');
-  if(minCapInp) minCapInp.value=cm.minCap||'';
   const on=u.status;
   const tgl=document.getElementById('up-status-tgl');
   tgl.classList.toggle('on',on);
@@ -11769,30 +11696,22 @@ function saveUser(){
   if(!first||!uname||(id===null&&!pass)){toast('Please fill all required fields','err');return;}
   const dup= id ? (window.systemUsers||systemUsers||[]).find(u=>u.username===uname&&u.id!==id) : (window.systemUsers||systemUsers||[]).find(u=>u.username===uname);
   if(dup){toast('Username already taken','err');return;}
-  // collect commission
-  const commOn    = document.getElementById('up-comm-tgl')?.classList.contains('on')||false;
-  const commMethod= document.getElementById('up-comm-method')?.value||'percent';
-  const commPct   = parseFloat(document.getElementById('up-comm-pct')?.value)||0;
-  const commUnit  = parseFloat(document.getElementById('up-comm-unit')?.value)||0;
-  const minCapOn  = document.getElementById('up-mincap-tgl')?.classList.contains('on')||false;
-  const minCap    = parseInt(document.getElementById('up-comm-mincap')?.value)||0;
-  const commission = {on:commOn, method:commMethod, percent:commPct, perUnit:commUnit, minCapOn, minCap};
   const token = localStorage.getItem('galaxy_token');
   const base = 'https://api.galaxylive.lk/api';
   if(id){
-    fetch(`${base}/users/${id}`,{method:'PUT',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({firstName:first,lastName:last,email,username:uname,role,status,commission,newPassword:pass})})
+    fetch(`${base}/users/${id}`,{method:'PUT',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({firstName:first,lastName:last,email,username:uname,role,status,newPassword:pass})})
       .then(r=>r.json()).then(data=>{
       if(data.error){toast(data.error,'err');return;}
         const u=systemUsers.find(x=>x.id===id);
-        if(u){u.firstName=first;u.lastName=last;u.email=email;u.username=uname;u.role=role;u.status=status;u.commission=commission;}
+        if(u){u.firstName=first;u.lastName=last;u.email=email;u.username=uname;u.role=role;u.status=status;}
         toast('User updated!','ok');
         closeUserPanel();renderUsersPage();
       }).catch(e=>toast('Update failed','err'));
   } else {
-    fetch(`${base}/users`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({firstName:first,lastName:last,email,username:uname,password:pass,role,status,commission})})
+    fetch(`${base}/users`,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},body:JSON.stringify({firstName:first,lastName:last,email,username:uname,password:pass,role,status})})
       .then(r=>r.json()).then(u=>{
       if(u.error){toast(u.error,'err');return;}
-        const newUser={id:u.id,firstName:first,lastName:last,email,username:uname,password:'',role,status:u.status!==false,lastLogin:'Never',commission};
+        const newUser={id:u.id,firstName:first,lastName:last,email,username:uname,password:'',role,status:u.status!==false,lastLogin:'Never'};
              systemUsers.push(newUser);
              if(window.systemUsers) window.systemUsers.push(newUser);
         toast('User added!','ok');
@@ -12032,35 +11951,6 @@ navigate = function(page){
   applyPermissions();
   _origNavigate.apply(this, arguments);
 };
-
-
-// ── COMMISSION HELPERS ──
-function upToggleMinCap(){
-  const tgl = document.getElementById('up-mincap-tgl');
-  if(!tgl) return;
-  const on = !tgl.classList.contains('on');
-  tgl.classList.toggle('on', on);
-  const wrap = document.getElementById('up-mincap-wrap');
-  if(wrap) wrap.style.display = on ? '' : 'none';
-}
-
-function upToggleComm(){
-  const tgl = document.getElementById('up-comm-tgl');
-  if(!tgl) return;
-  const on = !tgl.classList.contains('on');
-  tgl.classList.toggle('on', on);
-  const det = document.getElementById('up-comm-details');
-  if(det) det.style.display = on ? 'flex' : 'none';
-}
-
-function upCommMethodChange(){
-  const method = document.getElementById('up-comm-method')?.value;
-  const pctWrap  = document.getElementById('up-comm-pct-wrap');
-  const unitWrap = document.getElementById('up-comm-unit-wrap');
-  if(pctWrap)  pctWrap.style.display  = method==='percent' ? '' : 'none';
-  if(unitWrap) unitWrap.style.display = method==='perunit' ? '' : 'none';
-}
-
 
 // ── GENERAL SETTINGS HELPERS ──
 function gsUpdateDelivery(i, field, val){
